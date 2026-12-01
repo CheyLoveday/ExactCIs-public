@@ -12,6 +12,10 @@ set_option format.width 200
 #print axioms ExactCIs.Production.RationalCell.curve_negative
 #print axioms ExactCIs.Production.RationalCell.tensor_negative
 #print axioms ExactCIs.Production.RationalCell.tensor_negative_from_controls
+#print axioms ExactCIs.Production.RationalCell.midpoint_row_scale
+#print axioms ExactCIs.Production.RationalCell.left_midpoint_edge
+#print axioms ExactCIs.Production.RationalCell.right_midpoint_edge
+#print axioms ExactCIs.Production.RationalCell.cleared_upper_mask_rejects
 #print axioms ExactCIs.Production.OrderedEnvelope.log_mass_envelope
 #print axioms ExactCIs.Production.OrderedEnvelope.mass_quotient_upper
 #print axioms ExactCIs.Production.OrderedEnvelope.blaker_rank_bounds

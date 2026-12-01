@@ -3,6 +3,7 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Basic.Real.Basic
 import Mathlib.Order.Interval.Set.Defs
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-! The signed control test used by the packaged rational-cell hull.
 The coordinates below are local to a dyadic cell. The callers that restrict
@@ -106,5 +107,48 @@ theorem tensor_negative_from_controls (m n : ℕ) (c : ℕ → ℕ → ℝ)
     rcases eq_or_lt_of_le hu₁ with k | k
     · simpa [k] using (uRight k).2
     exact curve_negative m _ (fun i hi => hc i hi n le_rfl) hr h k
+
+/-! The Python split keeps the triangle integral and scales each
+returned edge to a common denominator. -/
+
+def midpointRow : ℕ → (ℕ → ℤ) → ℕ → ℤ
+  | 0, c, i => c i
+  | k + 1, c, i => midpointRow k c i + midpointRow k c (i + 1)
+
+noncomputable def interpolateRow (u : ℝ) : ℕ → (ℕ → ℝ) → ℕ → ℝ
+  | 0, c, i => c i
+  | k + 1, c, i =>
+      (1 - u) * interpolateRow u k c i + u * interpolateRow u k c (i + 1)
+
+theorem midpoint_row_scale (k : ℕ) (c : ℕ → ℤ) (i : ℕ) :
+    (midpointRow k c i : ℝ) =
+      (2 : ℝ) ^ k * interpolateRow (1 / 2) k (fun j => c j) i := by
+  induction k generalizing i with
+  | zero => simp [midpointRow, interpolateRow]
+  | succ k ih =>
+    simp only [midpointRow, interpolateRow, Int.cast_add, ih, pow_succ]
+    ring
+
+theorem left_midpoint_edge (n i : ℕ) (hi : i ≤ n) (c : ℕ → ℤ) :
+    (((2 : ℤ) ^ (n - i) * midpointRow i c 0 : ℤ) : ℝ) =
+      (2 : ℝ) ^ n * interpolateRow (1 / 2) i (fun j => c j) 0 := by
+  rw [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, midpoint_row_scale, ← mul_assoc,
+    ← pow_add, Nat.sub_add_cancel hi]
+
+theorem right_midpoint_edge (n i : ℕ) (hi : i ≤ n) (c : ℕ → ℤ) :
+    (((2 : ℤ) ^ i * midpointRow (n - i) c i : ℤ) : ℝ) =
+      (2 : ℝ) ^ n * interpolateRow (1 / 2) (n - i) (fun j => c j) i := by
+  rw [Int.cast_mul, Int.cast_pow, Int.cast_ofNat, midpoint_row_scale, ← mul_assoc,
+    ← pow_add, Nat.add_sub_of_le hi]
+
+/-- A strict sign survives positive coefficient and probability denominators.
+An upper-mask numerator dominates every possible actual ordered numerator. -/
+theorem cleared_upper_mask_rejects {numerator upper normaliser level scale : ℝ}
+    (hUpper : numerator ≤ upper) (hNormaliser : 0 < normaliser)
+    (hScale : 0 < scale) (hSign : scale * (upper - level * normaliser) < 0) :
+    numerator / normaliser < level := by
+  have h : upper - level * normaliser < 0 :=
+    lt_of_not_ge fun hn => (not_lt_of_ge (mul_nonneg hScale.le hn)) hSign
+  exact (div_lt_iff₀ hNormaliser).mpr (hUpper.trans_lt (sub_neg.mp h))
 
 end ExactCIs.Production.RationalCell

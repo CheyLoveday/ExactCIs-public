@@ -2,7 +2,8 @@
 # Usage: Rscript --vanilla tools/replay_r_references.R tests/references
 
 args <- commandArgs(trailingOnly = TRUE)
-if (length(args) != 1L) stop("Pass the directory of frozen reference JSON files")
+generate_wald <- identical(length(args), 2L) && args[[2]] == "--generate-wald"
+if (length(args) != 1L && !generate_wald) stop("Pass a reference directory and optional --generate-wald")
 versions <- c(exact2x2 = "1.6.8", PropCIs = "0.3.0")
 for (pkg in names(versions)) {
   if (as.character(utils::packageVersion(pkg)) != versions[[pkg]]) {
@@ -94,15 +95,78 @@ score_results <- lapply(score$cases, function(row) {
        warnings = observed$warnings, matches = agrees)
 })
 
+wald_options <- list(
+  construction = "log-Wald", quantile = "stats::qnorm", alpha = 0.05,
+  orientation = "a,b / c,d", correction = 0.5
+)
+wald_cases <- list(c(4, 4, 4, 4), c(12, 5, 8, 10), c(0, 5, 5, 10),
+                   c(5, 15, 0, 10), c(0, 5, 0, 10), c(10, 0, 8, 0))
+wald_reference <- function(cells, method) {
+  odds <- method != "wald_rr"
+  if (odds && (sum(cells[c(1L, 3L)]) == 0 || sum(cells[c(2L, 4L)]) == 0)) {
+    return("NonIdentifiableError")
+  }
+  if (!odds && identical(unname(cells[c(1L, 3L)]), c(0, 0))) {
+    return(list(0, "Infinity"))
+  }
+  corrected <- cells + if (method == "wald_haldane" || any(cells == 0)) 0.5 else 0
+  if (odds) {
+    log_estimate <- log(prod(corrected[c(1L, 4L)]) / prod(corrected[c(2L, 3L)]))
+    variance <- sum(1 / corrected)
+  } else {
+    event <- corrected[c(1L, 3L)]
+    total <- c(sum(corrected[1:2]), sum(corrected[3:4]))
+    risk <- event / total
+    log_estimate <- log(risk[[1]] / risk[[2]])
+    variance <- sum((1 - risk) / event)
+  }
+  interval <- exp(log_estimate + c(-1, 1) * stats::qnorm(0.975) * sqrt(variance))
+  if (!odds && cells[[1]] == 0) interval[[1]] <- 0
+  if (!odds && cells[[3]] == 0) interval[[2]] <- Inf
+  encode_interval(interval)
+}
+wald_methods <- c("wald", "wald_haldane", "wald_rr")
+wald_results <- lapply(wald_cases, function(cells) {
+  list(table = as.list(cells), intervals = setNames(
+    lapply(wald_methods, function(method) wald_reference(cells, method)),
+    wald_methods
+  ))
+})
+if (generate_wald) {
+  fixture <- list(metadata = list(
+    source = R.version.string,
+    generation = "Rscript --vanilla tools/replay_r_references.R tests/references --generate-wald",
+    exact_options = wald_options
+  ), cases = wald_results)
+  cat(jsonlite::toJSON(fixture, auto_unbox = TRUE, pretty = TRUE, digits = NA),
+      "\n", sep = "")
+  quit(status = 0L)
+}
+wald <- read_reference("wald_r.json", length(wald_cases))
+if (!identical(wald$metadata$exact_options, wald_options) ||
+    !identical(lapply(wald$cases, read_table), wald_cases)) {
+  stop("Wald reference options or case selection changed")
+}
+wald_passed <- all(vapply(seq_along(wald_results), function(i) {
+  all(vapply(wald_methods, function(method) {
+    observed <- wald_results[[i]]$intervals[[method]]
+    expected <- wald$cases[[i]]$intervals[[method]]
+    if (is.character(observed)) identical(observed, expected)
+    else matches(vapply(observed, as.double, numeric(1)), expected, 0, 2e-13)
+  }, logical(1)))
+}, logical(1)))
+
 passed <- all(vapply(ordered_results, function(row) {
   all(vapply(row$methods, function(fit) fit$matches, logical(1)))
-}, logical(1))) && all(vapply(score_results, function(row) row$matches, logical(1)))
+}, logical(1))) && all(vapply(score_results, function(row) row$matches, logical(1))) &&
+  wald_passed
 output <- list(
   passed = passed, r = R.version.string, platform = R.version$platform,
   packages = as.list(c(versions, jsonlite = as.character(utils::packageVersion("jsonlite")))),
   ordered_options = c(opt, list(conf.int = TRUE, paired = FALSE, midp = FALSE, plot = FALSE)),
   score_options = score_opt,
-  exact2x2 = ordered_results, PropCIs = score_results
+  exact2x2 = ordered_results, PropCIs = score_results,
+  wald_options = wald_options, wald = wald_results
 )
 cat(jsonlite::toJSON(output, auto_unbox = TRUE, pretty = TRUE, digits = NA), "\n", sep = "")
 quit(status = if (passed) 0L else 1L)

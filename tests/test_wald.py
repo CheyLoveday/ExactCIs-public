@@ -12,6 +12,8 @@ from exactcis.exceptions import DesignError, NonIdentifiableError, ValidationErr
 from exactcis.inference.odds_ratio import ci_wald, ci_wald_haldane
 from exactcis.inference.relative_risk import ci_wald_rr
 
+from .conftest import endpoint, load_reference
+
 COHORT = Design.COHORT_BINOMIAL
 CROSS_SECTIONAL = Design.CROSS_SECTIONAL
 
@@ -106,3 +108,21 @@ def test_wald_rr_reciprocity_nesting_validation_and_design() -> None:
         ci_wald_rr(0, 0, 8, 10, design=COHORT)
     with pytest.raises(DesignError, match="requires"):
         ci_wald_rr(12, 5, 8, 10, design=Design.CASE_CONTROL_FIXED_MARGIN)
+
+
+@pytest.mark.parametrize("design", (COHORT, CROSS_SECTIONAL))
+@pytest.mark.parametrize("case", load_reference("wald_r.json")["cases"])
+def test_matches_independent_r_wald_reference(case, design):
+    for key, solver in (
+        ("wald", ci_wald),
+        ("wald_haldane", ci_wald_haldane),
+        ("wald_rr", ci_wald_rr),
+    ):
+        expected = case["intervals"][key]
+        if expected == "NonIdentifiableError":
+            with pytest.raises(NonIdentifiableError):
+                solver(*case["table"], design=design)
+        else:
+            assert solver(*case["table"], design=design) == pytest.approx(
+                tuple(map(endpoint, expected)), rel=2e-13, abs=0.0
+            )
