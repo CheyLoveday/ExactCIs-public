@@ -13,6 +13,7 @@ nav:
   - API contract: api.md
   - Release roadmap: roadmap.md
   - Formal checking results: formal-verification.md
+  - Lean foundations: formal-foundations.md
   - Ordered hull specification: ordered_hull_specification.md
   - Unconditional exact specification: unconditional_exact_specification.md
   - Development evidence:

@@ -11,7 +11,10 @@ record critical assurance MET for 42 reviewed Boschloo statement types and
 protected meanings, with the 225-module mechanical scope. Production activation
 retains its own gates. The former Lean 4.33 source edition is historical.
 
-This directory contains exactly the checker dependency closure, thirteen
+The [Lean foundation contracts](../docs_md/formal-foundations.md) have a
+separately pinned import closure and axiom audit.
+
+The checker reference contains exactly its dependency closure, thirteen
 standard-library Python runtime modules, the checker launcher, its Lean CLI,
 the frozen checker/resource schemas and pinned build inputs. It omits the
 unfinished Lean producer programme and historical development evidence.
@@ -22,8 +25,8 @@ The current Lean 4.35.0 and nine-package dependency lock match the tested
 environment. The [historical 4.33 custody record](../docs_md/evidence/boschloo-reference-433-20261029.json)
 identifies the preserved original source archive and manifest. The
 public Lake configuration removes the unused legacy library and makes
-`ExactCIs.Unconditional.MeteredGlobalChecker` the sole default target. No
-umbrella module is needed. The exact file set and hashes are recorded in
+`ExactCIs.Unconditional.MeteredGlobalChecker` the sole default target. The exact checker
+file set and hashes are recorded in
 [checked-reference-manifest.json](checked-reference-manifest.json).
 
 From the repository root, check source custody with:

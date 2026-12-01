@@ -1,0 +1,152 @@
+{
+  "schema": "exactcis.formal.correspondence.v1",
+  "mappings": [
+    {
+      "contract_id": "F0-TABLE-001",
+      "lean_theorems": [
+        "ExactCIs.Table.total_eq_cells"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_validation.py:Table,validate_table,validate_independent_groups",
+        "src/exactcis/estimands/_enums.py:Design,Estimand"
+      ],
+      "runtime_preconditions": [
+        "validated nonnegative integer table",
+        "declared sampling design"
+      ],
+      "runtime_obligation": "Keep the Python table orientation aligned with the canonical Lean a,b,c,d record.",
+      "does_not_establish": "No probability model, interval calibration, or Python execution theorem.",
+      "review_trigger": [
+        "row or column reorientation",
+        "central validation change",
+        "design enum change"
+      ]
+    },
+    {
+      "contract_id": "F0-EFFECT-001",
+      "lean_theorems": [
+        "ExactCIs.EffectState.positiveInfinity_not_isFinite"
+      ],
+      "python_source_locus": [
+        "src/exactcis/estimation/__init__.py:_product_or_point,_ratio_point"
+      ],
+      "runtime_preconditions": [
+        "positive group totals",
+        "structural endpoint dispatch"
+      ],
+      "runtime_obligation": "Map Python zero and infinity endpoint handling to the proved finite-versus-infinite effect distinction.",
+      "does_not_establish": "No interval coverage or numerical endpoint calculation theorem.",
+      "review_trigger": [
+        "zero-cell policy",
+        "endpoint representation",
+        "point-estimate orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-FINITE-MASS-001",
+      "lean_theorems": [
+        "ExactCIs.FiniteMass.eventMass_le_one"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:fnch_probabilities,PreparedMargins.probabilities"
+      ],
+      "runtime_preconditions": [
+        "finite enumerated support",
+        "nonnegative normalized support masses"
+      ],
+      "runtime_obligation": "Check that the executable support and event mask satisfy the formal finite-mass assumptions before using the bound.",
+      "does_not_establish": "No binary64 summation, normalization, or tail-evaluation theorem.",
+      "review_trigger": [
+        "support membership",
+        "normalization",
+        "event-mask semantics"
+      ]
+    },
+    {
+      "contract_id": "F0-KOOPMAN-NAM-DISCRIMINANT-001",
+      "lean_theorems": [
+        "ExactCIs.KoopmanNam.upper_branch_discriminant_identity",
+        "ExactCIs.KoopmanNam.lower_branch_discriminant_identity"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/relative_risk/score.py:_constrained_control_risk"
+      ],
+      "runtime_preconditions": [
+        "nonnegative cells",
+        "positive finite tested ratio",
+        "n1=a+b, n0=c+d, N=n1+n0"
+      ],
+      "runtime_obligation": "Preserve the formally matched stable discriminants and scaling branches in the constrained-risk solver.",
+      "does_not_establish": "No root-selection, floating cancellation, score inversion, or coverage theorem.",
+      "review_trigger": [
+        "scaling branch",
+        "constrained-risk quadratic",
+        "table orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-FNCH-SUPPORT-001",
+      "lean_theorems": [
+        "ExactCIs.FNCH.Support.successor_mem_iff"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:support_bounds,PreparedMargins,prepare_margins"
+      ],
+      "runtime_preconditions": [
+        "fixed nonnegative margins",
+        "nonempty feasible support"
+      ],
+      "runtime_obligation": "Keep support-bound and successor checks equivalent to the fixed-margin support predicate.",
+      "does_not_establish": "No probability-weight or floating log-space theorem.",
+      "review_trigger": [
+        "margin orientation",
+        "support bounds",
+        "empty-support behavior"
+      ]
+    },
+    {
+      "contract_id": "F0-FNCH-RECURRENCE-001",
+      "lean_theorems": [
+        "ExactCIs.FNCH.Recurrence.adjacentWeight"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:PreparedMargins.probabilities,fnch_probabilities"
+      ],
+      "runtime_preconditions": [
+        "positive real odds parameter",
+        "valid adjacent support pair"
+      ],
+      "runtime_obligation": "Keep the log-space implementation's recurrence orientation equivalent to the proved positive-ratio recurrence.",
+      "does_not_establish": "No exp/log accuracy, normalization, or interval theorem.",
+      "review_trigger": [
+        "unnormalized weight",
+        "support adjacency",
+        "odds-parameter orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-BRACKET-001",
+      "lean_theorems": [
+        "ExactCIs.Numerics.Bracket.root_exists",
+        "ExactCIs.Numerics.Bracket.midpoint_error",
+        "ExactCIs.Numerics.Bracket.width_nonincreasing"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:solve_monotone_log_parameter,_solve_mean_newton",
+        "src/exactcis/inference/relative_risk/score.py:_invert_score"
+      ],
+      "runtime_preconditions": [
+        "continuous real target",
+        "finite opposite endpoint signs",
+        "nested retained bracket"
+      ],
+      "runtime_obligation": "Treat finite endpoint evaluation, sign preservation, and width termination as executable obligations required to invoke the real bracket facts.",
+      "does_not_establish": "No binary64 sign-evaluation, continuity, or returned-float error theorem.",
+      "review_trigger": [
+        "bracket invariant",
+        "midpoint rule",
+        "termination coordinate"
+      ]
+    }
+  ]
+}

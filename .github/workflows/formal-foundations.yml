@@ -1,0 +1,70 @@
+name: Lean foundations
+
+on:
+  pull_request:
+    paths:
+      - 'formal/**'
+      - 'src/exactcis/**'
+      - 'docs_md/unconditional_exact_specification.md'
+      - 'tools/check_formal_foundations.py'
+      - 'tools/check_boschloo_reference.py'
+      - '.github/workflows/formal-foundations.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'formal/**'
+      - 'src/exactcis/**'
+      - 'docs_md/unconditional_exact_specification.md'
+      - 'tools/check_formal_foundations.py'
+      - 'tools/check_boschloo_reference.py'
+      - '.github/workflows/formal-foundations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  foundations:
+    name: Lean 4.35 foundations and axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.11"
+      - name: Check public source and contract boundaries
+        run: |
+          python tools/check_boschloo_reference.py
+          python tools/check_formal_foundations.py
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: formal
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Fetch locked Mathlib cache and build the audit target
+        working-directory: formal
+        run: |
+          lake env lean --version
+          lake exe cache get --cache-from=master Mathlib
+          lake build +ExactCIs.AxiomAudit
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+      - name: Audit all named F0 declarations
+        shell: bash
+        run: |
+          cd formal
+          lake env lean ExactCIs/AxiomAudit.lean | tee "$RUNNER_TEMP/f0-axioms.txt"
+          cd ..
+          python tools/check_formal_foundations.py --axioms "$RUNNER_TEMP/f0-axioms.txt"
