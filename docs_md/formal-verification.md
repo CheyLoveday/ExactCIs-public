@@ -103,13 +103,15 @@ Statements, premises, imports and runtime definitions are unchanged in source.
 That textual correspondence does not establish identical elaborated semantics
 across dependency versions or supply a full six-checker result for Lean 4.33.
 
-The current public reference contains 109 Lean files. Of these, 108 occur in
+The focused Boschloo reference contains 109 Lean files. Of these, 108 occur in
 the full selection and now match its source bytes exactly, including the three
 previous proof-body variants. The remaining file, `tools/lean/boschloo_check.lean`, is
 the public CLI and is outside that 225-module selection. Its retained native
 execution evidence is described in the
 [reference guide](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/README.md).
-The full-project result does not add six-checker coverage to that CLI.
+The full-project result does not add six-checker coverage to that CLI. The
+[Lean foundations](formal-foundations.md) use a separate source inventory and
+audit target.
 
 ## Historical source custody
 

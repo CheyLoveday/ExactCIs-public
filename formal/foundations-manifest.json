@@ -1,0 +1,51 @@
+{
+  "schema": "exactcis.formal.foundations.v1",
+  "verified_development_commit": "14795ccf-d8cc6594-93928e82-77db68cf-07450319",
+  "entry_module": "ExactCIs.AxiomAudit",
+  "files": {
+    "ExactCIs.lean": {
+      "bytes": 387,
+      "sha256": "4d52b95b-91eccddc-e7ccfcd5-d64db67e-35ff7407-fd164afd-57cfd659-53e6e675"
+    },
+    "ExactCIs/AxiomAudit.lean": {
+      "bytes": 1177,
+      "sha256": "e7dda696-ffd0632c-313840b4-5687adde-4bc72a46-9b7c6057-6880ec2a-e4063e6d"
+    },
+    "ExactCIs/Contracts.lean": {
+      "bytes": 994,
+      "sha256": "cdcdde8b-d6252dd0-5b4932a5-8baf90d9-12b6bcaa-37acf6f6-481c8176-37de3927"
+    },
+    "ExactCIs/FNCH/Recurrence.lean": {
+      "bytes": 2563,
+      "sha256": "c8212f1f-5da48759-7ae9c880-32bfa439-351848c0-ee273e54-23d3209a-1ba10300"
+    },
+    "ExactCIs/FNCH/Support.lean": {
+      "bytes": 1108,
+      "sha256": "7e894d1a-4076b8ee-d9d2d0ab-97cb01c9-18ff1196-61a32886-ba158514-3967dd53"
+    },
+    "ExactCIs/FiniteProbability.lean": {
+      "bytes": 1752,
+      "sha256": "0a43ecc0-d5c6abd8-45a9087f-131eae93-fce6aaaa-f2584d0a-06658cf3-9ac11a55"
+    },
+    "ExactCIs/KoopmanNam.lean": {
+      "bytes": 3145,
+      "sha256": "1928fb8c-9495ec6f-50036ecd-ff2ce786-34973d83-8a01503f-18ee4fa7-b62af421"
+    },
+    "ExactCIs/Numerics/BracketCertificate.lean": {
+      "bytes": 3011,
+      "sha256": "fdae8ee1-663eba0f-03a03883-1bb6fa55-71b84e88-f21c015b-7bfffa4d-161e479a"
+    },
+    "ExactCIs/Table.lean": {
+      "bytes": 3146,
+      "sha256": "4873f52b-893cbd68-820344a0-ccfb6483-e63ca624-d64270a3-fa8f88c8-fc36dd03"
+    },
+    "contracts.json": {
+      "bytes": 76677,
+      "sha256": "fb418240-6b44c501-afb0c23e-5bcb3127-4ad87cdf-2530e4c7-c3f633d6-94b59d07"
+    },
+    "correspondence.json": {
+      "bytes": 5678,
+      "sha256": "5a5f3dab-388e8f65-db660efc-32499363-fa9ae984-3c6b35cc-1c379ad0-62c49c86"
+    }
+  }
+}
