@@ -53,6 +53,39 @@ resource refusal. The comparison runs from the repository and exercises the
 reference's exact Python arithmetic. The installed Boschloo API and native
 global replay are separate qualification paths.
 
+## Packaged fixed-null kernel
+
+The internal standard-library kernel evaluates each fixed-margin tail by one
+inclusive cumulative sum. For a finite odds ratio `u/v`, the integer weight
+for outcome `(x,y)` is `choose(n1,x) choose(n0,y) u^x v^(n1-x)`. The common
+factor `v^n1` cancels in conditional ranking. Multiplying each tail by the
+other tail's normalizer retains exact equality and the frozen mask. This is
+the executable hypothesis corresponding to `ParametricPolynomial.mask_iff`.
+[Lean ordering and objective contracts](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/ExactCIs/Unconditional/ParametricPolynomial.lean)
+
+The signed nuisance polynomial groups all and selected weights by event
+margin. Its power coefficients equal the original exact threshold
+coefficients multiplied by `v^n1 * denominator(alpha/2)`. On the closed
+nuisance interval, a nonnegative endpoint accepts. With both endpoints
+negative, acceptance is equivalent to an interior zero. The integer signed
+remainder sequence scales each remainder only by positive factors. For a
+multiple root, removing the shared gcd of the polynomial and its derivative
+leaves the endpoint sign variations unchanged. At a root of multiplicity
+`m`, the divided derivative has the sign of `m` times the derivative of the
+squarefree polynomial there, so even tangencies count as inclusive acceptance.
+
+```sh
+python -m pytest tests/unconditional/test_packaged_fixed_null.py -q
+```
+
+This test maps all 1,440 independent cases to the installed kernel interface,
+compares the complete masks and signed coefficients, and replays each decision.
+It also compares the signed-remainder decisions with the independent
+squarefree route, including repeated roots, rejects altered witnesses, and
+tests caps before a statistical result can be returned. The limits are
+internal bounded-kernel settings. The global effect partition and public hull
+remain distinct release work.
+
 ## Reproduce
 
 ```sh
