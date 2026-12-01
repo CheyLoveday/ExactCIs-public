@@ -19,6 +19,9 @@ This file records user-facing changes only.
 
 ### Documentation
 
+- Add the 23 November odProof results for the checked Boschloo reference,
+  including all 225 roots, the protected comparison and four literal CLI
+  cases. Document the remaining 1.2.0 package qualification gates.
 - Record the completed 225-module, six-checker Lean 4.35 compatibility-copy run
   and its exact source/export identities. Make Lean 4.35 and the tested proof
   bodies/dependency pins canonical for the repository reference; preserve the
