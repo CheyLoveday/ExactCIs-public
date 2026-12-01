@@ -3,13 +3,12 @@
 Use the [callable method and CLI instructions](BOSCHLOO_METHOD.md) to construct
 a candidate and replay its exact bytes with the Lean checker. This is a
 repository tool. The installable package's API, method registry and default
-methods are unchanged. The full 225-module development selection passed all
-six formal-code checkers on 28 October 2026 in a separate Lean 4.35 compatibility
-environment. This reference now uses that canonical Lean 4.35 edition and its
-tested dependency pins. [Results and assurance limits](../docs_md/formal-verification.md)
-record critical assurance MET for 42 reviewed Boschloo statement types and
-protected meanings, with the 225-module mechanical scope. Production activation
-retains its own gates. The former Lean 4.33 source edition is historical.
+methods are unchanged. On 23 November 2026, odProof passed all six checkers for
+225 maintained Lean 4.35 roots and protected comparison for 42 reviewed Boschloo
+theorem interfaces. The public library sources and CLI match the selected inputs
+at that snapshot. The [verification report](../docs_md/formal-verification.md#23-november-odproof-verification)
+records the separate CLI run and the stable package release gates. The former
+Lean 4.33 source edition is historical.
 
 The [Lean foundation contracts](../docs_md/formal-foundations.md) have a
 separately pinned import closure and axiom audit.
