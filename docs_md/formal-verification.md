@@ -1,5 +1,34 @@
 # Formal checking results and assurance limits
 
+## 23 November odProof verification
+
+A fresh odProof run passed on 23 November 2026 at private development commit
+`14795ccf-d8cc6594-93928e82-77db68cf-07450319`, using Lean 4.35.0 and the nine-package
+lock. The public reference's 108 library files and separate CLI match that
+run's selected source bytes. The October evidence below retains its original
+scope and disposition.
+
+| Gate | November result |
+| --- | --- |
+| Maintained project | 225 Lean roots passed all six checkers. Native evidence validation and cleanup were confirmed. |
+| Axioms | 48,233 exported units audited. The only foundations were `propext`, `Classical.choice`, and `Quot.sound`. |
+| Protected comparison | 42 theorem interfaces, 73 definitions and five structural types passed against an independently reviewed, reconstructed proof-erased expectation. |
+| Literal CLI | HULL and FULL matched the expected replies and counters. A bad witness was rejected. An exhausted byte allowance refused with no statistical result. |
+| Assessment scope | The native verification verdict was PASS. odProof Claim Closure was unselected and consumer acceptance is `NOT_ASSERTED`. |
+
+The native receipt for run `110940be-51444dc6-9c093bc0-68e879d1`
+has SHA-256 `2dd0339a-4c1583c6-58ae83ef-542528be-7c7770c4-5633e5fc-7e098319-1841ddd5` (eight-character groups). The primary receipt and the
+source, comparison and software test records are retained in the private
+ExactCIs odProof campaign archive. The six-checker selection covers the
+maintained library roots. The public CLI is separately bound and exercised.
+
+The test results qualify the checked reference under the declared Boschloo
+odds-ratio and T1-min outward hull contract. Stable API and registry wiring,
+production correspondence, independent release goldens and the installed
+artifact matrix remain part of [release integration](https://github.com/CheyLoveday/ExactCIs-public/issues/46).
+
+## October verification and consumer assessment
+
 Updated 29 October 2026. The full selected development project completed its
 formal-code checker run on 28 October. Critical-profile assurance is **MET**
 for the selected scope below following the protected comparison on 29 October.
