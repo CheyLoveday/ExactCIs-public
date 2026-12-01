@@ -154,3 +154,27 @@ def test_binary64_rounding_is_outward_and_spends_the_same_excess_budget() -> Non
     assert Fraction.from_float(lo) <= Fraction(1, 3) <= Fraction.from_float(hi)
     with pytest.raises(NumericalError, match="excess"):
         global_hull.outward_binary64(hull, Fraction(0))
+
+
+def test_construction_and_replay_share_one_arithmetic_budget() -> None:
+    limits = global_hull.Limits()
+    model = global_hull._Model(_TRIAL, _DESIGN, _ALPHA, limits)
+    candidate = global_hull._construct(model, _TOLERANCE)
+    construction_cap = replace(
+        limits, arithmetic=replace(limits.arithmetic, work=model.work.used)
+    )
+    assert (
+        global_hull.construct(
+            _TRIAL, _DESIGN, _ALPHA, _TOLERANCE, limits=construction_cap
+        )
+        == candidate
+    )
+    with pytest.raises(NumericalError) as refusal:
+        global_hull.certified_hull(
+            _TRIAL, _DESIGN, _ALPHA, _TOLERANCE, limits=construction_cap
+        )
+    assert refusal.value.diagnostics["kind"] == "resource_exhausted"
+    assert refusal.value.diagnostics["limit"] == "work"
+    assert global_hull.certified_hull(
+        _TRIAL, _DESIGN, _ALPHA, _TOLERANCE
+    ) == global_hull.replay(_TRIAL, _DESIGN, _ALPHA, _TOLERANCE, candidate)

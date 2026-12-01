@@ -157,13 +157,25 @@ def _convolve(left: Polynomial, right: Polynomial, work: fixed._Work) -> Polynom
 
 
 class _Model:
-    def __init__(self, table: Table, design: Design, alpha: Fraction, limits: Limits):
+    def __init__(
+        self,
+        table: Table,
+        design: Design,
+        alpha: Fraction,
+        limits: Limits,
+        *,
+        work: fixed._Work | None = None,
+    ) -> None:
         req = fixed.FixedNullRequest(
             table, design, fixed.Endpoint.ZERO, alpha, "greater"
         )
         self.table, self.design, self.alpha = req.table, design, alpha
         self.limits = limits
-        self.work = fixed._Work(limits.arithmetic, None, stage="global_hull")
+        self.work = (
+            fixed._Work(limits.arithmetic, None, stage="global_hull")
+            if work is None
+            else work
+        )
         a, b, c, d = self.table
         self.n1, self.n0 = a + b, c + d
         self.size = self.n1 + self.n0
@@ -373,7 +385,11 @@ def construct(
 ) -> Certificate:
     """Build a bounded complete partition, with outer enclosures for mixed cells."""
     _tolerance(tolerance)
-    model = _Model(table, design, alpha, limits)
+    return _construct(_Model(table, design, alpha, limits), tolerance)
+
+
+def _construct(model: _Model, tolerance: Fraction) -> Certificate:
+    limits = model.limits
     if model.full:
         return Certificate((), (), True)
     cells = [Cell("")]
@@ -429,7 +445,11 @@ def replay(
 ) -> Hull:
     """Verify the complete partition, exact acceptance anchors and T1-min extents."""
     _tolerance(tolerance)
-    model = _Model(table, design, alpha, limits)
+    return _replay(_Model(table, design, alpha, limits), tolerance, certificate)
+
+
+def _replay(model: _Model, tolerance: Fraction, certificate: Certificate) -> Hull:
+    limits = model.limits
     if (
         type(certificate) is not Certificate
         or type(certificate.full) is not bool
@@ -477,6 +497,22 @@ def replay(
     ):
         raise _invalid("the exact hull exceeds its endpoint tolerance")
     return Hull("hull", inner, outer)
+
+
+def certified_hull(
+    table: Table,
+    design: Design,
+    alpha: Fraction,
+    tolerance: Fraction,
+    *,
+    limits: Limits = Limits(),
+) -> Hull:
+    """Construct and replay with a single cumulative arithmetic allowance."""
+    _tolerance(tolerance)
+    producer = _Model(table, design, alpha, limits)
+    candidate = _construct(producer, tolerance)
+    checker = _Model(table, design, alpha, limits, work=producer.work)
+    return _replay(checker, tolerance, candidate)
 
 
 def outward_binary64(hull: Hull, tolerance: Fraction) -> tuple[float, float]:
