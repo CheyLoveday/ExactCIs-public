@@ -80,19 +80,22 @@ class Decision:
 
 
 class _Work:
-    def __init__(self, limits: Limits, direction: Direction) -> None:
+    def __init__(
+        self, limits: Limits, direction: Direction | None, *, stage: str = "fixed_null"
+    ) -> None:
         self.limits = limits
         self.direction = direction
+        self.stage = stage
         self.used = 0
 
     def refuse(self, limit: str, actual: int) -> NoReturn:
         raise NumericalError(
-            f"Boschloo fixed-null calculation exceeded {limit}",
+            f"Boschloo {self.stage} calculation exceeded {limit}",
             method="boschloo",
             side=self.direction,
             diagnostics={
                 "kind": "resource_exhausted",
-                "stage": "fixed_null",
+                "stage": self.stage,
                 "limit": limit,
                 "actual": actual,
                 "limits": asdict(self.limits),
@@ -101,9 +104,13 @@ class _Work:
         )
 
     def charge(self) -> None:
-        if self.used == self.limits.work:
-            self.refuse("work", self.used + 1)
-        self.used += 1
+        self.spend(1)
+
+    def spend(self, amount: int) -> None:
+        requested = self.used + amount
+        if requested > self.limits.work:
+            self.refuse("work", requested)
+        self.used = requested
 
     def _coefficient(self, bound: int) -> None:
         if bound > self.limits.coefficient_bits:

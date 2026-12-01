@@ -101,3 +101,34 @@ platform-independent Fraction/JSON replay tests use the existing supported CI
 matrix; an API document or local pass alone does not establish hosted platform
 compatibility. [Issue #43](https://github.com/CheyLoveday/ExactCIs-public/issues/43)
 retains its acceptance review and later production retirement gates.
+
+## Packaged rational-cell hull
+
+The internal Python engine builds and replays a complete dyadic effect
+partition. For each rejected cell it constructs an upper Fisher mask from
+Bernstein signs over the whole effect cell. The rejection witness covers the
+entire closed nuisance interval with dyadic leaves. Replay rebuilds the signed
+product-binomial threshold on every leaf. Nonpositive controls together with
+strict negativity at both nuisance endpoints prove strict rejection, including
+when a structural effect endpoint is treated separately under B.9.
+
+Unclassified cells stay in the outer set. The inner set consists of exact
+rational accepted anchors and accepted structural endpoints. Replay checks
+each partition and anchor before comparing the global inner and outer extrema
+in odds-ratio coordinates. Conversion checks the exact ratios of the returned
+binary64 endpoints and charges that final widening against the same excess
+budget.
+
+All 17 complete topology fixtures passed the hull comparison at the exact
+diagnostic excess `1/100`. The disconnected case retains its far component.
+The independent isolators are refined until they prove containment and the
+excess bound for the returned floats. Separate tests exercise both one-trial
+orientations at `1/1000`, missing partition cells, false anchors and nuisance
+leaves, resource refusal and outward rounding.
+
+```sh
+python -m pytest tests/unconditional/test_packaged_fixed_null.py tests/unconditional/test_packaged_global_hull.py -q
+```
+
+These finite diagnostic tolerances are inputs to the private engine. The
+production tolerance and public registry require release qualification.
