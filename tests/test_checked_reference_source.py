@@ -24,6 +24,8 @@ if (ROOT / "formal").is_dir():
     sys.path.insert(0, str(ROOT / "formal/tools"))
     import boschloo
 
+    from tools.unconditional_oracle import compare_checked_reference
+
 
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
@@ -285,3 +287,24 @@ def test_guard_cli_reports_custody_ceiling(monkeypatch, capsys) -> None:
     monkeypatch.setattr(gate, "check", lambda root: ["changed source"])
     assert gate.main() == 1
     assert "ERROR: changed source" in capsys.readouterr().out
+
+
+def test_fixed_null_correspondence_detects_ties_and_fails_closed() -> None:
+    path = compare_checked_reference.PACKET
+    cases = json.loads(path.read_bytes())["results"]
+    tied = cases[0]
+    rejected = next(row for row in cases if row["projected_event"] == "rejected")
+    assert compare_checked_reference.compare_case(tied).accepted
+    assert not compare_checked_reference.compare_case(rejected).accepted
+
+    # The zero-level control keeps all permanent ties, including the observation.
+    with pytest.raises(ValueError, match="inclusive ordering mask mismatch"):
+        compare_checked_reference.compare_case({**tied, "mask": tied["mask"][1:]})
+    with pytest.raises(ValueError, match="threshold decision mismatch"):
+        compare_checked_reference.compare_case(
+            {**rejected, "projected_event": "accepted"}
+        )
+    with pytest.raises(compare_checked_reference.root.BudgetRefusal):
+        compare_checked_reference.compare_case(
+            tied, compare_checked_reference.root.Limits(total_work=0)
+        )

@@ -32,36 +32,46 @@ def _capture(interpreter: Path, output: Path) -> dict[str, object]:
 
 
 def assert_byte_identical(
-    candidate: dict[str, object], reference: dict[str, object]
+    candidate: dict[str, object],
+    reference: dict[str, object],
+    *,
+    reference_version: str = "1.1.0",
 ) -> None:
     """Require exact public-result equality against the installed reference."""
-    if reference.get("package_version") != "1.1.0":
+    if reference.get("package_version") != reference_version:
         raise AssertionError(
-            "reference interpreter did not report exactcis 1.1.0: "
+            f"reference interpreter did not report exactcis {reference_version}: "
             f"{reference.get('package_version')!r}"
         )
     if candidate.get("calls") != reference.get("calls"):
         candidate_calls = json.dumps(candidate.get("calls"), indent=2, sort_keys=True)
         reference_calls = json.dumps(reference.get("calls"), indent=2, sort_keys=True)
         raise AssertionError(
-            "public API differential corpus differs from installed exactcis==1.1.0\n"
+            "public API differential corpus differs from installed "
+            f"exactcis=={reference_version}\n"
             f"candidate:\n{candidate_calls}\nreference:\n{reference_calls}"
         )
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Compare a candidate package interpreter with an exactcis 1.1.0 one."""
+    """Compare a candidate package interpreter with one pinned PyPI release."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate-python", type=Path, required=True)
     parser.add_argument("--reference-python", type=Path, required=True)
+    parser.add_argument("--reference-version", default="1.1.0")
     args = parser.parse_args(argv)
 
     with TemporaryDirectory(prefix="exactcis-public-api-identity-") as temporary:
         root = Path(temporary)
         candidate = _capture(args.candidate_python, root / "candidate.json")
         reference = _capture(args.reference_python, root / "reference.json")
-    assert_byte_identical(candidate, reference)
-    print("OK: public API corpus is byte-identical to installed exactcis==1.1.0")
+    assert_byte_identical(
+        candidate, reference, reference_version=args.reference_version
+    )
+    print(
+        "OK: public API corpus is byte-identical to installed "
+        f"exactcis=={args.reference_version}"
+    )
     return 0
 
 

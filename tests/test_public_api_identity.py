@@ -10,6 +10,7 @@ _ROOT = Path(__file__).parents[1]
 if not (_ROOT / "tools").is_dir():
     pytest.skip("tools/ not shipped in the public sdist", allow_module_level=True)
 
+from tools.compare_public_api_identity import assert_byte_identical  # noqa: E402
 from tools.public_api_identity import snapshot  # noqa: E402
 
 
@@ -35,3 +36,15 @@ def test_public_api_differential_corpus_has_all_expected_calls() -> None:
         "compute_rr_with_policy_wald",
         "compute_pooled_or",
     ]
+
+
+def test_api_comparison_binds_the_selected_baseline_release() -> None:
+    reference = {"package_version": "1.1.2", "calls": [{"result": "stable"}]}
+    candidate = {"package_version": "1.2.0", "calls": reference["calls"]}
+    assert_byte_identical(candidate, reference, reference_version="1.1.2")
+    with pytest.raises(AssertionError, match="did not report exactcis 1.1.0"):
+        assert_byte_identical(candidate, reference)
+    with pytest.raises(AssertionError, match="differs from installed exactcis==1.1.2"):
+        assert_byte_identical(
+            {**candidate, "calls": []}, reference, reference_version="1.1.2"
+        )

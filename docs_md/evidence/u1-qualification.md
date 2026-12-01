@@ -30,6 +30,29 @@ and the hull. These whole-cell lanes can remain inconclusive even when the
 projected-event reference decides. Their measured results and units are in
 [U2 capability](u2-capability.md).
 
+## Checked-reference correspondence
+
+The repository comparison replays each frozen U1 row through the checked
+reference's Python ordering, polynomial and signed-root routines. It compares
+the full inclusive mask, then every nuisance coefficient after accounting for
+the reference's compactification factor `(1 - s)^(n1 + 1)`. That factor is
+strictly positive at all the tested finite effects, so the original signed
+polynomial and its compact form give the same closed-domain side decision.
+`CompactPolynomial.reconstructed_objective_accept_iff` gives the checked
+mathematical criterion for the compact objective in the interior chart. The
+independent packet is regenerated before the two executable paths are compared.
+[Lean objective contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/ExactCIs/Unconditional/CompactPolynomial.lean)
+
+```sh
+python -m tools.unconditional_oracle.compare_checked_reference > fixed-null-replay.json
+```
+
+The report binds the independent packet and checked-reference source manifest.
+It keeps development budgets, per-counter maxima for completed runs, and every
+resource refusal. The comparison runs from the repository and exercises the
+reference's exact Python arithmetic. The installed Boschloo API and native
+global replay are separate qualification paths.
+
 ## Reproduce
 
 ```sh
