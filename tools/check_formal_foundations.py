@@ -16,6 +16,7 @@ from tools.check_boschloo_reference import (  # noqa: E402
     FNCH_PROOF_FILES,
     FOUNDATION_ONLY_FILES,
     FOUNDATIONS_MANIFEST,
+    PRODUCTION_PROOF_FILES,
     lean_code,
     lean_imports,
 )
@@ -131,7 +132,8 @@ def _check_contracts(root: Path, audit_names: set[str]) -> list[str]:
 def check_axioms(report: str, expected: set[str]) -> list[str]:
     errors = []
     observed: set[str] = set()
-    for line in report.splitlines():
+    single_line_entries = re.sub(r",\n +(?=[A-Za-z.]+)", ", ", report)
+    for line in single_line_entries.splitlines():
         if not line.strip():
             continue
         match = REPORT_LINE.fullmatch(line)
@@ -231,20 +233,61 @@ def check_fnch(root: Path = ROOT, axioms: str | None = None) -> list[str]:
     return errors
 
 
+def check_production(root: Path = ROOT, axioms: str | None = None) -> list[str]:
+    audit_path = "ExactCIs/Production/AxiomAudit.lean"
+    sources = {
+        relative: (root / "formal" / relative).read_text(encoding="utf-8")
+        for relative in PRODUCTION_PROOF_FILES
+    }
+    errors = [
+        f"project assumption or placeholder in {relative}"
+        for relative, source in sources.items()
+        if UNPROVED_DECLARATION.search(lean_code(source))
+    ]
+    expected_imports = {
+        path[:-5].replace("/", ".") for path in sources if path != audit_path
+    }
+    audit = sources[audit_path]
+    if set(lean_imports(audit)) != expected_imports:
+        errors.append("production audit target module selection differs")
+    names = AXIOM_COMMAND.findall(audit)
+    declared = {
+        path[:-5].replace("/", ".") + "." + name
+        for path, source in sources.items()
+        if path != audit_path
+        for name in re.findall(r"(?m)^(?:@\[simp\] )?theorem (\w+)", lean_code(source))
+    }
+    if not names or len(set(names)) != len(names) or set(names) != declared:
+        errors.append("production audit must name every component theorem exactly once")
+    if axioms is not None:
+        errors.extend(check_axioms(axioms, set(names)))
+    return errors
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--axioms", type=Path, help="fresh lake env lean audit transcript"
     )
     parser.add_argument("--fnch-axioms", type=Path, help="fresh FNCH axiom transcript")
+    parser.add_argument("--production-axioms", type=Path)
     args = parser.parse_args()
     transcript = args.axioms.read_text(encoding="utf-8") if args.axioms else None
     fnch_report = (
         args.fnch_axioms.read_text(encoding="utf-8") if args.fnch_axioms else None
     )
-    if errors := check(axioms=transcript) + check_fnch(axioms=fnch_report):
+    production_report = (
+        args.production_axioms.read_text(encoding="utf-8")
+        if args.production_axioms
+        else None
+    )
+    if errors := (
+        check(axioms=transcript)
+        + check_fnch(axioms=fnch_report)
+        + check_production(axioms=production_report)
+    ):
         sys.exit("\n".join(errors))
     print(
-        "F0 source, contract and FNCH proof source checks passed"
+        "F0, FNCH and production component proof checks passed"
         + (" with Lean axiom audit" if transcript is not None else "")
     )

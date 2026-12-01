@@ -251,3 +251,27 @@ General producer termination/completeness, complete confidence-set topology,
 universal Python/binary64 refinement, clinical validation, package publication
 and production activation are not established by the six checker passes. Their
 existing scope decisions are unchanged.
+
+## Production component theorems
+
+The Lean 4.35 component audit covers real-arithmetic obligations used by the
+installed Python methods. Each row names the additional correspondence evidence
+required to qualify the end-to-end implementation.
+
+| Lean namespace | Implementation locus | Covered | Remaining evidence |
+| --- | --- | --- | --- |
+| `ExactCIs.Production.RationalCell` | `_unconditional.global_hull._strict_negative`, `_Model.negative` | Nonpositive Bernstein controls and negative endpoint columns imply strict negativity on the covered closed nuisance cell | Correspondence for the integer restriction, positive scaling, objective construction and complete certificate replay |
+| `ExactCIs.Production.OrderedEnvelope` | `_numerics._ordered_p_upper_bound` | Centred log-mass enclosure, quotient bounds, Blaker rank bounds, inclusive upper-mask bound and safe strict pruning | Transition/tail completeness, hull assembly and executable rounding correspondence |
+| `ExactCIs.Production.PublicAlgebra` | Wald OR/RR kernels, `_constrained_control_risk` and `compute_pooled_or` | Group reciprocity, corrected positivity, Wald variance and endpoint bounds, the rationalised score root, pooled reciprocity and RBG variance symmetry | Complete root-selection and structural-branch correspondence |
+
+Run the audit under the pinned Lean 4.35.0 Lake environment:
+
+```sh
+cd formal
+lake build +ExactCIs.Production.AxiomAudit
+lake env lean ExactCIs/Production/AxiomAudit.lean
+```
+
+The November odProof receipt binds the earlier checked reference and protected
+interfaces. The component audit above is a separate check for these added
+declarations.
