@@ -13,15 +13,33 @@ machine-readable source of truth.
 | case_control_fixed_margin | odds ratio | `blaker` | Blaker acceptability ordering under the conditional law | stable | conditional maximum-likelihood estimate | numerically certified interval hull of the inverted ordered conditional exact confidence set | Inverts inclusive Blaker acceptability ordering at fixed margins. | Discrete ordering can yield non-smooth endpoints and conservative coverage. |
 | cohort_binomial | odds ratio | `wald` | Log-Wald interval with a 0.5 correction only when any cell is zero | stable | sample odds ratio, corrected on zero-cell tables | asymptotic confidence interval | First-order normal approximation on the log-odds-ratio scale. | Can be inaccurate for sparse data; the zero-cell correction changes the target estimator. |
 | cohort_binomial | odds ratio | `wald_haldane` | Log-Wald interval after adding 0.5 to every cell | stable | Haldane-Anscombe corrected odds ratio | asymptotic confidence interval | First-order normal approximation after a fixed continuity correction. | The correction is applied even without zero cells and can matter in small samples. |
+| cohort_binomial | odds ratio | `boschloo` | Inversion of inclusive directional Fisher tail orderings under the product-binomial null | stable | uncorrected sample odds ratio | certified outward hull of the unconditional exact confidence set | The probability of returning a hull that misses the true effect is at most alpha under the declared independent-binomial model. | Conditions on positive exposure-group totals for cross-sectional tables. Exact arithmetic and endpoint precision caps can refuse. |
 | cohort_binomial | risk ratio | `score_rr` | Koopman-Nam inversion of the independent-binomial score statistic | stable | sample risk ratio | score confidence interval | Score-test inversion for two independent binomial groups. | Requires non-empty groups; discreteness is not modelled as an exact conditional law. |
 | cohort_binomial | risk ratio | `wald_rr` | Log-Wald interval for two independent binomial risks | stable | sample risk ratio with zero-triggered correction for finite-side calculation | asymptotic confidence interval | First-order normal approximation on the log-ratio scale. | Can be inaccurate for sparse data; structural zero and infinity endpoints are retained. |
 | cross_sectional | prevalence odds ratio | `wald` | Log-Wald interval with a 0.5 correction only when any cell is zero | stable | sample odds ratio, corrected on zero-cell tables | asymptotic confidence interval | First-order normal approximation on the log-odds-ratio scale. | Can be inaccurate for sparse data; the zero-cell correction changes the target estimator. |
 | cross_sectional | prevalence odds ratio | `wald_haldane` | Log-Wald interval after adding 0.5 to every cell | stable | Haldane-Anscombe corrected odds ratio | asymptotic confidence interval | First-order normal approximation after a fixed continuity correction. | The correction is applied even without zero cells and can matter in small samples. |
+| cross_sectional | prevalence odds ratio | `boschloo` | Inversion of inclusive directional Fisher tail orderings under the product-binomial null | stable | uncorrected sample odds ratio | certified outward hull of the unconditional exact confidence set | The probability of returning a hull that misses the true effect is at most alpha under the declared independent-binomial model. | Conditions on positive exposure-group totals for cross-sectional tables. Exact arithmetic and endpoint precision caps can refuse. |
 | cross_sectional | prevalence ratio | `score_rr` | Koopman-Nam inversion of the independent-binomial score statistic | stable | sample prevalence ratio | score confidence interval | Score-test inversion for two independent binomial groups. | Requires non-empty groups; discreteness is not modelled as an exact conditional law. |
 | cross_sectional | prevalence ratio | `wald_rr` | Log-Wald interval for two independent binomial risks | stable | sample prevalence ratio with zero-triggered correction for finite-side calculation | asymptotic confidence interval | First-order normal approximation on the log-ratio scale. | Can be inaccurate for sparse data; structural zero and infinity endpoints are retained. |
 | stratified_case_control | common odds ratio | `mantel_haenszel` | Mantel-Haenszel common odds ratio with Robins-Breslow-Greenland variance | stable | Mantel-Haenszel common odds ratio | asymptotic stratified confidence interval | Large-sample normal approximation for prespecified independent strata. | Requires positive pooled cross-products and a defensible common-effect model. |
 | stratified_cohort | common odds ratio | `mantel_haenszel` | Mantel-Haenszel common odds ratio with Robins-Breslow-Greenland variance | stable | Mantel-Haenszel common odds ratio | asymptotic stratified confidence interval | Large-sample normal approximation for prespecified independent strata. | Requires positive pooled cross-products and a defensible common-effect model. |
 <!-- exactcis-method-table:end -->
+
+## Boschloo odds-ratio hull
+
+Choose `boschloo` for an odds ratio under the independent-binomial model.
+Cross-sectional calculations condition on fixed positive exposure-group
+totals. Each directional test uses inclusive Fisher tail ordering and half
+the two-sided alpha. The ideal procedure has coverage at least `1 - alpha`.
+A bounded call controls the event of returning a hull that misses the true
+effect at probability at most `alpha`.
+
+The accepted set can be disconnected. The interval encloses its hull, with
+the absolute excess bound shown below. Reciprocal orientations apply the
+same bound separately on their own OR scales. A search can refuse before
+finding a qualifying hull. Neutral tables with both positive groups and a
+single observed outcome class return the full domain without polynomial
+construction.
 
 ## Selection rules
 
@@ -95,6 +113,15 @@ the endpoint.
 | Ordered-hull support-width cap | `1,000,000` | `minlike`, `blaker`; `NumericalError` before ordered-hull preparation |
 | Ordered-hull evaluation budget | `50,000` | certification can refuse below the width cap |
 | Ordered-hull recursion-depth cap | `64` | one rejection certificate |
+| Boschloo sample states | `64` | size of the Cartesian outcome space |
+| Boschloo degree | `12` | maximum of twice the first group total and both totals |
+| Boschloo input bits | `128` | reduced rational numerator plus denominator bits |
+| Boschloo coefficient bits | `4,096` | precharged integer coefficient growth |
+| Boschloo arithmetic work | `8,000,000` | shared by construction and replay |
+| Boschloo effect leaves | `200` | simultaneous leaves in the complete partition |
+| Boschloo effect depth | `40` | dyadic subdivisions in effect space |
+| Boschloo nuisance depth | `10` | dyadic subdivisions in nuisance space |
+| Boschloo finite endpoint excess | `1/1000` OR units | absolute outward bound, including binary64 rounding |
 <!-- exactcis-capability-table:end -->
 
 The version-stamped timing block below is generated from a committed clean-wheel

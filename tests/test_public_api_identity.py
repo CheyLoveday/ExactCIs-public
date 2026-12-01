@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from exactcis import __version__
+
 _ROOT = Path(__file__).parents[1]
 if not (_ROOT / "tools").is_dir():
     pytest.skip("tools/ not shipped in the public sdist", allow_module_level=True)
@@ -17,7 +19,7 @@ from tools.public_api_identity import snapshot  # noqa: E402
 def test_public_api_differential_corpus_has_all_expected_calls() -> None:
     """Keep the installed-artifact byte comparison broad and public-only."""
     corpus = snapshot()
-    assert corpus["package_version"] == "1.1.2"
+    assert corpus["package_version"] == __version__
     assert [item["name"] for item in corpus["calls"]] == [
         "exact_ci_conditional",
         "exact_ci_midp",

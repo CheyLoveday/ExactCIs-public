@@ -162,6 +162,18 @@ _METHODS: tuple[MethodSpec, ...] = (
                 ),
                 "exactcis.ci_wald_haldane",
             ),
+            (
+                "boschloo",
+                "Inversion of inclusive directional Fisher tail orderings under "
+                "the product-binomial null",
+                "uncorrected sample odds ratio",
+                "certified outward hull of the unconditional exact confidence set",
+                "The probability of returning a hull that misses the true effect "
+                "is at most alpha under the declared independent-binomial model.",
+                "Conditions on positive exposure-group totals for cross-sectional "
+                "tables. Exact arithmetic and endpoint precision caps can refuse.",
+                "exactcis.exact_ci_boschloo",
+            ),
         )
     )
     + tuple(

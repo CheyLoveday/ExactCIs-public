@@ -1,8 +1,7 @@
 ExactCIs
 Author: Chey Loveday
-Version: 1.1.2
+Version: 1.2.0 (unreleased release candidate)
 Public repository: https://github.com/CheyLoveday/ExactCIs-public
-Public tag: v1.1.2
-PyPI: exactcis==1.1.2
+Public repository revision: UNRELEASED
 
-Cite the exact version and tag above. No DOI has been assigned.
+No DOI, archive identifier, publication date, or release tag has been assigned.

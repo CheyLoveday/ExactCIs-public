@@ -8,6 +8,7 @@ from exactcis import Design
 EXPECTED_ROOT = {
     "Design",
     "DesignError",
+    "EmptyConfidenceSetError",
     "Estimand",
     "ExactCIsError",
     "InferenceResult",
@@ -25,6 +26,7 @@ EXPECTED_ROOT = {
     "compute_pooled_or",
     "compute_rr_with_policy",
     "exact_ci_blaker",
+    "exact_ci_boschloo",
     "exact_ci_conditional",
     "exact_ci_midp",
     "exact_ci_minlike",

@@ -9,6 +9,7 @@ from exactcis.estimation import (
 )
 from exactcis.exceptions import (
     DesignError,
+    EmptyConfidenceSetError,
     ExactCIsError,
     NonIdentifiableError,
     NumericalError,
@@ -19,6 +20,7 @@ from exactcis.inference.odds_ratio import (
     ci_wald,
     ci_wald_haldane,
     exact_ci_blaker,
+    exact_ci_boschloo,
     exact_ci_conditional,
     exact_ci_midp,
     exact_ci_minlike,
@@ -29,6 +31,7 @@ from exactcis.results import InferenceResult, PooledORResult
 __all__ = [
     "Design",
     "DesignError",
+    "EmptyConfidenceSetError",
     "Estimand",
     "ExactCIsError",
     "InferenceResult",
@@ -46,6 +49,7 @@ __all__ = [
     "compute_pooled_or",
     "compute_rr_with_policy",
     "exact_ci_blaker",
+    "exact_ci_boschloo",
     "exact_ci_conditional",
     "exact_ci_midp",
     "exact_ci_minlike",

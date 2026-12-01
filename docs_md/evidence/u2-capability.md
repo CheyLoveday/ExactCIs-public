@@ -21,12 +21,10 @@ strict-negative stall example. T1-min attacks retain a narrow ghost fringe and
 the accumulated width of adjacent leaves; local leaf widths alone do not bound
 global hull endpoint excess. Generic attacks are not labelled Boschloo tables.
 
-Two individually strict production xfails call the actual public policy API
-through a lazy tests-only protocol. At exact alpha one half the one-trial
-examples require inclusive ownership of beta one and the correct zero/infinite
-endpoint. Their current failure class is `UnsupportedMethodError`, with repair
-owner U3-B4/U4A-3. Import errors, placeholders and timing are not xfailed. New
-production capability causes a strict XPASS that must be reviewed and retired.
+Two historical strict failures exercised the public policy API
+at exact alpha one half. The 1.2.0 candidate runs both orientations as
+ordinary passing tests, with the original test source retained for the
+version-1 attack manifest.
 
 ## Measurement and refusal policy
 
@@ -132,3 +130,15 @@ python -m pytest tests/unconditional/test_packaged_fixed_null.py tests/unconditi
 
 These finite diagnostic tolerances are inputs to the private engine. The
 production tolerance and public registry require release qualification.
+
+### Release candidate at 1/1000 OR units
+
+The shared-budget packaged engine returned all 17 independent hull fixtures
+at this tolerance, including the disconnected case. On all observations with
+positive group totals and grand total at most six, the binary64 levels 0.05
+and 0.10 yielded 145 and 151 certified returns out of 155 each. All 14 refusals
+hit effect refinement. These are finite observations at the merged engine
+revision, with the public API also checked in both orientations near OR 1.
+
+The generated [capability table](../methods.md#fixed-margin-certification-limits)
+records the in-memory producer and replay caps from the installed source.

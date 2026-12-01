@@ -2,7 +2,16 @@
 
 This file records user-facing changes only.
 
-## [Unreleased]
+## [1.2.0] - Unreleased
+
+This section describes the candidate; no package-index publication or release tag is implied.
+
+### Added
+
+- Add `exact_ci_boschloo` and the explicit `boschloo` OR policy for cohort
+  and cross-sectional tables. Certified finite endpoints include rounding
+  within 0.001 OR units of outward excess. Bounded searches fail closed.
+- Add `EmptyConfidenceSetError` for mathematical emptiness proved by replay.
 
 ### Changed
 

@@ -44,6 +44,7 @@ All public failures subclass `ExactCIsError` and a natural builtin where useful:
 | `DesignError` | `ValueError` | Design/estimand/route incoherent |
 | `UnsupportedMethodError` | `ValueError` | Unknown or non-stable method key |
 | `NonIdentifiableError` | `ValueError` | No unique point (e.g. singleton support) |
+| `EmptyConfidenceSetError` | `RuntimeError` | Complete replay proves the Boschloo set empty |
 | `NumericalError` | `RuntimeError` | Inversion/certification failed |
 
 `compute_pooled_or` accepts one or more strata; a single stratum is
@@ -51,9 +52,7 @@ mathematically valid (Mantel–Haenszel with one table) but is often a modelling
 mistake when “pooled” analysis was intended.
 
 Python **3.11+** is required: the public API uses modern typing and standard
-library features exercised under that floor. The unreleased source tree has an
-upper bound of `<3.15`; the published `exactcis==1.1.2` metadata remains
-`<3.14` until Python 3.14 enters the PyPI contract with 1.2.0.
+library features exercised under that floor. The 1.2.0 candidate supports Python 3.11 through 3.14.
 
 ## Design-aware policy functions
 
@@ -61,7 +60,8 @@ upper bound of `<3.15`; the published `exactcis==1.1.2` metadata remains
 
 Accepts one table, keyword-only `design`, optional registry `method`, and
 `alpha`. Fixed-margin case-control sampling estimates a conditional odds ratio;
-cohort and cross-sectional rows use product-binomial Wald constructions. It
+cohort and cross-sectional rows default to product-binomial Wald intervals and
+can explicitly select `method="boschloo`. It
 returns `InferenceResult(point, lower, upper, confidence_level, design,
 estimand, method, construction, status)`. Singleton conditional support has a
 full confidence set but no unique point, so the policy refuses it.
@@ -105,6 +105,28 @@ result = compute_pooled_or(
     design=Design.STRATIFIED_CASE_CONTROL,
 )
 assert result.lower <= result.point <= result.upper
+```
+
+## Boschloo odds-ratio confidence hull
+
+`exact_ci_boschloo(a, b, c, d, alpha, *, design)` returns an outward
+`(lower, upper)` hull for `COHORT_BINOMIAL` and `CROSS_SECTIONAL`. The
+alpha is the exact rational value of the validated Python float. Each
+finite endpoint has at most 0.001 absolute OR units of outward excess,
+including float rounding. See the [method limits](methods.md#fixed-margin-certification-limits).
+
+A table where both groups contain only the same outcome returns
+`(0.0, math.inf)` through the raw function. The policy route reports the
+uncorrected sample OR and raises `NonIdentifiableError` on such tables.
+A certified empty set raises `EmptyConfidenceSetError`. An exhausted or
+inconclusive calculation raises `NumericalError` with capability diagnostics.
+
+```python
+from exactcis import Design, compute_or_with_policy
+
+hull = compute_or_with_policy(1, 1, 1, 1, design=Design.COHORT_BINOMIAL,
+                              method="boschloo", alpha=0.05)
+assert hull.lower < hull.point < hull.upper
 ```
 
 ## Fixed-margin odds-ratio intervals

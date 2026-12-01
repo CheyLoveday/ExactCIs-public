@@ -7,6 +7,7 @@ import argparse
 import datetime as dt
 import json
 import runpy
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -70,6 +71,36 @@ def render_limits(root: Path) -> str:
             "certificate |"
         ),
     ]
+    boschloo = (
+        ("Sample states", "SAMPLE_STATES", "size of the Cartesian outcome space"),
+        ("Degree", "DEGREE", "maximum of twice the first group total and both totals"),
+        (
+            "Input bits",
+            "INPUT_BITS",
+            "reduced rational numerator plus denominator bits",
+        ),
+        (
+            "Coefficient bits",
+            "COEFFICIENT_BITS",
+            "precharged integer coefficient growth",
+        ),
+        ("Arithmetic work", "WORK", "shared by construction and replay"),
+        (
+            "Effect leaves",
+            "EFFECT_CELLS",
+            "simultaneous leaves in the complete partition",
+        ),
+        ("Effect depth", "EFFECT_DEPTH", "dyadic subdivisions in effect space"),
+        ("Nuisance depth", "NUISANCE_DEPTH", "dyadic subdivisions in nuisance space"),
+    )
+    for label, field, detail in boschloo:
+        cap = _value(capability, f"_BOSCHLOO_{field}", int)
+        lines.append(f"| Boschloo {label.lower()} | `{cap:,}` | {detail} |")
+    tolerance = _value(capability, "_BOSCHLOO_ENDPOINT_EXCESS", Fraction)
+    lines.append(
+        f"| Boschloo finite endpoint excess | `{tolerance}` OR units | "
+        "absolute outward bound, including binary64 rounding |"
+    )
     return "\n".join(lines)
 
 

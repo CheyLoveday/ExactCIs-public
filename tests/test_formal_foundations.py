@@ -19,14 +19,15 @@ if (ROOT / "formal").is_dir():
     from tools import check_formal_foundations as foundations
 
 
-def test_foundations_cover_the_public_method_registry() -> None:
+def test_foundations_and_production_cover_the_public_method_registry() -> None:
     assert foundations.check() == []
     assert foundations.check_fnch() == []
+    assert foundations.check_production() == []
     inventory = foundations.read_json(ROOT / "formal/contracts.json")
     inventoried = {
         key for row in inventory["contracts"] for key in row["registry_method_keys"]
     }
-    assert inventoried == {spec.method_key for spec in method_registry()}
+    assert inventoried | {"boschloo"} == {spec.method_key for spec in method_registry()}
 
 
 def test_foundation_bytes_are_pinned_separately(tmp_path: Path) -> None:

@@ -6,13 +6,13 @@ package-version changes implied.
 
 ## Current package and Boschloo work
 
-The published package is `exactcis==1.1.2`. Its stable methods cover fixed-margin
+The published package is version 1.1.2. Its stable methods cover fixed-margin
 conditional OR inference, independent-binomial OR/RR inference and prespecified
 independent-strata common OR inference. See the [method registry](methods.md)
 and [API contract](api.md) for constructions, assumptions and failure behavior.
 Mid-P and asymptotic intervals retain their separate calibration claims.
 
-Release 1.2.0 adds only Boschloo OR for the specified independent-binomial
+The 1.2.0 candidate implements Boschloo OR for the specified independent-binomial
 designs, using the T1-min outward hull contract. The
 [release manifest](unconditional_exact_specification.md#b1-release-boundary-and-manifest)
 is authoritative. Barnard, exact unconditional RR and complete topology remain

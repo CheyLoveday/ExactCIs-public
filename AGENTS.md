@@ -15,7 +15,7 @@ file over inventing APIs. When uncertain, open `docs_md/api.md` or query
   silently replaces another.
 - Source tree: Python **3.11–3.14**. Runtime: **standard library only**.
 - Current package version is recorded by `exactcis.__version__`; the current
-  release is `exactcis==1.1.2`, whose published metadata supports 3.11–3.13.
+  release is `version 1.1.2`, whose published metadata supports 3.11–3.13.
 - The agreed 1.2.0 extension is Boschloo OR with a T1-min outward hull. The
   callable reference under `formal/` is a repository tool, not a stable package
   method. Critical-profile assurance is MET for the selected Boschloo formal
@@ -25,7 +25,6 @@ file over inventing APIs. When uncertain, open `docs_md/api.md` or query
 
 ```bash
 pip install exactcis
-# reproducible current-release pin: pip install exactcis==1.1.2
 ```
 
 ---
@@ -178,7 +177,7 @@ Stable keys (do not invent others):
 | Design family | Estimand | Keys |
 |---------------|----------|------|
 | Fixed-margin case-control | OR | `conditional`, `midp`, `minlike`, `blaker` |
-| Cohort / cross-sectional | OR | `wald`, `wald_haldane` |
+| Cohort / cross-sectional | OR | `wald`, `wald_haldane`, `boschloo` |
 | Cohort / cross-sectional | RR | `score_rr`, `wald_rr` |
 | Stratified | OR | `mantel_haenszel` (via `compute_pooled_or` only) |
 

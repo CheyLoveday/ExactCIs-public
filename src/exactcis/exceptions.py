@@ -25,6 +25,10 @@ class NonIdentifiableError(ExactCIsError, ValueError):
     """The requested point estimand is not identified by the observed data."""
 
 
+class EmptyConfidenceSetError(ExactCIsError, RuntimeError):
+    """A complete certificate proved that the confidence set is empty."""
+
+
 class NumericalError(ExactCIsError, RuntimeError):
     """A numerical calculation failed its acceptance criterion.
 
@@ -49,6 +53,7 @@ class NumericalError(ExactCIsError, RuntimeError):
 
 __all__ = [
     "DesignError",
+    "EmptyConfidenceSetError",
     "ExactCIsError",
     "NonIdentifiableError",
     "NumericalError",

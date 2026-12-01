@@ -72,10 +72,11 @@ def _has_full_history_checkout(job: tuple[str, ...]) -> bool:
     return False
 
 
-def test_readme_has_one_executable_marked_example() -> None:
+def test_readme_has_conditional_and_boschloo_examples() -> None:
     examples = extract_examples((ROOT / "README.md").read_text(encoding="utf-8"))
-    assert len(examples) == 1
-    compile(examples[0], "README.md", "exec")
+    assert len(examples) == 2
+    for example in examples:
+        compile(example, "README.md", "exec")
 
 
 def test_supported_python_matrix_is_consistent() -> None:
