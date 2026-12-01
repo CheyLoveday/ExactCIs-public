@@ -22,6 +22,11 @@ FOUNDATION_ONLY_FILES = {
     "contracts.json",
     "correspondence.json",
 }
+FNCH_PROOF_FILES = {
+    "ExactCIs/FNCH/Mode.lean",
+    "ExactCIs/FNCH/Moments.lean",
+    "ExactCIs/FNCH/ModeMomentsAudit.lean",
+}
 ENTRY = "ExactCIs.Unconditional.MeteredGlobalChecker"
 LEAN_TOOLCHAIN = "leanprover/lean4:v4.35.0"
 SCHEMA = "exactcis.checked_boschloo_reference.slice.v2"
@@ -97,7 +102,7 @@ def path_allowed(relative: str) -> bool:
         path.is_absolute()
         or ".." in parts
         or not parts
-        or relative in FOUNDATION_ONLY_FILES
+        or relative in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES
     ):
         return False
     if relative in ROOT_FILES:
@@ -181,7 +186,11 @@ def check(root: Path = ROOT) -> list[str]:
     foundation_files = (
         FOUNDATION_ONLY_FILES if FOUNDATIONS_MANIFEST in actual else set()
     )
-    if actual != set(expected) | {"README.md", MANIFEST} | foundation_files:
+    fnch_files = FNCH_PROOF_FILES if actual & FNCH_PROOF_FILES else set()
+    if (
+        actual
+        != set(expected) | {"README.md", MANIFEST} | foundation_files | fnch_files
+    ):
         errors.append("reference source inventory differs")
     for relative, digest in expected.items():
         if not path_allowed(relative):

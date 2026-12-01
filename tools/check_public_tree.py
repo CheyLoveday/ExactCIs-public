@@ -128,12 +128,16 @@ def check_tree() -> list[str]:
             errors.append(f"denied tracked path: {path}")
         if pure.parts[0] == "formal":
             from tools.check_boschloo_reference import (
+                FNCH_PROOF_FILES,
                 FOUNDATION_ONLY_FILES,
                 path_allowed,
             )
 
             relative = pure.relative_to("formal").as_posix()
-            if relative not in FOUNDATION_ONLY_FILES and not path_allowed(relative):
+            if (
+                relative not in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES
+                and not path_allowed(relative)
+            ):
                 errors.append(f"outside permitted formal source boundary: {path}")
         if pure.suffix.lower() in {".docx", ".pdf", ".pyc", ".whl", ".zip"}:
             errors.append(f"denied tracked file type: {path}")
