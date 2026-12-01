@@ -21,6 +21,7 @@ if (ROOT / "formal").is_dir():
 
 def test_foundations_cover_the_public_method_registry() -> None:
     assert foundations.check() == []
+    assert foundations.check_fnch() == []
     inventory = foundations.read_json(ROOT / "formal/contracts.json")
     inventoried = {
         key for row in inventory["contracts"] for key in row["registry_method_keys"]

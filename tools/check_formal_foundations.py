@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.check_boschloo_reference import (  # noqa: E402
+    FNCH_PROOF_FILES,
     FOUNDATION_ONLY_FILES,
     FOUNDATIONS_MANIFEST,
     lean_code,
@@ -21,6 +22,9 @@ from tools.check_boschloo_reference import (  # noqa: E402
 
 ENTRY = "ExactCIs.AxiomAudit"
 AUDIT_FILE = "ExactCIs/AxiomAudit.lean"
+FNCH_AUDIT_FILE = "ExactCIs/FNCH/ModeMomentsAudit.lean"
+AXIOM_COMMAND = re.compile(r"^#print axioms ([\w.]+)$", re.M)
+UNPROVED_DECLARATION = re.compile(r"\b(?:sorry|admit|axiom)\b")
 SHARED_FILES = {
     "ExactCIs/Table.lean",
     "ExactCIs/FiniteProbability.lean",
@@ -171,7 +175,7 @@ def check(root: Path = ROOT, axioms: str | None = None) -> list[str]:
             errors.append(f"F0 source bytes differ: {relative}")
         if relative.endswith(".lean"):
             source = data.decode()
-            if re.search(r"\b(?:sorry|admit|axiom)\b", lean_code(source)):
+            if UNPROVED_DECLARATION.search(lean_code(source)):
                 errors.append(f"project assumption or placeholder in {relative}")
             module = relative[:-5].replace("/", ".")
             imports[module] = set(lean_imports(source)) - {"Mathlib"}
@@ -189,7 +193,7 @@ def check(root: Path = ROOT, axioms: str | None = None) -> list[str]:
         errors.append("F0 module selection differs from the audit import closure")
 
     audit_text = (formal / AUDIT_FILE).read_text(encoding="utf-8")
-    audit_names = set(re.findall(r"^#print axioms ([\w.]+)$", audit_text, re.M))
+    audit_names = set(AXIOM_COMMAND.findall(audit_text))
     if not audit_names:
         errors.append("F0 axiom audit has no declarations")
     errors.extend(_check_contracts(root, audit_names))
@@ -198,16 +202,49 @@ def check(root: Path = ROOT, axioms: str | None = None) -> list[str]:
     return errors
 
 
+def check_fnch(root: Path = ROOT, axioms: str | None = None) -> list[str]:
+    errors = []
+    sources = {}
+    for relative in sorted(FNCH_PROOF_FILES):
+        path = root / "formal" / relative
+        if not path.is_file() or path.is_symlink():
+            errors.append(f"missing or linked FNCH proof source: {relative}")
+            continue
+        source = path.read_text(encoding="utf-8")
+        sources[relative] = source
+        if UNPROVED_DECLARATION.search(lean_code(source)):
+            errors.append(f"project assumption or placeholder in {relative}")
+    if errors:
+        return errors
+
+    audit = sources[FNCH_AUDIT_FILE]
+    expected_imports = {
+        path[:-5].replace("/", ".") for path in FNCH_PROOF_FILES - {FNCH_AUDIT_FILE}
+    }
+    if set(lean_imports(audit)) != expected_imports:
+        errors.append("FNCH audit target module selection differs")
+    names = AXIOM_COMMAND.findall(audit)
+    if len(names) != 15 or len(set(names)) != 15:
+        errors.append("FNCH audit must name 15 distinct declarations")
+    if axioms is not None:
+        errors.extend(check_axioms(axioms, set(names)))
+    return errors
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--axioms", type=Path, help="fresh lake env lean audit transcript"
     )
+    parser.add_argument("--fnch-axioms", type=Path, help="fresh FNCH axiom transcript")
     args = parser.parse_args()
     transcript = args.axioms.read_text(encoding="utf-8") if args.axioms else None
-    if errors := check(axioms=transcript):
+    fnch_report = (
+        args.fnch_axioms.read_text(encoding="utf-8") if args.fnch_axioms else None
+    )
+    if errors := check(axioms=transcript) + check_fnch(axioms=fnch_report):
         sys.exit("\n".join(errors))
     print(
-        "F0 source and contract checks passed"
+        "F0 source, contract and FNCH proof source checks passed"
         + (" with Lean axiom audit" if transcript is not None else "")
     )

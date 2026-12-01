@@ -59,12 +59,13 @@ jobs:
         run: |
           lake env lean --version
           lake exe cache get --cache-from=master Mathlib
-          lake build +ExactCIs.AxiomAudit
+          lake build +ExactCIs.AxiomAudit +ExactCIs.FNCH.ModeMomentsAudit
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
-      - name: Audit all named F0 declarations
+      - name: Audit the named F0 and FNCH declarations
         shell: bash
         run: |
           cd formal
           lake env lean ExactCIs/AxiomAudit.lean | tee "$RUNNER_TEMP/f0-axioms.txt"
+          lake env lean ExactCIs/FNCH/ModeMomentsAudit.lean | tee "$RUNNER_TEMP/fnch-axioms.txt"
           cd ..
-          python tools/check_formal_foundations.py --axioms "$RUNNER_TEMP/f0-axioms.txt"
+          python tools/check_formal_foundations.py --axioms "$RUNNER_TEMP/f0-axioms.txt" --fnch-axioms "$RUNNER_TEMP/fnch-axioms.txt"
