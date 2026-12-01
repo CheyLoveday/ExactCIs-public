@@ -1,0 +1,1827 @@
+{
+  "schema": "exactcis.formal.contract_inventory.v1",
+  "statement_version": "f0-v2-merged-u0",
+  "status_values": [
+    "PROVED",
+    "SPECIFIED",
+    "IMPLEMENTATION_TESTED",
+    "DEFERRED",
+    "OUT_OF_SCOPE"
+  ],
+  "contracts": [
+    {
+      "contract_id": "F0-TABLE-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "all public methods",
+        "table validation"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "src/exactcis/_validation.py:Table,validate_table,validate_independent_groups",
+        "src/exactcis/estimands/_enums.py:Design,Estimand"
+      ],
+      "lean_module_theorem": "ExactCIs.Table.total_eq_cells",
+      "status": "PROVED",
+      "hypotheses": [
+        "nonnegative integer cells",
+        "declared sampling design"
+      ],
+      "runtime_checks": [
+        "validate_table",
+        "validate_independent_groups"
+      ],
+      "claim_ceiling": "Canonical orientation and validation domain only; no inferential calibration claim.",
+      "invalidating_implementation_changes": [
+        "row/column orientation",
+        "design enum semantics",
+        "central count validation"
+      ]
+    },
+    {
+      "contract_id": "F0-EFFECT-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "OR/RR point estimates",
+        "structural endpoint dispatch"
+      ],
+      "registry_method_keys": [
+        "wald",
+        "wald_haldane",
+        "score_rr",
+        "wald_rr"
+      ],
+      "python_source_locus": [
+        "src/exactcis/estimation/__init__.py:_product_or_point,_ratio_point"
+      ],
+      "lean_module_theorem": "ExactCIs.EffectState.positiveInfinity_not_isFinite",
+      "status": "PROVED",
+      "hypotheses": [
+        "positive group totals"
+      ],
+      "runtime_checks": [
+        "validate_independent_groups",
+        "NonIdentifiableError dispatch"
+      ],
+      "claim_ceiling": "Separates finite nonnegative effects from structural zero/infinity; does not prove interval coverage.",
+      "invalidating_implementation_changes": [
+        "zero-cell policy",
+        "structural endpoint representation",
+        "point-estimate orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-FINITE-MASS-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "FNCH and future unconditional exact probability objectives"
+      ],
+      "registry_method_keys": [
+        "conditional",
+        "midp",
+        "minlike",
+        "blaker"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:fnch_probabilities,PreparedMargins.probabilities"
+      ],
+      "lean_module_theorem": "ExactCIs.FiniteMass.eventMass_le_one",
+      "status": "PROVED",
+      "hypotheses": [
+        "finite support",
+        "nonnegative support weights",
+        "support mass normalizes to one"
+      ],
+      "runtime_checks": [
+        "prepared finite support",
+        "normalization/certification checks"
+      ],
+      "claim_ceiling": "Finite exact event-mass monotonicity and [0,1] bounds only; no floating summation theorem.",
+      "invalidating_implementation_changes": [
+        "support membership",
+        "mass normalization",
+        "event-mask semantics"
+      ]
+    },
+    {
+      "contract_id": "F0-WALD-OR-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "independent-binomial OR Wald"
+      ],
+      "registry_method_keys": [
+        "wald"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/wald.py:ci_wald,_wald_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.Asymptotic.WaldOR.zeroTriggeredFormula",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "cohort or cross-sectional design",
+        "nonempty outcome columns",
+        "validated alpha"
+      ],
+      "runtime_checks": [
+        "_require_product_binomial_or",
+        "validate_independent_groups",
+        "validate_alpha"
+      ],
+      "claim_ceiling": "Formula/orientation correspondence only; no finite-sample or asymptotic coverage theorem is claimed.",
+      "invalidating_implementation_changes": [
+        "continuity-correction trigger",
+        "log-standard-error formula",
+        "design dispatch"
+      ]
+    },
+    {
+      "contract_id": "F0-WALD-HALDANE-OR-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "independent-binomial Haldane-Wald OR"
+      ],
+      "registry_method_keys": [
+        "wald_haldane"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/wald.py:ci_wald_haldane,_wald_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.Asymptotic.HaldaneWaldOR.fixedCorrectionFormula",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "cohort or cross-sectional design",
+        "nonempty outcome columns",
+        "validated alpha"
+      ],
+      "runtime_checks": [
+        "_require_product_binomial_or",
+        "validate_independent_groups",
+        "validate_alpha"
+      ],
+      "claim_ceiling": "Formula/orientation correspondence only; no finite-sample or asymptotic coverage theorem is claimed.",
+      "invalidating_implementation_changes": [
+        "always-0.5 correction",
+        "log-standard-error formula",
+        "design dispatch"
+      ]
+    },
+    {
+      "contract_id": "F0-WALD-RR-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "independent-binomial RR Wald"
+      ],
+      "registry_method_keys": [
+        "wald_rr"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/relative_risk/wald.py:ci_wald_rr"
+      ],
+      "lean_module_theorem": "ExactCIs.Asymptotic.WaldRR.structuralFormula",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "cohort or cross-sectional design",
+        "positive group totals",
+        "validated alpha"
+      ],
+      "runtime_checks": [
+        "get_method_spec",
+        "validate_independent_groups",
+        "validate_alpha"
+      ],
+      "claim_ceiling": "Formula/orientation and structural endpoint correspondence only; no coverage theorem is claimed.",
+      "invalidating_implementation_changes": [
+        "finite-side correction",
+        "zero/infinity endpoint policy",
+        "log-standard-error formula"
+      ]
+    },
+    {
+      "contract_id": "F0-KOOPMAN-NAM-DISCRIMINANT-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "Koopman-Nam score RR constrained risk"
+      ],
+      "registry_method_keys": [
+        "score_rr"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/relative_risk/score.py:_constrained_control_risk"
+      ],
+      "lean_module_theorem": "ExactCIs.KoopmanNam.upper_branch_discriminant_identity; ExactCIs.KoopmanNam.lower_branch_discriminant_identity",
+      "status": "PROVED",
+      "hypotheses": [
+        "nonnegative table cells",
+        "positive finite tested ratio",
+        "n1=a+b, n0=c+d, N=n1+n0"
+      ],
+      "runtime_checks": [
+        "validate_independent_groups",
+        "finite positive ratio guard"
+      ],
+      "claim_ceiling": "Exact algebraic equality and discriminant nonnegativity after F0 proof; no floating-point accuracy claim.",
+      "invalidating_implementation_changes": [
+        "scaling branch",
+        "constrained-control-risk quadratic",
+        "table orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-SCORE-RR-INVERSION-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "Koopman-Nam score RR interval"
+      ],
+      "registry_method_keys": [
+        "score_rr"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/relative_risk/score.py:_score_statistic,_invert_score,ci_score_rr"
+      ],
+      "lean_module_theorem": "ExactCIs.KoopmanNam.scoreInversionContract",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "independent-binomial design",
+        "positive group totals",
+        "finite positive null ratio"
+      ],
+      "runtime_checks": [
+        "_require_independent_ratio_design",
+        "validate_independent_groups",
+        "bracket-width guard"
+      ],
+      "claim_ceiling": "Implementation bracket/error contract only; no formal floating inversion or coverage theorem.",
+      "invalidating_implementation_changes": [
+        "score variance",
+        "bracketing domain",
+        "termination criterion",
+        "structural endpoints"
+      ]
+    },
+    {
+      "contract_id": "F0-MANTEL-HAENSZEL-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "pooled stratified OR"
+      ],
+      "registry_method_keys": [
+        "mantel_haenszel"
+      ],
+      "python_source_locus": [
+        "src/exactcis/estimation/__init__.py:compute_pooled_or"
+      ],
+      "lean_module_theorem": "ExactCIs.Pooled.MantelHaenszel.rbgFormula",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "prespecified independent strata",
+        "positive pooled cross-products",
+        "positive variance"
+      ],
+      "runtime_checks": [
+        "validate_strata",
+        "NonIdentifiableError",
+        "NumericalError"
+      ],
+      "claim_ceiling": "Formula/orientation correspondence only; no common-effect-model or asymptotic validity theorem.",
+      "invalidating_implementation_changes": [
+        "stratum weights",
+        "variance formula",
+        "strata validation"
+      ]
+    },
+    {
+      "contract_id": "F0-FNCH-SUPPORT-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "conditional OR family"
+      ],
+      "registry_method_keys": [
+        "conditional",
+        "midp",
+        "minlike",
+        "blaker"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:support_bounds,PreparedMargins,prepare_margins"
+      ],
+      "lean_module_theorem": "ExactCIs.FNCH.Support.successor_mem_iff",
+      "status": "PROVED",
+      "hypotheses": [
+        "fixed nonnegative margins",
+        "nonempty feasible support"
+      ],
+      "runtime_checks": [
+        "prepare_margins",
+        "support_bounds"
+      ],
+      "claim_ceiling": "Finite support and singleton/adjacency facts after F0 proof; no binary64 mass claim.",
+      "invalidating_implementation_changes": [
+        "margin orientation",
+        "support bounds",
+        "empty-support behavior"
+      ]
+    },
+    {
+      "contract_id": "F0-FNCH-RECURRENCE-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "conditional OR family"
+      ],
+      "registry_method_keys": [
+        "conditional",
+        "midp",
+        "minlike",
+        "blaker"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:PreparedMargins.probabilities,fnch_probabilities"
+      ],
+      "lean_module_theorem": "ExactCIs.FNCH.Recurrence.adjacentWeight",
+      "status": "PROVED",
+      "hypotheses": [
+        "positive real theta",
+        "valid adjacent support pair"
+      ],
+      "runtime_checks": [
+        "prepare_margins",
+        "finite log-odds evaluation"
+      ],
+      "claim_ceiling": "Exact positive-ratio recurrence after F0 proof; no verification of log/exp implementation.",
+      "invalidating_implementation_changes": [
+        "unnormalized weight definition",
+        "support adjacency",
+        "theta orientation"
+      ]
+    },
+    {
+      "contract_id": "F0-CONDITIONAL-EQUAL-TAIL-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "conditional OR interval"
+      ],
+      "registry_method_keys": [
+        "conditional"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/conditional.py:exact_ci_conditional",
+        "src/exactcis/inference/odds_ratio/_common.py:equal_tail_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.Conditional.EqualTail.inversionContract",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "fixed-margin case-control design",
+        "validated input",
+        "bracketable tail equations"
+      ],
+      "runtime_checks": [
+        "validated_conditional_inputs",
+        "solve_monotone_log_parameter"
+      ],
+      "claim_ceiling": "Current numerical certification contract; no formal floating inversion theorem.",
+      "invalidating_implementation_changes": [
+        "tail definition",
+        "bracket update",
+        "endpoint conventions"
+      ]
+    },
+    {
+      "contract_id": "F0-MIDP-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "mid-P conditional OR interval"
+      ],
+      "registry_method_keys": [
+        "midp"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/midp.py:exact_ci_midp",
+        "src/exactcis/inference/odds_ratio/_common.py:equal_tail_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.Conditional.MidP.inversionContract",
+      "status": "IMPLEMENTATION_TESTED",
+      "hypotheses": [
+        "fixed-margin case-control design",
+        "validated input"
+      ],
+      "runtime_checks": [
+        "validated_conditional_inputs",
+        "equal_tail_interval(midp=True)"
+      ],
+      "claim_ceiling": "Current numerical construction only; nominal finite-sample coverage is explicitly not claimed.",
+      "invalidating_implementation_changes": [
+        "half-mass convention",
+        "tail orientation",
+        "endpoint conventions"
+      ]
+    },
+    {
+      "contract_id": "F0-MINLIKE-HULL-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "minimum-likelihood conditional OR hull"
+      ],
+      "registry_method_keys": [
+        "minlike"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/blaker.py:exact_ci_minlike",
+        "src/exactcis/_numerics.py:ordered_p_value,ordered_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.OrderedHull.MinLike.contract",
+      "status": "SPECIFIED",
+      "hypotheses": [
+        "fixed margins",
+        "inclusive probability-mass ordering",
+        "certified outward bounds"
+      ],
+      "runtime_checks": [
+        "validated_conditional_inputs",
+        "ordered_interval"
+      ],
+      "claim_ceiling": "Real accepted-set/hull semantics specified; Python floating certification remains a separate obligation.",
+      "invalidating_implementation_changes": [
+        "tie policy",
+        "ordering definition",
+        "hull enclosure",
+        "budget behavior"
+      ]
+    },
+    {
+      "contract_id": "F0-BLAKER-HULL-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "Blaker conditional OR hull"
+      ],
+      "registry_method_keys": [
+        "blaker"
+      ],
+      "python_source_locus": [
+        "src/exactcis/inference/odds_ratio/blaker.py:exact_ci_blaker",
+        "src/exactcis/_numerics.py:ordered_p_value,ordered_interval"
+      ],
+      "lean_module_theorem": "ExactCIs.OrderedHull.Blaker.contract",
+      "status": "SPECIFIED",
+      "hypotheses": [
+        "fixed margins",
+        "inclusive acceptability ordering",
+        "certified outward bounds"
+      ],
+      "runtime_checks": [
+        "validated_conditional_inputs",
+        "ordered_interval"
+      ],
+      "claim_ceiling": "Real accepted-set/hull semantics specified; Python floating certification remains a separate obligation.",
+      "invalidating_implementation_changes": [
+        "tie policy",
+        "acceptability ordering",
+        "hull enclosure",
+        "budget behavior"
+      ]
+    },
+    {
+      "contract_id": "F0-BRACKET-001",
+      "statement_version": "f0-v1",
+      "method_consumer": [
+        "conditional and score root solvers"
+      ],
+      "registry_method_keys": [
+        "conditional",
+        "midp",
+        "minlike",
+        "blaker",
+        "score_rr"
+      ],
+      "python_source_locus": [
+        "src/exactcis/_numerics.py:solve_monotone_log_parameter,_solve_mean_newton",
+        "src/exactcis/inference/relative_risk/score.py:_invert_score"
+      ],
+      "lean_module_theorem": "ExactCIs.Numerics.Bracket.root_exists; ExactCIs.Numerics.Bracket.midpoint_error; ExactCIs.Numerics.Bracket.width_nonincreasing",
+      "status": "PROVED",
+      "hypotheses": [
+        "continuous real target",
+        "finite opposite endpoint signs",
+        "nested retained bracket"
+      ],
+      "runtime_checks": [
+        "finite endpoint evaluation",
+        "sign-preserving updates",
+        "bracket-width termination"
+      ],
+      "claim_ceiling": "Abstract real root and midpoint error theorem after F0 proof; no binary64 sign/evaluation theorem.",
+      "invalidating_implementation_changes": [
+        "bracket invariant",
+        "midpoint rule",
+        "termination coordinate"
+      ]
+    },
+    {
+      "contract_id": "U-MANIFEST-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the 1.2.0 release surface contains Boschloo OR only and cannot be widened in this train",
+      "method_consumer": [
+        "Boschloo",
+        "packaging, registry, docs, installed-surface gates"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "software-only manifest guard",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "SOFTWARE_OBLIGATION",
+      "hypotheses": [
+        "owner-ratified release manifest v2"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: packaging, registry, docs, installed-surface gates",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-DESIGN-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "product-binomial finite sample space and normalization",
+      "method_consumer": [
+        "Boschloo",
+        "fixed-null mass builder"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ProductBinomial.mass_sum`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "positive group totals, probabilities in `[0,1]`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: fixed-null mass builder",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-XSEC-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "fixed-positive-total ideal noncoverage bounds mix over the group-total distribution; the zero-total stratum lies outside the supported procedure",
+      "method_consumer": [
+        "Boschloo",
+        "ideal cross-sectional coverage"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ProductBinomial.crossSectionalIdealMix`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "conditional product-binomial model at every positive total"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: ideal cross-sectional coverage",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-XSEC-RETURN-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "fixed-positive-total return-and-miss bounds mix to the cross-sectional event bound, with zero totals producing no return",
+      "method_consumer": [
+        "Boschloo",
+        "returned-event calibration"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ProductBinomial.crossSectionalReturnMix`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "fixed-positive-total return bounds from (`U-HULL-001` or `U-FULL-001`), plus zero-total no-return validation"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: returned-event calibration",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-EFFECT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "compactification is an order isomorphism `(0,+infinity) <-> (0,1)` with separately tagged `0` and `+infinity`",
+      "method_consumer": [
+        "Boschloo",
+        "global effect cells and coordinate bridge"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.effectOrderIso`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "extended nonnegative effect domain and B.9 structural membership"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: global effect cells and coordinate bridge",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-HULL-TRANSPORT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the compactification order isomorphism maps the compact hull of every nonempty accepted set exactly to its smallest closed beta-domain interval hull, including tagged endpoints",
+      "method_consumer": [
+        "Boschloo",
+        "ideal/returned hull correspondence"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.hullTransport`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-EFFECT-001`, nonempty compact accepted set"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: ideal/returned hull correspondence",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-OR-CORNER-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "`D(s,q)` vanishes exactly at `(0,1)` and `(1,0)`; generic continuity is restricted to closed interior effect strata and composes with separate structural certificates",
+      "method_consumer": [
+        "Boschloo",
+        "cell-domain validation and endpoint dispatch"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.orCornerDecomposition`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`0<s_left<=s_right<1`, `q in [0,1]`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: cell-domain validation and endpoint dispatch",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-OR-NULL-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "finite real OR null parameterization satisfies the cross-product equation; rational coefficients are a coercion-preserving specialization",
+      "method_consumer": [
+        "Boschloo",
+        "OR mass builder"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ORNull.parameterization`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "real `psi>0`, real `q in [0,1]`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: OR mass builder",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-OR-MASS-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "equation OR-MASS with transformed-group exponent",
+      "method_consumer": [
+        "Boschloo",
+        "OR objective builder"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ORNull.massIdentity`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-OR-NULL-001`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: OR objective builder",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-OR-BERN-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "fixed-mask OR probability has a continuous real common-degree Bernstein ratio with positive denominator; rational specialization has rational coefficients",
+      "method_consumer": [
+        "Boschloo",
+        "OR coefficients"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ORNull.bernsteinRatio`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "exact fixed mask, real `psi>0`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: OR coefficients",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-OR-CONTROL-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "ratio of common-degree control coefficients is the conditional rejection probability",
+      "method_consumer": [
+        "Boschloo",
+        "coefficient oracle"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ORNull.controlRatio`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "fixed mask, total index"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: coefficient oracle",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-NUISANCE-CONT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "every fixed-mask null objective is continuous on the full real compact nuisance interval",
+      "method_consumer": [
+        "Boschloo",
+        "threshold bridge"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ORNull.continuous`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "real finite effect, fixed mask"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: threshold bridge",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-ATTAIN-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the nuisance supremum is attained and equals the `exists q`/`forall q` exact threshold decisions, including equality",
+      "method_consumer": [
+        "Boschloo",
+        "fixed-null decision"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ThresholdDecision.maximumAttained`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-NUISANCE-CONT-001`, compact interval"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: fixed-null decision",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-ORDER-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "Fisher tails define inclusive total preorders independent of `q` at each finite real OR",
+      "method_consumer": [
+        "Boschloo",
+        "mask builder"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.totalPreorder`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "real `psi>0`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: mask builder",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-REP-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the rational exact comparator agrees after coercion with the corresponding real Boschloo ordering",
+      "method_consumer": [
+        "Boschloo",
+        "executable comparator"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.rationalCoercion`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "reduced rational `psi>0`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: executable comparator",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-FISHER-ENVELOPE-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "every finite actual Boschloo mask has conditional Fisher domination for its event mass and nuisance supremum; the explicit rational `C0_fisher`, `Cinf_fisher`, `delta_fisher`, and `M_fisher` provide unsupported-endpoint exclusion",
+      "method_consumer": [
+        "Boschloo",
+        "unshipped target: cheap rejection envelope and T1-min endpoint separation"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.fisherDomination`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "finite real `psi>0`; inclusive finite Fisher tails; positive exact side level for cutoffs"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: unshipped target: cheap rejection envelope and T1-min endpoint separation",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-MASK-STRATUM-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "signed rational comparison polynomials partition the positive effect axis into fixed-mask chambers and separately owned inclusive algebraic ties",
+      "method_consumer": [
+        "Boschloo",
+        "unshipped target: exact mask cells and exceptional-point owner"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.effectMaskStratification`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "finite positive effect; positive tail denominators; inclusive `G_z<=0` comparison"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: unshipped target: exact mask cells and exceptional-point owner",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-BREAKPOINT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the signed `(0,2)` versus `(1,3)` comparator has numerator, unique positive root, and mask-side orientation fixed in B.18",
+      "method_consumer": [
+        "Boschloo",
+        "comparator oracle and mutation gate"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.signedBreakpointAnchor`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`n1=n0=4`, `psi>0`, direction `less`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: comparator oracle and mutation gate",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-SWAP-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "group swap maps finite `psi` to `1/psi`, reverses direction, carries the actual finite masks by the reciprocal equivalence, and extends to the structural map `0 <-> +infinity` with reversed endpoint pairs",
+      "method_consumer": [
+        "Boschloo",
+        "finite and structural metamorphic checks"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.groupSwap` and `.groupSwapFiniteMask`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "positive group totals; finite real `psi` or one tagged OR endpoint"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: finite and structural metamorphic checks",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-MASK-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "mask inclusion implies pointwise and supremum probability bounds",
+      "method_consumer": [
+        "Boschloo",
+        "ambiguity protocol"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.MaskBounds.sandwich`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "normalized finite masses"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: ambiguity protocol",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-THRESH-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "positive-denominator threshold comparison equals the sign of `H` on the full real nuisance interval",
+      "method_consumer": [
+        "Boschloo",
+        "fixed-null decision"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ThresholdDecision.orEquiv`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "decoded rational side level, real `q`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: fixed-null decision",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BERN-CERT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "coefficient hulls and de Casteljau leaves give sound local signs",
+      "method_consumer": [
+        "Boschloo",
+        "fast certificate path"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BernsteinSubdivision.signSound`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "exact coefficients"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: fast certificate path",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-ROOT-CERT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the checker is sound and a checked normalized root/sign certificate exists for every rational polynomial and rational closed interval, including zero polynomials, endpoint/even roots, tangency, and degree drops",
+      "method_consumer": [
+        "Boschloo",
+        "completeness path/verifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.RootSignCertificate.checkerSound` and `.existsComplete`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "canonical polynomial normalization and valid rational interval"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: completeness path/verifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-BOSCH-INTERIOR-ROOT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "a nontrivial finite Boschloo directional case at positive side level has negative nuisance endpoints, so accepted equality is equivalent to one distinct root in the open nuisance interval",
+      "method_consumer": [
+        "Boschloo",
+        "unshipped target: exact fixed-null accept/reject classifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ThresholdDecision.nontrivialBoschlooInteriorRoot`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`F_d(observed;psi)<1`; real `psi>0`; `r>0`; actual finite mask; `U-THRESH-001`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: unshipped target: exact fixed-null accept/reject classifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-EXACT-P-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "nuisance supremum of inclusive principal ordered p-values is super-uniform at every finite positive effect",
+      "method_consumer": [
+        "Boschloo",
+        "finite-positive coverage branch"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ExactPValueValidity.superUniform`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "one total preorder or nested inclusive principal family; q-independent masks; real `psi>0`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: finite-positive coverage branch",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-COVER-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the ideal procedure has coverage at least `1-alpha` on the complete extended OR domain: `U-EXACT-P-001` supplies the finite-positive branch and `U-STRUCT-OR-VALID-001` supplies the tagged structural branches. `U-HULL-001` supplies ordinary returned-hull containment and `U-FULL-001` supplies the exact full-domain return, so all certified returns satisfy `P(return and miss)<=alpha`; cross-sectional mixing is split into ideal and returned-event lemmas",
+      "method_consumer": [
+        "Boschloo",
+        "public calibration"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.ExactPValueValidity.centralCoverage`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "generic/ordinary alpha domains; complete extended-domain case split; `U-EXACT-P-001` twice on finite `psi>0`; `U-STRUCT-OR-VALID-001` at `0,+infinity`; `U-XSEC-001`; and (`U-HULL-001` or `U-FULL-001`) plus `U-XSEC-RETURN-001` for the returned-event clause"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: public calibration",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-STRUCT-OR-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "B.9's OR support predicates, ordered endpoint pairs, inclusive threshold-derived classification, and zero-alpha acceptance hold exactly",
+      "method_consumer": [
+        "Boschloo",
+        "endpoint dispatch"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.orEndpoints`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "positive group totals; Boschloo OR only; `alpha_side in [0,1]`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: endpoint dispatch",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-STRUCT-OR-VALID-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "on the zero fibre `p1=0 or p0=1`, `P(a=0 or d=0)=1`; on the infinity fibre `p0=0 or p1=1`, `P(c=0 or b=0)=1`. B.9 therefore makes true structural-endpoint rejection probability zero at positive side level and identically absent at zero side level",
+      "method_consumer": [
+        "Boschloo",
+        "complete-domain coverage bridge"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.orFibreSupportAlmostSure` and `.orFibreTwoSidedValidity`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "positive group totals; product-binomial structural fibres; B.9 endpoint contract; `alpha_side in [0,1]`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: complete-domain coverage bridge",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-STRUCT-OR-MASK-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "for every unsupported observed `TableAt n1 n0` there is one finite endpoint neighbourhood: for all `0<psi<=delta`, every candidate in the actual finite `R_greater(psi)` mask satisfies `min(x,n0-y) >= min(a,d)`; for all `psi>=M`, every candidate in the actual finite `R_less(psi)` mask satisfies `min(y,n1-x) >= min(c,b)`",
+      "method_consumer": [
+        "Boschloo",
+        "endpoint tail valuation and mask replay"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.BoschlooOrdering.eventualZeroGreaterMaskStratum` and `.eventualPositiveInfinityLessMaskStratum`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "fixed positive margins; unsupported observed endpoint; inclusive finite Fisher-tail ordering; one `delta`/`M` before all finite effects and candidates; nuisance-independent masks"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: endpoint tail valuation and mask replay",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-STRUCT-OR-LIMIT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "consuming the eventual finite-mask theorems and the OR mass identity, unsupported zero and infinity endpoints have nuisance-uniform event-mass and nuisance-supremum bounds `finiteP(greater,psi) <= C0_mask*psi^min(a,d)` near zero and `finiteP(less,psi) <= Cinf_mask/psi^min(c,b)` near infinity, so the specified directional limits are zero",
+      "method_consumer": [
+        "Boschloo",
+        "complete-domain endpoint composition"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.Structural.orEndpointUniformLimits`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-STRUCT-OR-MASK-001`, `U-OR-MASS-001`, the defined `finiteMaskMass`, and its real-continuum `finiteP` supremum; positive group totals; constants independent of nuisance"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: complete-domain endpoint composition",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-MOVING-USC-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "each exact nuisance-maximized directional p-value is upper semicontinuous over the complete compact effect domain under inclusive moving-mask ownership, interior USC, and the B.9 endpoint valuations and uniform limits",
+      "method_consumer": [
+        "Boschloo",
+        "global topology and cell classifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.movingPUpperSemicontinuous`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "exact comparator regions, inclusive ties, maximum attainment, interior-stratum continuity, `U-STRUCT-OR-001`, `U-STRUCT-OR-MASK-001`, `U-STRUCT-OR-LIMIT-001`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: global topology and cell classifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-ACCEPTED-CLOSED-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "the two-sided accepted set `A_s={p_greater>=r} intersect {p_less>=r}` is closed in the compact effect domain",
+      "method_consumer": [
+        "Boschloo",
+        "ideal hull/topology"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.acceptedSetClosed`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-MOVING-USC-001`, exact inclusive threshold, structural composition"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: ideal hull/topology",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-EFFECT-MASK-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "cell lower/upper masks enclose every point mask over every real effect in the cell",
+      "method_consumer": [
+        "Boschloo",
+        "global classifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.maskCell`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "canonical real-effect cell"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: global classifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-EFFECT-QUANT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "whole-cell accept/reject certificates have the quantifiers in B.11",
+      "method_consumer": [
+        "Boschloo",
+        "global classifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.cellDecision`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "sound mask cells/objective bounds over real effects"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: global classifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-PARAMETRIC-ROOT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "squarefree checked Sturm data over `Q(psi)` plus nonvanishing guards makes each directional distinct-root count constant on a complete open effect stratum",
+      "method_consumer": [
+        "Boschloo",
+        "unshipped target: exact whole-stratum classifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.parametricRootStratum`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "fixed-mask chamber; squarefree/specialisation certificate; guard-free connected real stratum; `U-BOSCH-INTERIOR-ROOT-001`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: unshipped target: exact whole-stratum classifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-ALGEBRAIC-POINT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "each exceptional algebraic effect is classified only by its defining polynomial/isolator, actual inclusive mask, and specialised root certificate; otherwise it remains enclosed or refuses",
+      "method_consumer": [
+        "Boschloo",
+        "unshipped target: exceptional-effect verifier and fail-closed scheduler"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.exceptionalAlgebraicPoint`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "comparison/content/degree/Sturm exceptional point; selected real embedding; checked specialised certificate"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: unshipped target: exceptional-effect verifier and fail-closed scheduler",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-INNER-OUTER-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "a complete sound partition with no unresolved successful leaf implies `I subseteq A_s subseteq O`",
+      "method_consumer": [
+        "Boschloo",
+        "partition/verifier"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.innerOuter`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "allowed leaf states, complete ownership, no unresolved omission"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: partition/verifier",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-COMPLETION-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "checked adaptive replay either yields a complete sound partition or a named fail-closed terminal; effect-only subdivision or degree-elevation stall must switch to nuisance refinement, exact fallback, or refusal",
+      "method_consumer": [
+        "Boschloo",
+        "scheduler, replay, and refusal"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.adaptiveCompletion`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "deterministic finite budgets and checked transition relation"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: scheduler, replay, and refusal",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-HULL-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "T1-min and the compact/beta bridge prove ideal-hull containment and both finite beta-space endpoint-excess bounds, with exact structural branches and without component matching",
+      "method_consumer": [
+        "Boschloo",
+        "`HULL_CERTIFIED` and tuple conversion"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.t1MinHull`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-INNER-OUTER-001`, `U-HULL-TRANSPORT-001`, nonempty `I`, exact `hull_endpoint_excess_tolerance`, bounded finite extents or exact structural discharge"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: `HULL_CERTIFIED` and tuple conversion",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-EMPTY-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "a complete sound outer enclosure with `A_s subseteq O` and `O=empty` proves mathematical emptiness",
+      "method_consumer": [
+        "Boschloo",
+        "`EmptyConfidenceSetError` branch"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.certifiedEmpty`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "complete partition and empty `O`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: `EmptyConfidenceSetError` branch",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-FULL-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "a complete inner certificate equal to the compact effect domain proves every effect accepted",
+      "method_consumer": [
+        "Boschloo",
+        "exact `(0.0, inf)` branch"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.certifiedFull`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`I=domain` and `I subseteq A_s`"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: exact `(0.0, inf)` branch",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-TOPOLOGY-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "complete component and gap classification or matching licenses topology claims beyond T1-min",
+      "method_consumer": [
+        "Boschloo",
+        "optional `TOPOLOGY_CERTIFIED` evidence only"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "`ExactCIs.Unconditional.GlobalInversion.topologyCertified`",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "LEAN_TARGET",
+      "hypotheses": [
+        "`U-HULL-001` plus stronger component/gap premises"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: optional `TOPOLOGY_CERTIFIED` evidence only",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U-FLOAT-001",
+      "statement_version": "u0-merged-v1",
+      "statement": "directed binary64 conversion is outward, preserves structural tags, and remains inside the certified beta-space budget",
+      "method_consumer": [
+        "Boschloo",
+        "public tuple conversion and artifact replay"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.16"
+      ],
+      "lean_module_theorem": "software-only replay obligation",
+      "status": "SPECIFIED",
+      "formalisation_state": "SPECIFIED_UNPROVED",
+      "target_kind": "SOFTWARE_OBLIGATION",
+      "hypotheses": [
+        "exact hull bounds and B.12 conversion record"
+      ],
+      "runtime_checks": [
+        "Unshipped consumer: public tuple conversion and artifact replay",
+        "Implementation remains blocked pending the proof chain and owner checkpoint."
+      ],
+      "claim_ceiling": "Specified by merged U0, not proved or implemented by F0. Research checks are not Lean verification, runtime conformance, release approval, or U1/U2 fixture authority.",
+      "invalidating_implementation_changes": [
+        "U0 specification amendment",
+        "theorem/runtime hypothesis or consumer drift"
+      ]
+    },
+    {
+      "contract_id": "U0-BARNARD-OR-001",
+      "statement_version": "u0-merged-v1",
+      "method_consumer": [
+        "deferred unconditional Barnard-family OR score"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.8.1"
+      ],
+      "lean_module_theorem": "ExactCIs.Unconditional.BarnardOrdering.candidateScore",
+      "status": "DEFERRED",
+      "formalisation_state": "DEFERRED",
+      "hypotheses": [
+        "candidate-specific constrained MLE",
+        "exact algebraic comparator",
+        "inclusive total preorder"
+      ],
+      "runtime_checks": [
+        "none; manifest amendment gate required"
+      ],
+      "claim_ceiling": "Absent from the Boschloo-only release train until all score amendment criteria close.",
+      "invalidating_implementation_changes": [
+        "score formula",
+        "tie/equality comparator",
+        "structural score behavior"
+      ]
+    },
+    {
+      "contract_id": "U0-SCORE-RR-001",
+      "statement_version": "u0-merged-v1",
+      "method_consumer": [
+        "deferred exact unconditional score RR"
+      ],
+      "registry_method_keys": [],
+      "python_source_locus": [
+        "docs_md/unconditional_exact_specification.md:B.8.2-B.8.3"
+      ],
+      "lean_module_theorem": "ExactCIs.Unconditional.ScoreRROrdering.candidateScore",
+      "status": "DEFERRED",
+      "formalisation_state": "DEFERRED",
+      "hypotheses": [
+        "candidate-specific constrained MLE",
+        "compact RR nuisance theorem",
+        "exact algebraic comparator"
+      ],
+      "runtime_checks": [
+        "none; manifest amendment gate required"
+      ],
+      "claim_ceiling": "Absent from the Boschloo-only release train until all score amendment criteria close.",
+      "invalidating_implementation_changes": [
+        "score formula",
+        "compact nuisance coordinate",
+        "tie/equality comparator"
+      ]
+    }
+  ],
+  "u0_source": {
+    "path": "docs_md/unconditional_exact_specification.md",
+    "revision": "a02a26e6-d6780857-dbf3f50a-c24d2123-9e99e68b",
+    "sha256": "72eb6805-23743cb2-56cb0c9c-1b12df30-d1499915-79ce5a70-a5f3b2a4-3953dc24",
+    "authority": "Merged U0 specification for the unconditional contract IDs and statements."
+  }
+}

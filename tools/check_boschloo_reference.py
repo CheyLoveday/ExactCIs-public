@@ -12,6 +12,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "checked-reference-manifest.json"
+FOUNDATIONS_MANIFEST = "foundations-manifest.json"
+FOUNDATION_ONLY_FILES = {
+    FOUNDATIONS_MANIFEST,
+    "ExactCIs.lean",
+    "ExactCIs/AxiomAudit.lean",
+    "ExactCIs/Contracts.lean",
+    "ExactCIs/KoopmanNam.lean",
+    "contracts.json",
+    "correspondence.json",
+}
 ENTRY = "ExactCIs.Unconditional.MeteredGlobalChecker"
 LEAN_TOOLCHAIN = "leanprover/lean4:v4.35.0"
 SCHEMA = "exactcis.checked_boschloo_reference.slice.v2"
@@ -83,7 +93,12 @@ ROOT_FILES = {
 def path_allowed(relative: str) -> bool:
     path = Path(relative)
     parts = path.parts
-    if path.is_absolute() or ".." in parts or not parts:
+    if (
+        path.is_absolute()
+        or ".." in parts
+        or not parts
+        or relative in FOUNDATION_ONLY_FILES
+    ):
         return False
     if relative in ROOT_FILES:
         return True
@@ -163,7 +178,10 @@ def check(root: Path = ROOT) -> list[str]:
         if path.is_file()
         and not ({".lake", "__pycache__"} & set(path.relative_to(formal).parts))
     }
-    if actual != set(expected) | {"README.md", MANIFEST}:
+    foundation_files = (
+        FOUNDATION_ONLY_FILES if FOUNDATIONS_MANIFEST in actual else set()
+    )
+    if actual != set(expected) | {"README.md", MANIFEST} | foundation_files:
         errors.append("reference source inventory differs")
     for relative, digest in expected.items():
         if not path_allowed(relative):
