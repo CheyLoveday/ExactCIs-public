@@ -27,12 +27,19 @@ FNCH_PROOF_FILES = {
     "ExactCIs/FNCH/Moments.lean",
     "ExactCIs/FNCH/ModeMomentsAudit.lean",
 }
+PRODUCTION_CORRESPONDENCE = "production-correspondence.json"
 PRODUCTION_PROOF_FILES = {
     "ExactCIs/Production/AxiomAudit.lean",
+    "ExactCIs/Production/BernsteinRestriction.lean",
+    "ExactCIs/Production/DyadicReplay.lean",
+    "ExactCIs/Production/ExactObjective.lean",
+    "ExactCIs/Production/FixedNull.lean",
     "ExactCIs/Production/OrderedEnvelope.lean",
     "ExactCIs/Production/PublicAlgebra.lean",
     "ExactCIs/Production/RationalCell.lean",
+    "ExactCIs/Production/ScoreRoot.lean",
 }
+PRODUCTION_FILES = PRODUCTION_PROOF_FILES | {PRODUCTION_CORRESPONDENCE}
 ENTRY = "ExactCIs.Unconditional.MeteredGlobalChecker"
 LEAN_TOOLCHAIN = "leanprover/lean4:v4.35.0"
 SCHEMA = "exactcis.checked_boschloo_reference.slice.v2"
@@ -108,7 +115,7 @@ def path_allowed(relative: str) -> bool:
         path.is_absolute()
         or ".." in parts
         or not parts
-        or relative in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES | PRODUCTION_PROOF_FILES
+        or relative in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES | PRODUCTION_FILES
     ):
         return False
     if relative in ROOT_FILES:
@@ -193,7 +200,7 @@ def check(root: Path = ROOT) -> list[str]:
         FOUNDATION_ONLY_FILES if FOUNDATIONS_MANIFEST in actual else set()
     )
     fnch_files = FNCH_PROOF_FILES if actual & FNCH_PROOF_FILES else set()
-    production = PRODUCTION_PROOF_FILES if actual & PRODUCTION_PROOF_FILES else set()
+    production = PRODUCTION_FILES if actual & PRODUCTION_FILES else set()
     if actual != (
         set(expected)
         | {"README.md", MANIFEST}

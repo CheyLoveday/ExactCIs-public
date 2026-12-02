@@ -249,6 +249,47 @@ def _variations(signs: list[int]) -> int:
     return sum(a != b for a, b in zip(nonzero, nonzero[1:]))
 
 
+def _sturm_variations(
+    polynomial: Polynomial, work: _Work
+) -> tuple[tuple[int, int], Polynomial]:
+    """Endpoint variations and the final nonzero Euclidean remainder."""
+    previous = polynomial
+    current = work.primitive(
+        tuple(work.times(i, value) for i, value in enumerate(polynomial[1:], 1))
+    )
+    left = [previous[0]]
+    right = [_at_one(previous, work)]
+    while current:
+        left.append(current[0])
+        right.append(_at_one(current, work))
+        previous, current = current, _negative_remainder(previous, current, work)
+    return (_variations(left), _variations(right)), previous
+
+
+def _exact_quotient(
+    polynomial: Polynomial, divisor: Polynomial, work: _Work
+) -> Polynomial:
+    """Divide primitive integer polynomials, checking exact cancellation."""
+    scratch = list(polynomial)
+    quotient = [0] * (len(polynomial) - len(divisor) + 1)
+    for shift in range(len(quotient) - 1, -1, -1):
+        work.charge()
+        coefficient, remainder = divmod(scratch[shift + len(divisor) - 1], divisor[-1])
+        if remainder:
+            break
+        quotient[shift] = coefficient
+        for i, value in enumerate(divisor, shift):
+            scratch[i] = work.plus(scratch[i], -work.times(coefficient, value))
+    if any(scratch):
+        raise NumericalError(
+            "Boschloo Sturm division is not exact",
+            method="boschloo",
+            side=work.direction,
+            diagnostics={"kind": "invalid_certificate", "stage": work.stage},
+        )
+    return tuple(quotient)
+
+
 def _signed_threshold(
     threshold: Polynomial, work: _Work
 ) -> tuple[bool, Literal["endpoint", "sturm"], tuple[int, int] | None]:
@@ -258,19 +299,20 @@ def _signed_threshold(
     if len(original) == 1:
         return False, "sturm", (0, 0)
 
-    # At nonzero endpoints the signed remainder sequence of H and H'
-    # counts distinct roots, including roots of even multiplicity.
-    previous = original
-    current = work.primitive(
-        tuple(work.times(i, value) for i, value in enumerate(original[1:], 1))
-    )
-    left = [previous[0]]
-    right = [_at_one(previous, work)]
-    while current:
-        left.append(current[0])
-        right.append(_at_one(current, work))
-        previous, current = current, _negative_remainder(previous, current, work)
-    counts = (_variations(left), _variations(right))
+    counts, last = _sturm_variations(original, work)
+    if len(last) != 1:
+        # The last primitive remainder divides both H and H'. Removing it
+        # preserves every distinct root. Count roots with the resulting
+        # square-free polynomial and its own derivative.
+        square_free = _exact_quotient(original, last, work)
+        counts, last = _sturm_variations(square_free, work)
+        if len(last) != 1:
+            raise NumericalError(
+                "Boschloo Sturm chain did not terminate in a nonzero constant",
+                method="boschloo",
+                side=work.direction,
+                diagnostics={"kind": "invalid_certificate", "stage": work.stage},
+            )
     return counts[0] > counts[1], "sturm", counts
 
 

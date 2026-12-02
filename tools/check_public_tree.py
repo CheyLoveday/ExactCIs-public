@@ -130,14 +130,14 @@ def check_tree() -> list[str]:
             from tools.check_boschloo_reference import (
                 FNCH_PROOF_FILES,
                 FOUNDATION_ONLY_FILES,
-                PRODUCTION_PROOF_FILES,
+                PRODUCTION_FILES,
                 path_allowed,
             )
 
             relative = pure.relative_to("formal").as_posix()
             if (
                 relative
-                not in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES | PRODUCTION_PROOF_FILES
+                not in FOUNDATION_ONLY_FILES | FNCH_PROOF_FILES | PRODUCTION_FILES
                 and not path_allowed(relative)
             ):
                 errors.append(f"outside permitted formal source boundary: {path}")
