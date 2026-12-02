@@ -4,32 +4,29 @@ ExactCIs provides design-aware inference for sparse 2 × 2 tables in Python,
 with explicit sampling assumptions, documented interval constructions, and
 fail-closed numerical behaviour.
 
-The released package does not claim universal exactness, unconditional coverage
-for conditional procedures, clinical validation, or formal verification.
+Conditional procedures condition on both margins. The formal and executable
+evidence is scoped to the numerical contracts documented below.
 
 ## Start here
 
 | Route | Current status | Read next |
 |---|---|---|
-| Published package | `exactcis==1.1.2`; Python 3.11–3.13 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
-| Development source | Adds Python 3.14 qualification; the stable method registry remains unchanged | [Supported methods](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md) |
+| Package | `version 1.2.0`; Python 3.11–3.14 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
 | Checked Boschloo reference | Repository tool requiring actual Lean byte-checker acceptance; bounded refusals remain possible | [Build and call the reference](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/BOSCHLOO_METHOD.md) |
-| Formal checking | The November odProof run passed all six checkers for 225 maintained Lean 4.35 roots and the protected Boschloo comparison | [Results and assurance limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/formal-verification.md) |
-| Release plan | 1.2.0 adds only the agreed Boschloo OR construction with a T1-min outward hull | [Scope and later roadmap](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/roadmap.md) |
+| Formal checking | Lean 4.35 production correspondence and odProof results | [Results and assurance limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/formal-verification.md) |
+| Release scope | Version 1.2.0 adds Boschloo OR with a T1-min outward hull | [Scope and later roadmap](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/roadmap.md) |
 
 The reference is not registered as a stable package method. Lean 4.35 is now
 the canonical reference environment, using the tested proof bodies and dependency
 pins. The former Lean 4.33 edition is retained as history. Protected comparison
 has passed for 42 reviewed Boschloo statement types and their protected meanings.
-Public runtime activation retains separate qualification gates. Later matching
+The standard-library runtime has a separate release qualification. Later matching
 tests, one-sided bounds and likelihood-ratio features do not widen the current scope.
 
 ## Installation
 
-The unreleased source tree supports Python 3.11 through 3.14 and has zero
-runtime dependencies. The currently published `exactcis==1.1.2` metadata
-supports Python 3.11 through 3.13; Python 3.14 enters the PyPI contract with
-1.2.0. The lower bound is intentional: the public API and typing assume 3.11+.
+ExactCIs 1.2.0 supports Python 3.11 through 3.14 and has zero runtime
+dependencies.
 
 ```bash
 python -m pip install exactcis
@@ -38,7 +35,7 @@ python -m pip install exactcis
 For a reproducible pin to the current release:
 
 ```bash
-python -m pip install exactcis==1.1.2
+python -m pip install exactcis==1.2.0
 ```
 
 For development and documentation checks (from a source checkout):
@@ -84,6 +81,23 @@ The same four numbers must not be relabelled as a risk ratio under a
 fixed-margin case-control design. For two independent cohort groups, declare
 `Design.COHORT_BINOMIAL` and call `compute_rr_with_policy`.
 
+Use `method="boschloo"` to request an exact
+unconditional odds-ratio hull for small independent-binomial tables.
+
+<!-- exactcis-example:start -->
+```python
+from exactcis import Design, compute_or_with_policy
+
+result = compute_or_with_policy(
+    1, 1, 1, 1, design=Design.COHORT_BINOMIAL, method="boschloo", alpha=0.05
+)
+assert result.lower < result.point < result.upper
+```
+<!-- exactcis-example:end -->
+
+Each finite endpoint has at most 0.001 OR units of outward excess. Calls
+that reach the documented capability limits raise `NumericalError`.
+
 ## Table orientation
 
 Throughout the package:
@@ -118,9 +132,9 @@ construction, calibration statement, and limitations, is in
 | Design | Effect measure | Stable method keys | Default policy method |
 |---|---|---|---|
 | Fixed-margin case-control | odds ratio | `conditional`, `midp`, `minlike`, `blaker` | `conditional` |
-| Cohort, two independent binomials | odds ratio | `wald`, `wald_haldane` | `wald` |
+| Cohort, two independent binomials | odds ratio | `wald`, `wald_haldane`, `boschloo` | `wald` |
 | Cohort, two independent binomials | risk ratio | `score_rr`, `wald_rr` | `score_rr` |
-| Cross-sectional groups | prevalence odds ratio | `wald`, `wald_haldane` | `wald` |
+| Cross-sectional groups | prevalence odds ratio | `wald`, `wald_haldane`, `boschloo` | `wald` |
 | Cross-sectional groups | prevalence ratio | `score_rr`, `wald_rr` | `score_rr` |
 | Prespecified independent strata | common odds ratio | `mantel_haenszel` | explicit `compute_pooled_or` call |
 
@@ -181,7 +195,7 @@ for return types, exceptions, and individual method examples.
 ## Experimental and compatibility methods
 
 This release has no retained experimental or compatibility-only method.
-Historical evidence-policy, unconditional, Bayesian-evidence, plotting,
+Historical evidence-policy, other unconditional, Bayesian-evidence, plotting,
 reporting, batch, accelerator, and clinical-adjudication routes are not imported
 or shipped.
 Unknown method keys fail explicitly and do not participate in automatic
@@ -210,11 +224,11 @@ failure, and direct calls to every stable method. Independent fixtures record:
 
 Every fixture records its function, options, orientation, definition,
 tolerance, generator or derivation, version, and source revision. The release
-workflow also executes this README example against source, wheel, and sdist.
+workflow also executes these README examples against source, wheel, and sdist.
 
-Development of the planned Boschloo construction has separate
+The Boschloo engine has separate
 [bounded oracle evidence](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/evidence/u1-qualification.md)
-and an [adversarial bank and capability proposal](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/evidence/u2-capability.md).
+and an [adversarial bank and capability report](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/evidence/u2-capability.md).
 These exact reference calculations retain their refusals and inconclusions;
 they do not add a production method or activate capability limits.
 

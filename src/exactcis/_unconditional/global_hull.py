@@ -8,12 +8,22 @@ anchor and the requested excess bound in odds-ratio coordinates.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from fractions import Fraction
 from itertools import product
 from math import comb
 from typing import Literal, TypeAlias
 
+from exactcis._capability import (
+    _BOSCHLOO_COEFFICIENT_BITS,
+    _BOSCHLOO_DEGREE,
+    _BOSCHLOO_EFFECT_CELLS,
+    _BOSCHLOO_EFFECT_DEPTH,
+    _BOSCHLOO_INPUT_BITS,
+    _BOSCHLOO_NUISANCE_DEPTH,
+    _BOSCHLOO_SAMPLE_STATES,
+    _BOSCHLOO_WORK,
+)
 from exactcis._unconditional import fixed_null as fixed
 from exactcis._validation import Table
 from exactcis.estimands import Design
@@ -26,10 +36,16 @@ _DIRECTIONS: tuple[fixed.Direction, ...] = ("greater", "less")
 
 @dataclass(frozen=True, slots=True)
 class Limits:
-    arithmetic: fixed.Limits = fixed.Limits(work=8_000_000)
-    effect_depth: int = 40
-    cells: int = 200
-    nuisance_depth: int = 10
+    arithmetic: fixed.Limits = fixed.Limits(
+        sample_states=_BOSCHLOO_SAMPLE_STATES,
+        degree=_BOSCHLOO_DEGREE,
+        input_bits=_BOSCHLOO_INPUT_BITS,
+        coefficient_bits=_BOSCHLOO_COEFFICIENT_BITS,
+        work=_BOSCHLOO_WORK,
+    )
+    effect_depth: int = _BOSCHLOO_EFFECT_DEPTH
+    cells: int = _BOSCHLOO_EFFECT_CELLS
+    nuisance_depth: int = _BOSCHLOO_NUISANCE_DEPTH
 
     def __post_init__(self) -> None:
         if any(
@@ -74,18 +90,6 @@ def _invalid(message: str) -> NumericalError:
         message,
         method="boschloo",
         diagnostics={"kind": "invalid_certificate", "stage": "global_hull"},
-    )
-
-
-def _refuse(limit: str, message: str) -> NumericalError:
-    return NumericalError(
-        message,
-        method="boschloo",
-        diagnostics={
-            "kind": "resource_exhausted",
-            "stage": "global_hull",
-            "limit": limit,
-        },
     )
 
 
@@ -198,20 +202,20 @@ class _Model:
             return
         states = (self.n1 + 1) * (self.n0 + 1)
         if states > limits.arithmetic.sample_states:
-            raise _refuse(
-                "sample_states", "Boschloo effect model exceeds the sample cap"
+            raise self.refuse(
+                "sample_states", "Boschloo effect model exceeds the sample cap", states
             )
-        if (
-            2 * self.n1 > limits.arithmetic.degree
-            or self.size > limits.arithmetic.degree
-        ):
-            raise _refuse("degree", "Boschloo effect model exceeds the degree cap")
-        if (
-            alpha.numerator.bit_length() + alpha.denominator.bit_length()
-            > limits.arithmetic.input_bits
-        ):
-            raise _refuse(
-                "input_bits", "Boschloo effect model exceeds the alpha bit cap"
+        degree = max(2 * self.n1, self.size)
+        if degree > limits.arithmetic.degree:
+            raise self.refuse(
+                "degree", "Boschloo effect model exceeds the degree cap", degree
+            )
+        alpha_bits = alpha.numerator.bit_length() + alpha.denominator.bit_length()
+        if alpha_bits > limits.arithmetic.input_bits:
+            raise self.refuse(
+                "input_bits",
+                "Boschloo effect model exceeds the alpha bit cap",
+                alpha_bits,
             )
         self.outcomes = tuple(product(range(self.n1 + 1), range(self.n0 + 1)))
         self.weights = tuple(
@@ -252,14 +256,29 @@ class _Model:
             )
         return tuple(comparisons)
 
+    def refuse(
+        self, limit: str, message: str, actual: int, *, cell: str | None = None
+    ) -> NumericalError:
+        return NumericalError(
+            message,
+            method="boschloo",
+            diagnostics={
+                "kind": "resource_exhausted",
+                "stage": "global_hull",
+                "limit": limit,
+                "actual": actual,
+                "capability": asdict(self.limits),
+                "work_used": self.work.used,
+                "cell": cell,
+            },
+        )
+
     def accepted(self, compact: Fraction) -> bool:
         if type(compact) is not Fraction or not 0 < compact < 1:
             raise _invalid("a finite hull anchor must be a rational point in (0,1)")
-        if (
-            compact.numerator.bit_length() + compact.denominator.bit_length()
-            > self.limits.arithmetic.input_bits
-        ):
-            raise _refuse("input_bits", "Boschloo anchor exceeds the bit cap")
+        bits = compact.numerator.bit_length() + compact.denominator.bit_length()
+        if bits > self.limits.arithmetic.input_bits:
+            raise self.refuse("input_bits", "Boschloo anchor exceeds the bit cap", bits)
         odds = compact / (1 - compact)
         for direction in _DIRECTIONS:
             remaining = self.limits.arithmetic.work - self.work.used
@@ -428,8 +447,11 @@ def _construct(model: _Model, tolerance: Fraction) -> Certificate:
                     tuple(cells), tuple(sorted(anchors - {Fraction(0), Fraction(1)}))
                 )
         if len(cells) >= limits.cells or len(path) >= limits.effect_depth:
-            raise _refuse(
-                "effect_partition", "Boschloo hull exceeds its effect refinement budget"
+            raise model.refuse(
+                "effect_partition",
+                "Boschloo hull exceeds its effect refinement budget",
+                len(cells) + 1,
+                cell=path,
             )
         cells[index : index + 1] = [Cell(path + "0"), Cell(path + "1")]
 

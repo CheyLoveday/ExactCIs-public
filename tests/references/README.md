@@ -8,6 +8,8 @@ definition, tolerance, generation route, and ExactCIs source revision.
   central and Mid-P intervals.
 - `exact2x2.json`: R `exact2x2` 1.6.8 ordered-exact intervals and p-values.
 - `propcis_rr.json`: R `PropCIs` 0.3-0 Koopman-Nam score limits.
+- `wald_r.json`: R `stats::qnorm` and analytic log-Wald OR/RR formulas,
+  including zero-cell corrections and structural endpoints.
 - `statsmodels_pooled.json`: statsmodels 0.14.5 Mantel-Haenszel/RBG results.
 
 Reference files are reviewed evidence. Do not refresh them because a package
@@ -27,7 +29,7 @@ uv run --no-project --with mpmath==1.3.0 --with statsmodels==0.14.5 \
 ```
 
 Both commands emit the observed values, versions and options, and exit nonzero
-on a mismatch. The R receipt also records warnings per case. The commands leave
+on a mismatch. The R receipt also records warnings per case and replays six Wald tables. The commands leave
 the frozen fixture files unchanged. The 29 retained tables or strata sets
 matched in the 1 December 2026 baseline replay. This baseline precedes
 [independent 1.2.0 release qualification](https://github.com/CheyLoveday/ExactCIs-public/issues/71).

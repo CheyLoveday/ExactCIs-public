@@ -11,12 +11,13 @@ from fractions import Fraction
 import pytest
 
 from exactcis import Design, NumericalError
+from exactcis._capability import _BOSCHLOO_ENDPOINT_EXCESS
 from exactcis._unconditional import global_hull
 from tests.unconditional import _algebraic, _replay
 
 _DESIGN = Design.COHORT_BINOMIAL
 _ALPHA = Fraction(1, 10)
-_TOLERANCE = Fraction(1, 1000)
+_TOLERANCE = _BOSCHLOO_ENDPOINT_EXCESS
 _TRIAL = (1, 0, 0, 1)
 
 
@@ -81,7 +82,7 @@ def test_packaged_hull_matches_all_independent_topology_fixtures() -> None:
     fixtures = [row for row in packet["records"] if row["inputs"]["kind"] == "topology"]
     assert len(fixtures) == 17
     assert any(len(row["derived"]["components"]) > 1 for row in fixtures)
-    tolerance = Fraction(1, 100)
+    tolerance = _TOLERANCE
     for fixture in fixtures:
         inputs, expected = fixture["inputs"], fixture["derived"]
         a, c = inputs["observed"]
@@ -92,8 +93,7 @@ def test_packaged_hull_matches_all_independent_topology_fixtures() -> None:
         else:
             alpha = 2 * _replay.rational(level["value"])
 
-        cert = global_hull.construct(table, _DESIGN, alpha, tolerance)
-        checked = global_hull.replay(table, _DESIGN, alpha, tolerance, cert)
+        checked = global_hull.certified_hull(table, _DESIGN, alpha, tolerance)
         if expected["empty"]:
             assert checked.kind == "empty"
             continue

@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Loveday"
     given-names: "Chey"
-version: "1.1.2"
-date-released: 2026-08-06
+version: "1.2.0"
+date-released: "2026-12-02"
 repository-code: "https://github.com/CheyLoveday/ExactCIs-public"
 abstract: >-
   Design-aware confidence intervals and related inference for sparse 2 by 2

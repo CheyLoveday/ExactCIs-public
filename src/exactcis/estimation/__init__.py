@@ -29,6 +29,7 @@ from exactcis.exceptions import (
 from exactcis.inference.odds_ratio import (
     ci_wald,
     ci_wald_haldane,
+    exact_ci_boschloo,
 )
 from exactcis.inference.odds_ratio._common import equal_tail_interval
 from exactcis.inference.relative_risk import ci_score_rr, ci_wald_rr
@@ -151,6 +152,15 @@ def compute_or_with_policy(
         elif selected == "wald_haldane":
             lower, upper = ci_wald_haldane(a, b, c, d, alpha, design=design)
             point = _product_or_point(a, b, c, d, always_correct=True)
+        elif selected == "boschloo":
+            a, b, c, d = validate_independent_groups(a, b, c, d)
+            numerator, denominator = a * d, b * c
+            if numerator == denominator == 0:
+                raise NonIdentifiableError(
+                    "the odds ratio is not estimable when an outcome column is empty"
+                )
+            point = numerator / denominator if denominator else math.inf
+            lower, upper = exact_ci_boschloo(a, b, c, d, alpha, design=design)
         else:  # The registry and dispatch table must stay synchronized.
             raise RuntimeError(f"unwired stable OR method {selected!r}")
     elif design in {Design.STRATIFIED_CASE_CONTROL, Design.STRATIFIED_COHORT}:

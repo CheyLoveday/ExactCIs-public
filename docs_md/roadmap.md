@@ -1,18 +1,18 @@
 # Release roadmap
 
-Updated 29 October 2026. The current release keeps its agreed scope. Later
+Updated 2026-12-02. The current release keeps its agreed scope. Later
 versions below are proposed sequencing labels, with no publication dates or
 package-version changes implied.
 
 ## Current package and Boschloo work
 
-The published package is `exactcis==1.1.2`. Its stable methods cover fixed-margin
+The current package is version 1.2.0. Its stable methods cover fixed-margin
 conditional OR inference, independent-binomial OR/RR inference and prespecified
 independent-strata common OR inference. See the [method registry](methods.md)
 and [API contract](api.md) for constructions, assumptions and failure behavior.
 Mid-P and asymptotic intervals retain their separate calibration claims.
 
-Release 1.2.0 adds only Boschloo OR for the specified independent-binomial
+Version 1.2.0 implements Boschloo OR for the specified independent-binomial
 designs, using the T1-min outward hull contract. The
 [release manifest](unconditional_exact_specification.md#b1-release-boundary-and-manifest)
 is authoritative. Barnard, exact unconditional RR and complete topology remain
@@ -26,10 +26,9 @@ in Lean 4.35. The public reference now uses that source edition and its tested
 dependency pins; the former Lean 4.33 edition is historical.
 [Completed results and assurance limits](formal-verification.md)
 record the source correspondence and completed independent protected comparison.
-Critical assurance is MET for that selected formal scope. Stable package
-activation retains its own gate. General producer
-termination and completeness remain outside the current release's claims and
-are not new release blockers.
+The release evidence records the scoped production correspondence and package
+qualification. General producer termination and completeness remain outside
+the current release's claims.
 
 ## Proposed later releases
 

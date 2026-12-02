@@ -1892,28 +1892,22 @@ def test_malformed_or_extra_contract_rows_fail_closed() -> None:
         _contract_ids(indented)
 
 
-def test_u0_does_not_ship_specified_or_deferred_surfaces() -> None:
-    proposed_entrypoints = {
-        "exact_ci_barnard",
-        "exact_ci_boschloo",
-        "exact_ci_score_rr",
-    }
-    proposed_keys = {"barnard", "boschloo", "exact_score_rr"}
-
-    assert proposed_entrypoints.isdisjoint(exactcis.__all__)
-    assert all(not hasattr(exactcis, name) for name in proposed_entrypoints)
-    assert proposed_entrypoints.isdisjoint(odds_ratio.__all__)
-    assert proposed_entrypoints.isdisjoint(relative_risk.__all__)
-    assert all(not hasattr(odds_ratio, name) for name in proposed_entrypoints)
-    assert all(not hasattr(relative_risk, name) for name in proposed_entrypoints)
-    assert proposed_keys.isdisjoint({item.method_key for item in method_registry()})
-    assert "EmptyConfidenceSetError" not in exactcis.__all__
-    assert not hasattr(exactcis, "EmptyConfidenceSetError")
-    assert not hasattr(exactcis_exceptions, "EmptyConfidenceSetError")
-    proposed_modules = (
+def test_shipped_surfaces_match_the_frozen_scope() -> None:
+    assert exactcis.exact_ci_boschloo is odds_ratio.exact_ci_boschloo
+    assert {
+        row.design.value
+        for row in method_registry()
+        if row.method_key == "boschloo" and row.estimand is exactcis.Estimand.OR
+    } == {"cohort_binomial", "cross_sectional"}
+    assert (
+        exactcis.EmptyConfidenceSetError is exactcis_exceptions.EmptyConfidenceSetError
+    )
+    for name in ("exact_ci_barnard", "exact_ci_score_rr"):
+        assert name not in exactcis.__all__
+        assert all(not hasattr(module, name) for module in (odds_ratio, relative_risk))
+    modules = (
         "exactcis.inference.odds_ratio.barnard",
-        "exactcis.inference.odds_ratio.boschloo",
         "exactcis.inference.relative_risk.exact_score",
         "exactcis.inference.relative_risk.score_unconditional",
     )
-    assert all(importlib.util.find_spec(module) is None for module in proposed_modules)
+    assert all(importlib.util.find_spec(module) is None for module in modules)

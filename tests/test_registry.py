@@ -17,7 +17,7 @@ from exactcis.exceptions import DesignError, UnsupportedMethodError
 def test_registry_is_unique_and_every_retained_method_is_classified() -> None:
     registry = method_registry()
     keys = {(item.design, item.estimand, item.method_key) for item in registry}
-    assert len(registry) == len(keys) == 14
+    assert len(registry) == len(keys) == 16
     assert {item.status for item in registry} == {"stable"}
     assert all(item.entrypoint.startswith("exactcis.") for item in registry)
     assert all(
@@ -32,6 +32,8 @@ def test_supported_lanes_are_explicit() -> None:
         "midp",
         "minlike",
     )
+    for design in (Design.COHORT_BINOMIAL, Design.CROSS_SECTIONAL):
+        assert methods_for(design, Estimand.OR) == ("boschloo", "wald", "wald_haldane")
     assert methods_for(Design.COHORT_BINOMIAL, Estimand.RR) == (
         "score_rr",
         "wald_rr",

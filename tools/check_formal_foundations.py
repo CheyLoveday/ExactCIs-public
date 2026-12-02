@@ -16,6 +16,7 @@ from tools.check_boschloo_reference import (  # noqa: E402
     FNCH_PROOF_FILES,
     FOUNDATION_ONLY_FILES,
     FOUNDATIONS_MANIFEST,
+    PRODUCTION_CORRESPONDENCE,
     PRODUCTION_PROOF_FILES,
     lean_code,
     lean_imports,
@@ -233,6 +234,76 @@ def check_fnch(root: Path = ROOT, axioms: str | None = None) -> list[str]:
     return errors
 
 
+def check_production_correspondence(root: Path = ROOT) -> list[str]:
+    """Check the candidate source bindings used by the correspondence review."""
+    manifest = read_json(root / "formal" / PRODUCTION_CORRESPONDENCE)
+    rows = manifest["mappings"]
+    sources = manifest["sha256"]
+    audit = (root / "formal/ExactCIs/Production/AxiomAudit.lean").read_text()
+    audited = set(AXIOM_COMMAND.findall(audit))
+    if (
+        manifest["schema"] != "exactcis.formal.production_correspondence.v1"
+        or {row["id"] for row in rows}
+        != {
+            "boschloo-fixed-null",
+            "boschloo-cell",
+            "boschloo-replay",
+            "conditional-ordered",
+            "score-rr",
+            "wald-and-pooled",
+        }
+        or len(rows) != 6
+    ):
+        return ["invalid or incomplete production correspondence inventory"]
+
+    errors = []
+    paths = {"formal/ExactCIs/Production/AxiomAudit.lean"}
+    mapped: set[str] = set()
+    symbols_by_path: dict[str, set[str]] = {}
+    for row in rows:
+        for field, start in (("python", "src/exactcis/"), ("tests", "tests/")):
+            if not row[field]:
+                errors.append(f"missing {field} correspondence for {row['id']}")
+            for locus in row[field]:
+                path, _, name = locus.partition(":")
+                source = root / path
+                if (
+                    not path.startswith(start)
+                    or source.suffix != ".py"
+                    or ".." in Path(path).parts
+                    or not source.is_file()
+                    or source.is_symlink()
+                ):
+                    errors.append(f"invalid production source locus: {locus}")
+                    continue
+                paths.add(path)
+                if path not in symbols_by_path:
+                    symbols_by_path[path] = _python_symbols(
+                        ast.parse(source.read_bytes()).body
+                    )
+                if name not in symbols_by_path[path]:
+                    errors.append(f"unresolved production source symbol: {locus}")
+        theorems = set(row["lean"])
+        mapped.update(theorems)
+        if not theorems or len(theorems) != len(row["lean"]) or theorems - audited:
+            errors.append(f"unresolved production audit names for {row['id']}")
+        for name in theorems & audited:
+            paths.add("formal/" + name.rsplit(".", 1)[0].replace(".", "/") + ".lean")
+    if mapped != audited:
+        errors.append("production correspondence omits audited declarations")
+    if paths != set(sources):
+        errors.append("production correspondence pin inventory differs")
+    for path in sorted(paths & set(sources)):
+        source = root / path
+        if (
+            not source.is_file()
+            or source.is_symlink()
+            or hashlib.sha256(source.read_bytes()).hexdigest() != sources[path]
+        ):
+            errors.append(f"production correspondence source bytes differ: {path}")
+    return errors
+
+
 def check_production(root: Path = ROOT, axioms: str | None = None) -> list[str]:
     audit_path = "ExactCIs/Production/AxiomAudit.lean"
     sources = {
@@ -285,9 +356,10 @@ if __name__ == "__main__":
         check(axioms=transcript)
         + check_fnch(axioms=fnch_report)
         + check_production(axioms=production_report)
+        + check_production_correspondence()
     ):
         sys.exit("\n".join(errors))
     print(
-        "F0, FNCH and production component proof checks passed"
+        "F0, FNCH, production component and correspondence source checks passed"
         + (" with Lean axiom audit" if transcript is not None else "")
     )

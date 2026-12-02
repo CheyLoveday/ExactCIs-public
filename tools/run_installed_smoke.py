@@ -16,6 +16,7 @@ from exactcis import (
     compute_or_with_policy,
     compute_pooled_or,
     exact_ci_blaker,
+    exact_ci_boschloo,
     exact_ci_minlike,
 )
 
@@ -71,6 +72,16 @@ def main() -> int:
     assert result.design is Design.CASE_CONTROL_FIXED_MARGIN
     assert result.method == "conditional"
     assert __version__ == version("exactcis")
+
+    boschloo = compute_or_with_policy(
+        1, 0, 0, 1, design=Design.COHORT_BINOMIAL, method="boschloo", alpha=0.5
+    )
+    assert boschloo.method == "boschloo"
+    assert boschloo.point == boschloo.upper == math.inf
+    assert 0.999 <= boschloo.lower <= 1.0
+    assert (boschloo.lower, boschloo.upper) == exact_ci_boschloo(
+        1, 0, 0, 1, 0.5, design=Design.CROSS_SECTIONAL
+    )
 
     for alpha in (1e-20, math.nextafter(1.0, 0.0)):
         try:

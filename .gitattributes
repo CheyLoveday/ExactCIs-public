@@ -12,3 +12,10 @@
 
 # Historical custody metadata is hashed byte-for-byte, including line endings.
 /docs_md/evidence/boschloo-reference-433-20261029.json text eol=lf
+
+# Production correspondence binds these library and assurance-test bytes.
+/src/exactcis/**/*.py text eol=lf
+/tests/regressions/test_ordered_hull.py text eol=lf
+/tests/test_pooled.py text eol=lf
+/tests/test_rr_score.py text eol=lf
+/tests/test_wald.py text eol=lf

@@ -1,0 +1,135 @@
+{
+  "metadata": {
+    "source": "R version 4.3.1 (2023-06-16)",
+    "generation": "Rscript --vanilla tools/replay_r_references.R tests/references --generate-wald",
+    "exact_options": {
+      "construction": "log-Wald",
+      "quantile": "stats::qnorm",
+      "alpha": 0.05,
+      "orientation": "a,b / c,d",
+      "correction": 0.5
+    }
+  },
+  "cases": [
+    {
+      "table": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "intervals": {
+        "wald": [
+          0.140863494093218,
+          7.09907138423133
+        ],
+        "wald_haldane": [
+          0.157572160174808,
+          6.34629872999529
+        ],
+        "wald_rr": [
+          0.375317857413177,
+          2.6644082615529
+        ]
+      }
+    },
+    {
+      "table": [
+        12,
+        5,
+        8,
+        10
+      ],
+      "intervals": {
+        "wald": [
+          0.741712921118153,
+          12.1340747123999
+        ],
+        "wald_haldane": [
+          0.727529729662598,
+          10.8338956636029
+        ],
+        "wald_rr": [
+          0.870973436030306,
+          2.89617483740709
+        ]
+      }
+    },
+    {
+      "table": [
+        0,
+        5,
+        5,
+        10
+      ],
+      "intervals": {
+        "wald": [
+          0.00802937838528516,
+          3.75133564969362
+        ],
+        "wald_haldane": [
+          0.00802937838528516,
+          3.75133564969362
+        ],
+        "wald_rr": [
+          0,
+          3.74992141317735
+        ]
+      }
+    },
+    {
+      "table": [
+        5,
+        15,
+        0,
+        10
+      ],
+      "intervals": {
+        "wald": [
+          0.371299953530026,
+          149.546301666938
+        ],
+        "wald_haldane": [
+          0.371299953530026,
+          149.546301666938
+        ],
+        "wald_rr": [
+          0.34980589429357,
+          "Infinity"
+        ]
+      }
+    },
+    {
+      "table": [
+        0,
+        5,
+        0,
+        10
+      ],
+      "intervals": {
+        "wald": "NonIdentifiableError",
+        "wald_haldane": "NonIdentifiableError",
+        "wald_rr": [
+          0,
+          "Infinity"
+        ]
+      }
+    },
+    {
+      "table": [
+        10,
+        0,
+        8,
+        0
+      ],
+      "intervals": {
+        "wald": "NonIdentifiableError",
+        "wald_haldane": "NonIdentifiableError",
+        "wald_rr": [
+          0.823939144282832,
+          1.23978180724645
+        ]
+      }
+    }
+  ]
+}

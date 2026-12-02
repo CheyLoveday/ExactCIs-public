@@ -86,6 +86,9 @@ ORACLE_PACKET_HISTORICAL_LINE_DIGESTS = {
 # Reviewed dependency/source metadata uses exact complete-file pins. Changed
 # bytes and every unreviewed path still take the ordinary detector path.
 REFERENCE_METADATA_DIGESTS = {
+    "formal/production-correspondence.json": (
+        "306d29b0-74cbe495-a6790de9-fd9e364a-5218fd18-b3ea46b0-609c4a65-5692be5c"
+    ),
     "formal/lake-manifest.json": (
         "a0848819-0adb50a7-b14e9293-24e86d9f-aa83cdac-3b282278-d778cbcc-50c21090"
     ),

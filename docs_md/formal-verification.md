@@ -1,5 +1,25 @@
 # Formal checking results and assurance limits
 
+## 1.2.0 production verification
+
+odProof passed on Linux with Lean 4.35.0 for the production source at
+`6417a00f-bc699f73-7938d81a-3472dee7-64097405`. All six checkers completed with independent result
+validation and confirmed process and VM cleanup. The protected comparison
+matched 160 theorem interfaces and 89 definitions. The separately
+reviewed signatures cover the exact fixed-null threshold, compact tensor,
+retained cells, ordered conditional frontiers and feasible score root.
+
+The source correspondence manifest has SHA-256
+`306d29b0-74cbe495-a6790de9-fd9e364a-5218fd18-b3ea46b0-609c4a65-5692be5c`.
+The odProof receipt for run `9b5b8a1e-7a4e62da-22b46f32-59a6f737` has SHA-256
+`c2159021-e51ecafe-2a0b1f3c-141f8155-ac1162a3-097d4864-d6ec5e47-c99e3a2e`. The release tag carries the same Python and Lean source.
+
+Python qualification covered 1,467 tests, including 1,440 fixed-null
+comparisons and 17 independent hulls. At the selected 0.001 OR-unit
+endpoint budget, the 310-case sweep returned 296 certified results and
+14 resource refusals. Independent R, mpmath and statsmodels checks matched
+their retained results.
+
 ## 23 November odProof verification
 
 A fresh odProof run passed on 23 November 2026 at private development commit
@@ -22,10 +42,10 @@ source, comparison and software test records are retained in the private
 ExactCIs odProof campaign archive. The six-checker selection covers the
 maintained library roots. The public CLI is separately bound and exercised.
 
-The test results qualify the checked reference under the declared Boschloo
-odds-ratio and T1-min outward hull contract. Stable API and registry wiring,
-production correspondence, independent release goldens and the installed
-artifact matrix remain part of [release integration](https://github.com/CheyLoveday/ExactCIs-public/issues/46).
+The November test results qualify the checked reference under the declared
+Boschloo odds-ratio and T1-min outward hull contract. The production
+verification above records the subsequent release correspondence.
+
 
 ## October verification and consumer assessment
 
@@ -254,24 +274,35 @@ existing scope decisions are unchanged.
 
 ## Production component theorems
 
-The Lean 4.35 component audit covers real-arithmetic obligations used by the
-installed Python methods. Each row names the additional correspondence evidence
-required to qualify the end-to-end implementation.
+The Lean 4.35 audit covers the real and exact-arithmetic obligations listed
+below. The [production correspondence map](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/production-correspondence.json)
+binds the Python loci, Lean declarations and executable checks to exact source
+bytes. The local source check verifies those bindings. The independent Linux
+odProof receipt records the selected compiled interfaces and their comparison.
 
-| Lean namespace | Implementation locus | Covered | Remaining evidence |
-| --- | --- | --- | --- |
-| `ExactCIs.Production.RationalCell` | `_unconditional.global_hull._strict_negative`, `_Model.negative` | Nonpositive Bernstein controls and negative endpoint columns imply strict negativity on the covered closed nuisance cell | Correspondence for the integer restriction, positive scaling, objective construction and complete certificate replay |
-| `ExactCIs.Production.OrderedEnvelope` | `_numerics._ordered_p_upper_bound` | Centred log-mass enclosure, quotient bounds, Blaker rank bounds, inclusive upper-mask bound and safe strict pruning | Transition/tail completeness, hull assembly and executable rounding correspondence |
-| `ExactCIs.Production.PublicAlgebra` | Wald OR/RR kernels, `_constrained_control_risk` and `compute_pooled_or` | Group reciprocity, corrected positivity, Wald variance and endpoint bounds, the rationalised score root, pooled reciprocity and RBG variance symmetry | Complete root-selection and structural-branch correspondence |
+| Python path | Exact correspondence | Executable checks |
+| --- | --- | --- |
+| Boschloo fixed null | Inclusive Fisher-tail comparison after clearing positive denominators, signed polynomial threshold, primitive negative remainders, repeated-root quotient and closed-threshold Sturm test | Independent fixed-null corpus, equality and repeated-root witnesses, structural endpoint decisions and resource refusals |
+| Boschloo effect cells | Integer Bernstein scaling and dyadic restriction, exact compact product-binomial tensor, strict signs over a complete closed nuisance cover | Independent objective values at exact dyadic coordinates, checked hull fixtures and altered witnesses |
+| Boschloo hull replay | Complete effect partition, retained-cell extrema and accepted-anchor coverage, and signed excess inequalities for exact rational representatives of binary64 endpoints | Missing-cell refusals, neutral observations, independent topology fixtures and outward binary64 checks at 0.001 OR units |
+| Ordered conditional OR | Centred mass and rank enclosures, inclusive tie selection, far-tail ratio bound and frontier reduction | Accepted-set regressions, disconnected cases, extreme margins and structural endpoints |
+| Score RR | Discriminant identity, smaller-root selection, positive ratio scaling and exact feasible range | Independent R results, defining score, zero cells and structural branches |
+| Wald and pooled estimates | Reciprocal transformations, corrected positivity and variance and endpoint formulas | Independent R and statsmodels fixtures, boundary and reciprocity tests |
+
+The proofs address the mathematical arithmetic described in each row. Tests
+exercise Python control flow, floating-point library calls, budget refusal and
+packaging. The audit does not imply a universal refinement theorem for Python
+or the platform math library.
 
 Run the audit under the pinned Lean 4.35.0 Lake environment:
 
 ```sh
-cd formal
-lake build +ExactCIs.Production.AxiomAudit
-lake env lean ExactCIs/Production/AxiomAudit.lean
+production_axioms=$(mktemp)
+(cd formal && lake build +ExactCIs.Production.AxiomAudit)
+(cd formal && lake env lean ExactCIs/Production/AxiomAudit.lean) > "$production_axioms"
+python tools/check_formal_foundations.py --production-axioms "$production_axioms"
 ```
 
-The November odProof receipt binds the earlier checked reference and protected
-interfaces. The component audit above is a separate check for these added
-declarations.
+The November odProof receipt binds the earlier checked reference and its
+protected interfaces. This source audit covers the installed runtime’s
+additional component declarations.

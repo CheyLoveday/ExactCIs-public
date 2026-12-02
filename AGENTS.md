@@ -14,18 +14,13 @@ file over inventing APIs. When uncertain, open `docs_md/api.md` or query
 - **Fail-closed:** unsupported inputs and numerical failures raise; no method
   silently replaces another.
 - Source tree: Python **3.11–3.14**. Runtime: **standard library only**.
-- Current package version is recorded by `exactcis.__version__`; the current
-  release is `exactcis==1.1.2`, whose published metadata supports 3.11–3.13.
-- The agreed 1.2.0 extension is Boschloo OR with a T1-min outward hull. The
-  callable reference under `formal/` is a repository tool, not a stable package
-  method. Critical-profile assurance is MET for the selected Boschloo formal
-  scope; production activation retains separate gates. The reference uses Lean 4.35
-  and the tested dependency pins; the earlier 4.33 edition is historical. See
-  [checker results](docs_md/formal-verification.md) and [the roadmap](docs_md/roadmap.md).
+- Release 1.2.0 supports Python 3.11–3.14 and adds Boschloo OR with a T1-min
+  outward hull. The repository reference uses Lean 4.35 and the tested
+  dependency pins. See [checker results](docs_md/formal-verification.md)
+  and [the roadmap](docs_md/roadmap.md).
 
 ```bash
 pip install exactcis
-# reproducible current-release pin: pip install exactcis==1.1.2
 ```
 
 ---
@@ -178,7 +173,7 @@ Stable keys (do not invent others):
 | Design family | Estimand | Keys |
 |---------------|----------|------|
 | Fixed-margin case-control | OR | `conditional`, `midp`, `minlike`, `blaker` |
-| Cohort / cross-sectional | OR | `wald`, `wald_haldane` |
+| Cohort / cross-sectional | OR | `wald`, `wald_haldane`, `boschloo` |
 | Cohort / cross-sectional | RR | `score_rr`, `wald_rr` |
 | Stratified | OR | `mantel_haenszel` (via `compute_pooled_or` only) |
 

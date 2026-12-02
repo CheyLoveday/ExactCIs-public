@@ -1,22 +1,101 @@
-import ExactCIs.Production.RationalCell
+import ExactCIs.Production.BernsteinRestriction
+import ExactCIs.Production.DyadicReplay
+import ExactCIs.Production.ExactObjective
+import ExactCIs.Production.FixedNull
 import ExactCIs.Production.OrderedEnvelope
 import ExactCIs.Production.PublicAlgebra
+import ExactCIs.Production.RationalCell
+import ExactCIs.Production.ScoreRoot
 
-set_option format.width 200
+/-! Axiom audit for the installed production component proofs. -/
 
-#print axioms ExactCIs.Production.RationalCell.basis_nonnegative
-#print axioms ExactCIs.Production.RationalCell.basis_positive
-#print axioms ExactCIs.Production.RationalCell.curve_zero
-#print axioms ExactCIs.Production.RationalCell.curve_one
-#print axioms ExactCIs.Production.RationalCell.curve_nonpositive
-#print axioms ExactCIs.Production.RationalCell.curve_negative
-#print axioms ExactCIs.Production.RationalCell.tensor_negative
-#print axioms ExactCIs.Production.RationalCell.tensor_negative_from_controls
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_ext
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_linear
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_constant
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_zero
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_one
+#print axioms ExactCIs.Production.BernsteinRestriction.left_identity
+#print axioms ExactCIs.Production.BernsteinRestriction.right_identity
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_basis
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_sum
+#print axioms ExactCIs.Production.BernsteinRestriction.casteljau_scale
+#print axioms ExactCIs.Production.BernsteinRestriction.basis_representation
+#print axioms ExactCIs.Production.BernsteinRestriction.interpolation_eq
+#print axioms ExactCIs.Production.BernsteinRestriction.left_integer_identity
+#print axioms ExactCIs.Production.BernsteinRestriction.right_integer_identity
+#print axioms ExactCIs.Production.BernsteinRestriction.restrict_integer_identity
+#print axioms ExactCIs.Production.BernsteinRestriction.pathIndex_add
+#print axioms ExactCIs.Production.BernsteinRestriction.chart_index
+#print axioms ExactCIs.Production.BernsteinRestriction.tensor_transpose
+#print axioms ExactCIs.Production.BernsteinRestriction.restrict_effect
+#print axioms ExactCIs.Production.BernsteinRestriction.restrict_nuisance
+#print axioms ExactCIs.Production.BernsteinRestriction.finite_boundary_requires_check
+#print axioms ExactCIs.Production.BernsteinRestriction.chart_surjective
+#print axioms ExactCIs.Production.BernsteinRestriction.exclude_from_mask
+#print axioms ExactCIs.Production.BernsteinRestriction.restricted_tensor_negative
+#print axioms ExactCIs.Production.DyadicReplay.cursor_checked
+#print axioms ExactCIs.Production.DyadicReplay.chain_ordered
+#print axioms ExactCIs.Production.DyadicReplay.chain_bounds
+#print axioms ExactCIs.Production.DyadicReplay.chain_width
+#print axioms ExactCIs.Production.DyadicReplay.chain_pairwise
+#print axioms ExactCIs.Production.DyadicReplay.chain_covers
+#print axioms ExactCIs.Production.DyadicReplay.pathIndex_bound
+#print axioms ExactCIs.Production.DyadicReplay.segment_width
+#print axioms ExactCIs.Production.DyadicReplay.path_partition_covers
+#print axioms ExactCIs.Production.DyadicReplay.first_lower
+#print axioms ExactCIs.Production.DyadicReplay.last_upper
+#print axioms ExactCIs.Production.DyadicReplay.retained_sandwich
+#print axioms ExactCIs.Production.DyadicReplay.empty_success
+#print axioms ExactCIs.Production.DyadicReplay.full_success
+#print axioms ExactCIs.Production.DyadicReplay.sandwich_extrema
+#print axioms ExactCIs.Production.DyadicReplay.odds_mono
+#print axioms ExactCIs.Production.DyadicReplay.rounded_lower
+#print axioms ExactCIs.Production.DyadicReplay.rounded_upper
+#print axioms ExactCIs.Production.ExactObjective.integer_weight_scale
+#print axioms ExactCIs.Production.ExactObjective.inclusive_cross_product
+#print axioms ExactCIs.Production.ExactObjective.choose_scale
+#print axioms ExactCIs.Production.ExactObjective.scaled_controls
+#print axioms ExactCIs.Production.ExactObjective.convolution_identity
+#print axioms ExactCIs.Production.ExactObjective.compact_power
+#print axioms ExactCIs.Production.ExactObjective.compact_denominator_pos
+#print axioms ExactCIs.Production.ExactObjective.compact_product_mass
+#print axioms ExactCIs.Production.ExactObjective.cleared_threshold
+#print axioms ExactCIs.Production.ExactObjective.upper_mask_dominates
+#print axioms ExactCIs.Production.ExactObjective.margin_row_sum
+#print axioms ExactCIs.Production.ExactObjective.diagonal_tensor
+#print axioms ExactCIs.Production.ExactObjective.cell_rejection
+#print axioms ExactCIs.Production.ExactObjective.pseudo_elimination_at_root
+#print axioms ExactCIs.Production.FixedNull.constant_mul_mod
+#print axioms ExactCIs.Production.FixedNull.cancellation_coefficient
+#print axioms ExactCIs.Production.FixedNull.negative_remainder
+#print axioms ExactCIs.Production.FixedNull.common_divisors
+#print axioms ExactCIs.Production.FixedNull.trace_common_divisors
+#print axioms ExactCIs.Production.FixedNull.terminal_divides_derivative
+#print axioms ExactCIs.Production.FixedNull.trace_head
+#print axioms ExactCIs.Production.FixedNull.trace_shape
+#print axioms ExactCIs.Production.FixedNull.trace_chain
+#print axioms ExactCIs.Production.FixedNull.unscale_derivative
+#print axioms ExactCIs.Production.FixedNull.unscale_variations
+#print axioms ExactCIs.Production.FixedNull.trace_detects_root
+#print axioms ExactCIs.Production.FixedNull.quotient_preserves_roots
+#print axioms ExactCIs.Production.FixedNull.quotient_preserves_real_roots
+#print axioms ExactCIs.Production.FixedNull.closed_threshold
+#print axioms ExactCIs.Production.FixedNull.signed_threshold_sound
 #print axioms ExactCIs.Production.OrderedEnvelope.log_mass_envelope
 #print axioms ExactCIs.Production.OrderedEnvelope.mass_quotient_upper
 #print axioms ExactCIs.Production.OrderedEnvelope.blaker_rank_bounds
 #print axioms ExactCIs.Production.OrderedEnvelope.ranked_sum_upper
 #print axioms ExactCIs.Production.OrderedEnvelope.strict_upper_prunes
+#print axioms ExactCIs.Production.OrderedEnvelope.reduce_upper_frontier
+#print axioms ExactCIs.Production.OrderedEnvelope.reduce_lower_frontier
+#print axioms ExactCIs.Production.OrderedEnvelope.frontiers_enclose
+#print axioms ExactCIs.Production.OrderedEnvelope.dominant_rank_separation
+#print axioms ExactCIs.Production.OrderedEnvelope.rejected_without_dominant_atom
+#print axioms ExactCIs.Production.OrderedEnvelope.steps_dominate
+#print axioms ExactCIs.Production.OrderedEnvelope.far_tail_ratio
+#print axioms ExactCIs.Production.OrderedEnvelope.adjacent_count_ratio
+#print axioms ExactCIs.Production.OrderedEnvelope.far_tail_mass
+#print axioms ExactCIs.Production.OrderedEnvelope.mask_when_close
 #print axioms ExactCIs.Production.PublicAlgebra.or_swap
 #print axioms ExactCIs.Production.PublicAlgebra.rr_swap
 #print axioms ExactCIs.Production.PublicAlgebra.corrected_positive
@@ -29,3 +108,25 @@ set_option format.width 200
 #print axioms ExactCIs.Production.PublicAlgebra.score_quadratic_group_swap
 #print axioms ExactCIs.Production.PublicAlgebra.mh_swap
 #print axioms ExactCIs.Production.PublicAlgebra.rbg_swap
+#print axioms ExactCIs.Production.RationalCell.basis_nonnegative
+#print axioms ExactCIs.Production.RationalCell.basis_positive
+#print axioms ExactCIs.Production.RationalCell.curve_zero
+#print axioms ExactCIs.Production.RationalCell.curve_one
+#print axioms ExactCIs.Production.RationalCell.curve_nonpositive
+#print axioms ExactCIs.Production.RationalCell.curve_negative
+#print axioms ExactCIs.Production.RationalCell.tensor_negative
+#print axioms ExactCIs.Production.RationalCell.tensor_negative_from_controls
+#print axioms ExactCIs.Production.RationalCell.midpoint_row_scale
+#print axioms ExactCIs.Production.RationalCell.left_midpoint_edge
+#print axioms ExactCIs.Production.RationalCell.right_midpoint_edge
+#print axioms ExactCIs.Production.RationalCell.cleared_upper_mask_rejects
+#print axioms ExactCIs.Production.ScoreRoot.value_at_one
+#print axioms ExactCIs.Production.ScoreRoot.value_at_inverse
+#print axioms ExactCIs.Production.ScoreRoot.feasible_cap_sign
+#print axioms ExactCIs.Production.ScoreRoot.smaller_root
+#print axioms ExactCIs.Production.ScoreRoot.smaller_root_feasible
+#print axioms ExactCIs.Production.ScoreRoot.scaled_root
+#print axioms ExactCIs.Production.ScoreRoot.scales_discriminant
+#print axioms ExactCIs.Production.ScoreRoot.feasible_clamp
+#print axioms ExactCIs.Production.ScoreRoot.additive_discriminant
+#print axioms ExactCIs.Production.ScoreRoot.table_root

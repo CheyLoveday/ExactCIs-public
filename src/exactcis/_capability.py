@@ -8,6 +8,7 @@ numerical implementation.
 
 from __future__ import annotations
 
+from fractions import Fraction
 from typing import Final
 
 # Keep cell counts inside a range where float/log-space arithmetic retains
@@ -62,6 +63,18 @@ _HULL_MAX_WIDTH: Final = 1_000_000
 # the kernel terminate the process, which is not fail-closed behaviour. This cap
 # matches the >= 1e7 fail-closed band already documented in docs_md/methods.md.
 _PREPARE_MAX_WIDTH: Final = 10_000_000
+
+# In-memory rational-cell construction and replay. Polynomial work is shared
+# across both passes. The tolerance applies after outward float conversion.
+_BOSCHLOO_ENDPOINT_EXCESS: Final = Fraction(1, 1000)
+_BOSCHLOO_SAMPLE_STATES: Final = 64
+_BOSCHLOO_DEGREE: Final = 12
+_BOSCHLOO_INPUT_BITS: Final = 128
+_BOSCHLOO_COEFFICIENT_BITS: Final = 4096
+_BOSCHLOO_WORK: Final = 8_000_000
+_BOSCHLOO_EFFECT_CELLS: Final = 200
+_BOSCHLOO_EFFECT_DEPTH: Final = 40
+_BOSCHLOO_NUISANCE_DEPTH: Final = 10
 
 
 def support_width(n1: int, n0: int, events: int) -> int:
