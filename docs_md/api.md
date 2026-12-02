@@ -52,7 +52,7 @@ mathematically valid (Mantel–Haenszel with one table) but is often a modelling
 mistake when “pooled” analysis was intended.
 
 Python **3.11+** is required: the public API uses modern typing and standard
-library features exercised under that floor. The 1.2.0 candidate supports Python 3.11 through 3.14.
+library features exercised under that floor. Version 1.2.0 supports Python 3.11 through 3.14.
 
 ## Design-aware policy functions
 

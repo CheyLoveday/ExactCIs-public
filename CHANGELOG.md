@@ -2,9 +2,9 @@
 
 This file records user-facing changes only.
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-12-02
 
-This section describes the candidate; no package-index publication or release tag is implied.
+Release `exactcis==1.2.0` from tag `v1.2.0`.
 
 ### Added
 
@@ -24,22 +24,21 @@ This section describes the candidate; no package-index publication or release ta
   candidate construction, actual Lean literal-byte acceptance and bounded
   refusal semantics. It is a repository tool; it does not add a stable package
   method or establish general producer completeness or full mathematical
-  assurance. See the completed checker results and remaining gates below.
+  assurance. See the [formal checking results](docs_md/formal-verification.md).
 
 ### Documentation
 
 - Add the 23 November odProof results for the checked Boschloo reference,
   including all 225 roots, the protected comparison and four literal CLI
-  cases. Document the remaining 1.2.0 package qualification gates.
+  cases. Record the 1.2.0 production correspondence and checker results.
 - Record the completed 225-module, six-checker Lean 4.35 compatibility-copy run
   and its exact source/export identities. Make Lean 4.35 and the tested proof
   bodies/dependency pins canonical for the repository reference; preserve the
   former 4.33 edition and native receipt as history. Protected comparison now
   passes for 42 reviewed Boschloo targets, with critical assurance MET at the
-  declared formal scope. Package activation retains separate gates.
-- Distinguish published 1.1.2, the development source and the checked repository
-  reference. Preserve the Boschloo-only/T1-min 1.2.0 scope and describe proposed
-  later releases for matching tests, directional bounds and likelihood ratios.
+  declared formal scope. The production source has separate release evidence.
+- Document the Boschloo-only/T1-min release scope and the later roadmap for
+  matching tests, directional bounds and likelihood ratios.
 - Correct table-transformation guidance: row swaps reciprocate OR and RR/PR;
   outcome-column swaps reciprocate OR but compare complementary risks for RR/PR.
 - Align contribution guidance with the manifest-bound repository checker

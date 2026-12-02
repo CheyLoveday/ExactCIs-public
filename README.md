@@ -4,18 +4,17 @@ ExactCIs provides design-aware inference for sparse 2 × 2 tables in Python,
 with explicit sampling assumptions, documented interval constructions, and
 fail-closed numerical behaviour.
 
-The released package does not claim universal exactness, unconditional coverage
-for conditional procedures, clinical validation, or formal verification.
+Conditional procedures condition on both margins. The formal and executable
+evidence is scoped to the numerical contracts documented below.
 
 ## Start here
 
 | Route | Current status | Read next |
 |---|---|---|
-| Published package | `version 1.1.2`; Python 3.11–3.13 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
-| Development source | The 1.2.0 candidate adds bounded Boschloo OR and Python 3.14 support | [Supported methods](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md) |
+| Package | `version 1.2.0`; Python 3.11–3.14 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
 | Checked Boschloo reference | Repository tool requiring actual Lean byte-checker acceptance; bounded refusals remain possible | [Build and call the reference](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/BOSCHLOO_METHOD.md) |
-| Formal checking | The November odProof run passed all six checkers for 225 maintained Lean 4.35 roots and the protected Boschloo comparison | [Results and assurance limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/formal-verification.md) |
-| Release plan | 1.2.0 adds only the agreed Boschloo OR construction with a T1-min outward hull | [Scope and later roadmap](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/roadmap.md) |
+| Formal checking | Lean 4.35 production correspondence and odProof results | [Results and assurance limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/formal-verification.md) |
+| Release scope | Version 1.2.0 adds Boschloo OR with a T1-min outward hull | [Scope and later roadmap](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/roadmap.md) |
 
 The reference is not registered as a stable package method. Lean 4.35 is now
 the canonical reference environment, using the tested proof bodies and dependency
@@ -26,10 +25,8 @@ tests, one-sided bounds and likelihood-ratio features do not widen the current s
 
 ## Installation
 
-The unreleased source tree supports Python 3.11 through 3.14 and has zero
-runtime dependencies. The currently published `version 1.1.2` metadata
-supports Python 3.11 through 3.13; Python 3.14 enters the PyPI contract with
-1.2.0. The lower bound is intentional: the public API and typing assume 3.11+.
+ExactCIs 1.2.0 supports Python 3.11 through 3.14 and has zero runtime
+dependencies.
 
 ```bash
 python -m pip install exactcis
@@ -37,11 +34,9 @@ python -m pip install exactcis
 
 For a reproducible pin to the current release:
 
-<!-- exactcis-version-history:start -->
 ```bash
-python -m pip install exactcis==1.1.2
+python -m pip install exactcis==1.2.0
 ```
-<!-- exactcis-version-history:end -->
 
 For development and documentation checks (from a source checkout):
 
@@ -86,7 +81,7 @@ The same four numbers must not be relabelled as a risk ratio under a
 fixed-margin case-control design. For two independent cohort groups, declare
 `Design.COHORT_BINOMIAL` and call `compute_rr_with_policy`.
 
-In the 1.2.0 candidate, use `method="boschloo"` to request an exact
+Use `method="boschloo"` to request an exact
 unconditional odds-ratio hull for small independent-binomial tables.
 
 <!-- exactcis-example:start -->

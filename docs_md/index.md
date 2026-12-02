@@ -18,22 +18,19 @@ Use [Supported methods](methods.md) to choose a construction and
 
 ## Release and development status
 
-The published package is version 1.1.2, supporting Python 3.11–3.13.
-The development candidate adds Python 3.14 and a bounded Boschloo odds-ratio hull. Conditional methods condition on both margins; no universal exactness
-or unconditional coverage claim is made. Numerical failure raises explicitly
-and never selects another method.
+ExactCIs 1.2.0 supports Python 3.11–3.14 and adds a bounded Boschloo odds-ratio
+hull. Conditional methods condition on both margins. Numerical failure raises
+explicitly and does not select another method.
 
 The agreed 1.2.0 extension is Boschloo OR with the T1-min outward hull contract.
 A [callable checked reference](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/BOSCHLOO_METHOD.md)
 is available as a repository tool. It returns a statistical result only after
 actual Lean byte-checker acceptance and can refuse bounded or unsupported work.
-The public candidate exposes the hull via the standard-library API. On 23
+The public package exposes the hull via the standard-library API. On 23
 November 2026, odProof passed all six checkers for 225 maintained Lean 4.35
 roots and the protected comparison for 42 reviewed Boschloo theorem interfaces.
-[Formal checking results](formal-verification.md#23-november-odproof-verification)
-record the source selection, exact axiom audit and native CLI controls. Public
-runtime integration and release qualification are tracked in
-[issue #46](https://github.com/CheyLoveday/ExactCIs-public/issues/46).
+[Formal checking results](formal-verification.md#120-production-verification)
+record the release correspondence and its checked source selection.
 
 The Boschloo construction has separate
 [bounded oracle evidence](evidence/u1-qualification.md) and an

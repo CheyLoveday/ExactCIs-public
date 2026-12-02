@@ -1,5 +1,25 @@
 # Formal checking results and assurance limits
 
+## 1.2.0 production verification
+
+odProof passed on Linux with Lean 4.35.0 for the production source at
+`6417a00f-bc699f73-7938d81a-3472dee7-64097405`. All six checkers completed with independent result
+validation and confirmed process and VM cleanup. The protected comparison
+matched 160 theorem interfaces and 89 definitions. The separately
+reviewed signatures cover the exact fixed-null threshold, compact tensor,
+retained cells, ordered conditional frontiers and feasible score root.
+
+The source correspondence manifest has SHA-256
+`306d29b0-74cbe495-a6790de9-fd9e364a-5218fd18-b3ea46b0-609c4a65-5692be5c`.
+The odProof receipt for run `9b5b8a1e-7a4e62da-22b46f32-59a6f737` has SHA-256
+`c2159021-e51ecafe-2a0b1f3c-141f8155-ac1162a3-097d4864-d6ec5e47-c99e3a2e`. The release tag carries the same Python and Lean source.
+
+Python qualification covered 1,467 tests, including 1,440 fixed-null
+comparisons and 17 independent hulls. At the selected 0.001 OR-unit
+endpoint budget, the 310-case sweep returned 296 certified results and
+14 resource refusals. Independent R, mpmath and statsmodels checks matched
+their retained results.
+
 ## 23 November odProof verification
 
 A fresh odProof run passed on 23 November 2026 at private development commit
@@ -22,10 +42,10 @@ source, comparison and software test records are retained in the private
 ExactCIs odProof campaign archive. The six-checker selection covers the
 maintained library roots. The public CLI is separately bound and exercised.
 
-The test results qualify the checked reference under the declared Boschloo
-odds-ratio and T1-min outward hull contract. Stable API and registry wiring,
-production correspondence, independent release goldens and the installed
-artifact matrix remain part of [release integration](https://github.com/CheyLoveday/ExactCIs-public/issues/46).
+The November test results qualify the checked reference under the declared
+Boschloo odds-ratio and T1-min outward hull contract. The production
+verification above records the subsequent release correspondence.
+
 
 ## October verification and consumer assessment
 
