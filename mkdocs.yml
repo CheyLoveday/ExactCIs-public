@@ -17,6 +17,7 @@ nav:
   - Ordered hull specification: ordered_hull_specification.md
   - Unconditional exact specification: unconditional_exact_specification.md
   - Development evidence:
+      - 1.2.0 post-release audit: evidence/v1.2.0-post-release-audit.md
       - Boschloo oracle qualification: evidence/u1-qualification.md
       - Boschloo adversaries and capability: evidence/u2-capability.md
   - Contributing: contributing.md

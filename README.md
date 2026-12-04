@@ -219,7 +219,8 @@ failure, and direct calls to every stable method. Independent fixtures record:
 
 - 80-decimal mpmath finite-support calculations for central and Mid-P limits;
 - R `exact2x2` 1.6.8 minimum-likelihood and Blaker results;
-- R `PropCIs` 0.3-0 Koopman-Nam score limits; and
+- R `PropCIs` 0.3-0 Koopman-Nam score limits;
+- analytic log-Wald limits using R `stats::qnorm`; and
 - statsmodels 0.14.5 Mantel-Haenszel/RBG results.
 
 Every fixture records its function, options, orientation, definition,
@@ -253,7 +254,8 @@ outputs.
 
 See [CITATION.cff](https://github.com/CheyLoveday/ExactCIs-public/blob/main/CITATION.cff)
 and [CITATION.txt](https://github.com/CheyLoveday/ExactCIs-public/blob/main/CITATION.txt).
-Cite the exact version and Git revision analysed. No DOI is assigned yet.
+Cite the exact version and Git revision analysed. Version 1.2.0 has a
+[versioned Zenodo DOI](https://doi.org/10.5281/zenodo.24740053).
 
 ## Licence
 

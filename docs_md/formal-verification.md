@@ -20,6 +20,10 @@ endpoint budget, the 310-case sweep returned 296 certified results and
 14 resource refusals. Independent R, mpmath and statsmodels checks matched
 their retained results.
 
+The [1.2.0 post-release audit](evidence/v1.2.0-post-release-audit.md) rechecked
+the hosted receipt, reran the local axiom audits, and
+reviewed the precise link from the Lean statements to the installed package.
+
 ## 23 November odProof verification
 
 A fresh odProof run passed on 23 November 2026 at private development commit
