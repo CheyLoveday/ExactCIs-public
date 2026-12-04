@@ -130,3 +130,5 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ScoreRoot.feasible_clamp
 #print axioms ExactCIs.Production.ScoreRoot.additive_discriminant
 #print axioms ExactCIs.Production.ScoreRoot.table_root
+#print axioms ExactCIs.Production.ScoreRoot.all_event_lower
+#print axioms ExactCIs.Production.ScoreRoot.all_event_upper

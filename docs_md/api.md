@@ -183,8 +183,10 @@ for method in (ci_wald, ci_wald_haldane):
 `CROSS_SECTIONAL` (prevalence ratio) and return `(lower, upper)`. Empty groups
 are invalid. Zero events in the numerator row give lower endpoint zero; zero
 events in the denominator row give upper endpoint infinity; both zero-event
-rows give the full set. Score inversion raises on failed bracketing and never
-substitutes Wald.
+rows give the full set. When both groups contain only events, the score limits
+come directly from the saturated score equation. This preserves binary64
+precision for intervals close to one. Failed score bracketing raises
+`NumericalError`.
 
 ```python
 from exactcis import Design, ci_score_rr, ci_wald_rr

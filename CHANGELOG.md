@@ -2,6 +2,16 @@
 
 This file records user-facing changes only.
 
+## [Unreleased]
+
+### Fixed
+
+- Compute the Koopman–Nam score limits directly when both groups contain only
+  events. This resolves narrow risk-ratio intervals near one. [#82](https://github.com/CheyLoveday/ExactCIs-public/issues/82)
+- Allow two more nuisance subdivisions in Boschloo hull certification. The
+  post-release audit grid recovered all 14 previous refusals at the same
+  0.001 OR-unit tolerance and shared arithmetic limit. [#83](https://github.com/CheyLoveday/ExactCIs-public/issues/83)
+
 ## [1.2.0] - 2026-12-02
 
 Release `exactcis==1.2.0` from tag `v1.2.0`.

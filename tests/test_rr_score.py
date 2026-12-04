@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -14,6 +15,12 @@ from exactcis.inference.relative_risk import ci_score_rr
 from tests.conftest import endpoint, load_reference
 
 COHORT = Design.COHORT_BINOMIAL
+# mpmath at 90 decimal digits, starting from the exact binary64 alpha.
+_SQUARED_CRITICAL = {
+    2e-12: Decimal("49.483962688423246043421502579335578986067977443337"),
+    0.05: Decimal("3.8414588206941258652826456860227113580436661382469"),
+    0.99: Decimal("0.00015708785790970225655913068537585040250299876223"),
+}
 
 
 @pytest.mark.parametrize("case", load_reference("propcis_rr.json")["cases"])
@@ -61,6 +68,38 @@ def test_score_reciprocity_and_confidence_level_nesting() -> None:
     ci_99 = ci_score_rr(12, 5, 8, 10, alpha=0.01, design=COHORT)
     assert ci_99[0] < ci_95[0] < ci_90[0]
     assert ci_90[1] < ci_95[1] < ci_99[1]
+
+
+@pytest.mark.parametrize(
+    "a,c,alpha",
+    (
+        (10**8, 10**8, 0.99),
+        (10**12, 10**12, 0.05),
+        (10**12, 10**12, 0.99),
+        (10**8, 10**12, 0.99),
+        (10**12, 10**8, 0.99),
+        (10**11, 10**11, 2e-12),
+    ),
+)
+def test_all_event_score_interval_resolves_narrow_limits(a, c, alpha) -> None:
+    with localcontext() as context:
+        context.prec = 60
+        critical_squared = _SQUARED_CRITICAL[alpha]
+        expected_lower = float(a / (a + critical_squared))
+        expected_upper = float(1 + critical_squared / c)
+    lower, upper = ci_score_rr(a, 0, c, 0, alpha, design=COHORT)
+    assert abs(lower - expected_lower) <= math.ulp(expected_lower)
+    assert abs(upper - expected_upper) <= math.ulp(expected_upper)
+
+
+def test_all_event_score_reciprocity_and_nesting() -> None:
+    a, c = 10**8, 10**9
+    lower, upper = ci_score_rr(a, 0, c, 0, 0.05, design=COHORT)
+    reverse_lower, reverse_upper = ci_score_rr(c, 0, a, 0, 0.05, design=COHORT)
+    assert abs(lower - 1.0 / reverse_upper) <= math.ulp(lower)
+    assert abs(upper - 1.0 / reverse_lower) <= math.ulp(upper)
+    narrow_lower, narrow_upper = ci_score_rr(a, 0, c, 0, 0.99, design=COHORT)
+    assert lower < narrow_lower < 1.0 < narrow_upper < upper
 
 
 @pytest.mark.parametrize("design", (Design.COHORT_BINOMIAL, Design.CROSS_SECTIONAL))

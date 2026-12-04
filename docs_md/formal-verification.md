@@ -9,7 +9,8 @@ matched 160 theorem interfaces and 89 definitions. The separately
 reviewed signatures cover the exact fixed-null threshold, compact tensor,
 retained cells, ordered conditional frontiers and feasible score root.
 
-The source correspondence manifest has SHA-256
+The [1.2.0 source correspondence manifest](https://github.com/CheyLoveday/ExactCIs-public/blob/v1.2.0/formal/production-correspondence.json)
+has SHA-256
 `306d29b0-74cbe495-a6790de9-fd9e364a-5218fd18-b3ea46b0-609c4a65-5692be5c`.
 The odProof receipt for run `9b5b8a1e-7a4e62da-22b46f32-59a6f737` has SHA-256
 `c2159021-e51ecafe-2a0b1f3c-141f8155-ac1162a3-097d4864-d6ec5e47-c99e3a2e`. The release tag carries the same Python and Lean source.
@@ -278,11 +279,10 @@ existing scope decisions are unchanged.
 
 ## Production component theorems
 
-The Lean 4.35 audit covers the real and exact-arithmetic obligations listed
-below. The [production correspondence map](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/production-correspondence.json)
-binds the Python loci, Lean declarations and executable checks to exact source
-bytes. The local source check verifies those bindings. The independent Linux
-odProof receipt records the selected compiled interfaces and their comparison.
+The [production correspondence map](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/production-correspondence.json)
+binds the Python loci, Lean declarations and executable checks in this table
+to exact source bytes. The local source check verifies those bindings. The
+independent Linux odProof receipt above is bound to the published 1.2.0 source.
 
 | Python path | Exact correspondence | Executable checks |
 | --- | --- | --- |
@@ -290,13 +290,23 @@ odProof receipt records the selected compiled interfaces and their comparison.
 | Boschloo effect cells | Integer Bernstein scaling and dyadic restriction, exact compact product-binomial tensor, strict signs over a complete closed nuisance cover | Independent objective values at exact dyadic coordinates, checked hull fixtures and altered witnesses |
 | Boschloo hull replay | Complete effect partition, retained-cell extrema and accepted-anchor coverage, and signed excess inequalities for exact rational representatives of binary64 endpoints | Missing-cell refusals, neutral observations, independent topology fixtures and outward binary64 checks at 0.001 OR units |
 | Ordered conditional OR | Centred mass and rank enclosures, inclusive tie selection, far-tail ratio bound and frontier reduction | Accepted-set regressions, disconnected cases, extreme margins and structural endpoints |
-| Score RR | Discriminant identity, smaller-root selection, positive ratio scaling and exact feasible range | Independent R results, defining score, zero cells and structural branches |
+| Score RR | Discriminant identity, smaller-root selection, positive ratio scaling, exact feasible range and closed-form all-event limits | Independent R results, defining score, zero cells, structural branches and high-precision all-event endpoints |
 | Wald and pooled estimates | Reciprocal transformations, corrected positivity and variance and endpoint formulas | Independent R and statsmodels fixtures, boundary and reciprocity tests |
 
 The proofs address the mathematical arithmetic described in each row. Tests
 exercise Python control flow, floating-point library calls, budget refusal and
 packaging. The audit does not imply a universal refinement theorem for Python
 or the platform math library.
+
+### Unreleased maintenance checks
+
+Lean 4.35.0 built the production audit with the two exact-real all-event
+score equations in `ScoreRoot`. The 123 declarations used only `propext`,
+`Classical.choice` and `Quot.sound`. A new asymmetric Boschloo regression
+regenerates the rational Bernstein controls of a production replay trace
+and verifies the closed nuisance covers on its interior effect cells.
+An end-to-end Lean composition from the installed Python trace remains
+open. [#81](https://github.com/CheyLoveday/ExactCIs-public/issues/81)
 
 Run the audit under the pinned Lean 4.35.0 Lake environment:
 

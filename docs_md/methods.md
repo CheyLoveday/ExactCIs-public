@@ -120,7 +120,7 @@ the endpoint.
 | Boschloo arithmetic work | `8,000,000` | shared by construction and replay |
 | Boschloo effect leaves | `200` | simultaneous leaves in the complete partition |
 | Boschloo effect depth | `40` | dyadic subdivisions in effect space |
-| Boschloo nuisance depth | `10` | dyadic subdivisions in nuisance space |
+| Boschloo nuisance depth | `12` | dyadic subdivisions in nuisance space |
 | Boschloo finite endpoint excess | `1/1000` OR units | absolute outward bound, including binary64 rounding |
 <!-- exactcis-capability-table:end -->
 
