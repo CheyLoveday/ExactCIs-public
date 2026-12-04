@@ -21,7 +21,7 @@ endpoint budget, the 310-case sweep returned 296 certified results and
 their retained results.
 
 The [1.2.0 post-release audit](evidence/v1.2.0-post-release-audit.md) rechecked
-the hosted receipt, reran the local axiom audits, and
+the hosted receipt, reran the local axiom audits and four native checker cases, and
 reviewed the precise link from the Lean statements to the installed package.
 
 ## 23 November odProof verification
