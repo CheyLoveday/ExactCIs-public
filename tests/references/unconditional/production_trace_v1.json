@@ -1,0 +1,334 @@
+{
+  "source_commit": "1d9d42d4-dcba3771-7a15315b-c8f67fd2-007e798c",
+  "wheel_sha256": "b4691cbf-02b6c5b0-2339a4d5-65ff6ab7-7730e670-191997bb-ad4e9f92-c1343b1e",
+  "design": "cohort_binomial",
+  "alpha_hex": "0x1.999999999999ap-4",
+  "alpha_rational": "3602879701896397/36028797018963968",
+  "endpoint_excess": "1/1000",
+  "records": [
+    {
+      "table": [
+        1,
+        0,
+        0,
+        2
+      ],
+      "certificate": {
+        "cells": [
+          {
+            "path": "000",
+            "rejection": {
+              "direction": "greater",
+              "cover": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "0010",
+            "rejection": {
+              "direction": "greater",
+              "cover": [
+                "00",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "00110000",
+            "rejection": {
+              "direction": "greater",
+              "cover": [
+                "00",
+                "010",
+                "011",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "001100010",
+            "rejection": {
+              "direction": "greater",
+              "cover": [
+                "00",
+                "010",
+                "0110",
+                "0111",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "00110001100",
+            "rejection": {
+              "direction": "greater",
+              "cover": [
+                "00",
+                "010",
+                "0110",
+                "0111",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "00110001101",
+            "rejection": null
+          },
+          {
+            "path": "0011000111",
+            "rejection": null
+          },
+          {
+            "path": "0011001",
+            "rejection": null
+          },
+          {
+            "path": "001101",
+            "rejection": null
+          },
+          {
+            "path": "00111",
+            "rejection": null
+          },
+          {
+            "path": "01",
+            "rejection": null
+          },
+          {
+            "path": "1",
+            "rejection": null
+          }
+        ],
+        "anchors": [
+          "199/1024",
+          "25/128",
+          "13/64",
+          "7/32",
+          "1/4",
+          "1/2"
+        ],
+        "full": false
+      },
+      "exact_hull": {
+        "kind": "hull",
+        "inner": [
+          "199/1024",
+          "1"
+        ],
+        "outer": [
+          "397/2048",
+          "1"
+        ]
+      },
+      "binary64": [
+        "0x1.ec7676c629dd9p-3",
+        "inf"
+      ]
+    },
+    {
+      "table": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "certificate": {
+        "cells": [
+          {
+            "path": "0",
+            "rejection": null
+          },
+          {
+            "path": "10",
+            "rejection": null
+          },
+          {
+            "path": "110",
+            "rejection": null
+          },
+          {
+            "path": "11100",
+            "rejection": null
+          },
+          {
+            "path": "111010",
+            "rejection": null
+          },
+          {
+            "path": "1110110000",
+            "rejection": null
+          },
+          {
+            "path": "11101100010",
+            "rejection": null
+          },
+          {
+            "path": "11101100011000",
+            "rejection": null
+          },
+          {
+            "path": "11101100011001000",
+            "rejection": null
+          },
+          {
+            "path": "11101100011001001",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "00111000",
+                "00111001",
+                "0011101",
+                "001111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "1110110001100101",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "0011100",
+                "0011101",
+                "001111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "111011000110011",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "0011100",
+                "0011101",
+                "001111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "1110110001101",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "001110",
+                "001111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "111011000111",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "00111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "111011001",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "0010",
+                "00110",
+                "00111",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "11101101",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "000",
+                "001",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "1110111",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "00",
+                "01",
+                "1"
+              ]
+            }
+          },
+          {
+            "path": "1111",
+            "rejection": {
+              "direction": "less",
+              "cover": [
+                "00",
+                "01",
+                "1"
+              ]
+            }
+          }
+        ],
+        "anchors": [
+          "1/2",
+          "3/4",
+          "7/8",
+          "29/32",
+          "59/64",
+          "945/1024",
+          "1891/2048",
+          "15129/16384",
+          "242065/262144"
+        ],
+        "full": false
+      },
+      "exact_hull": {
+        "kind": "hull",
+        "inner": [
+          "0",
+          "242065/262144"
+        ],
+        "outer": [
+          "0",
+          "121033/131072"
+        ]
+      },
+      "binary64": [
+        "0x0.0p+0",
+        "0x1.81cd0cc699281p+3"
+      ]
+    }
+  ]
+}
