@@ -111,6 +111,15 @@ theorem table_root (a b c d r : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c
     (feasible_cap_sign a b c d r hb hd hr), smaller_root (mul_pos hr hn) hs hp⟩
   exact PublicAlgebra.score_root_equation hs hp.ne'
 
+/-- Re-express the restricted likelihood equation in the failure risk.
+This is the polynomial used to compute small failure risks directly. -/
+theorem complement_quadratic (a b c d r q : ℝ) :
+    quadratic (r * (a + b + c + d)) (coefficientB a b c d r) (a + c) (1 - q) =
+      r * (a + b + c + d) * q ^ 2 +
+        ((1 - r) * (a + b + c + 2 * d) - (b + d)) * q - d * (1 - r) := by
+  unfold quadratic coefficientB
+  ring
+
 /-- With every observation an event, the lower endpoint lies below one
 and solves the squared score using risks `(r, 1)`. -/
 theorem all_event_lower {n z₂ : ℝ} (hn : 0 < n) (hz : 0 < z₂) :

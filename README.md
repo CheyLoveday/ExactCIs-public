@@ -129,14 +129,16 @@ The machine-readable source of truth is
 construction, calibration statement, and limitations, is in
 [Supported methods](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md).
 
-| Design | Effect measure | Stable method keys | Default policy method |
-|---|---|---|---|
-| Fixed-margin case-control | odds ratio | `conditional`, `midp`, `minlike`, `blaker` | `conditional` |
-| Cohort, two independent binomials | odds ratio | `wald`, `wald_haldane`, `boschloo` | `wald` |
-| Cohort, two independent binomials | risk ratio | `score_rr`, `wald_rr` | `score_rr` |
-| Cross-sectional groups | prevalence odds ratio | `wald`, `wald_haldane`, `boschloo` | `wald` |
-| Cross-sectional groups | prevalence ratio | `score_rr`, `wald_rr` | `score_rr` |
-| Prespecified independent strata | common odds ratio | `mantel_haenszel` | explicit `compute_pooled_or` call |
+| Design | Effect measure | Stable method keys |
+|---|---|---|
+| Fixed-margin case-control | odds ratio | `conditional`, `midp`, `minlike`, `blaker` |
+| Cohort, two independent binomials | odds ratio | `wald`, `wald_haldane`, `boschloo` |
+| Cohort, two independent binomials | risk ratio | `score_rr`, `wald_rr` |
+| Cross-sectional groups | prevalence odds ratio | `wald`, `wald_haldane`, `boschloo` |
+| Cross-sectional groups | prevalence ratio | `score_rr`, `wald_rr` |
+| Prespecified independent strata | common odds ratio | `mantel_haenszel` |
+
+See the [policy defaults by sampling design](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md#selection-rules).
 
 Risk or prevalence ratios are not identified from fixed-margin retrospective
 case-control sampling. Same-study marginal pooling without participant-level
@@ -175,15 +177,16 @@ are not expected to agree by construction.
   `NumericalError`; ExactCIs never returns another method as a fallback.
 - A finite configured search-domain limit is never reported as an inferential
   endpoint. Unsupported significance levels fail validation instead.
-- Conditional probability evaluation traverses outward from the mode and omits
-  only terms that underflow exactly in binary64; returned values are
-  bit-identical to the full recurrence. `conditional` and `midp` reject support
-  widths above 10,000,000 before preparation; `minlike` and `blaker` reject
-  widths above 1,000,000 before ordered-hull preparation. These limits always
-  raise `NumericalError`. The ordered-hull evaluation budget can also refuse a
-  narrower call, so its width cap is a certification ceiling, not a runtime
-  promise. Prefer asymptotic methods when such scales are expected and exact
-  conditioning is not required.
+
+<!-- exactcis-fixed-margin:start -->
+The fixed-margin support width is `min(events, n1) - max(0, events - n0) + 1`.
+`conditional` and `midp` refuse widths above 10,000,000. `minlike` and `blaker`
+refuse widths above 1,000,000. Both width limits raise `NumericalError`
+before support preparation. The ordered-hull evaluation budget can also
+refuse a narrower call. On supports larger than two points, unresolved
+rank comparisons can leave a wider enclosure than the refinement target.
+<!-- exactcis-fixed-margin:end -->
+
 - Sparse independent-binomial Wald OR intervals can look successful while
   empirical coverage and failure rates deviate from the nominal 95%; see the
   coverage and timing tables in

@@ -129,3 +129,68 @@ def test_score_inversion_failure_does_not_substitute_wald(monkeypatch) -> None:
     monkeypatch.setattr(score_module, "_invert_score", fail)
     with pytest.raises(NumericalError, match="forced score failure"):
         ci_score_rr(12, 5, 8, 10, design=COHORT)
+
+
+@pytest.mark.parametrize(
+    "table",
+    [(10**12 - 1, 1, 10**12, 0), (10**12 - 2, 2, 10**12 - 1, 1)],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize("alpha", [0.05, 0.99, 0.999999999])
+def test_near_all_event_score_limits(table, reverse, alpha) -> None:
+    if reverse:
+        table = (*table[2:], *table[:2])
+    with localcontext() as context:
+        context.prec = 75
+        a, b, c, d = map(Decimal, table)
+        n1, n0 = a + b, c + d
+        estimate = a * n0 / (c * n1)
+        critical = (
+            _SQUARED_CRITICAL[alpha].sqrt()
+            if alpha in _SQUARED_CRITICAL
+            else Decimal(
+                "0.00000000125331410186935571783704048030257842709614525568613"
+            )
+        )
+
+        def reference_score(ratio: Decimal) -> Decimal:
+            # Direct likelihood quadratic at high precision.
+            A = ratio * (n1 + n0)
+            B = ratio * (n1 + c) + a + n0
+            p0 = (B - (B * B - 4 * A * (a + c)).sqrt()) / (2 * A)
+            p1 = ratio * p0
+            variance = p1 * (1 - p1) / n1 + ratio**2 * p0 * (1 - p0) / n0
+            return (a / n1 - ratio * c / n0) / variance.sqrt()
+
+        roots = []
+        for target in (critical, -critical):
+            left, right = estimate / 2, estimate * 2
+            for _ in range(200):
+                middle = (left + right) / 2
+                if reference_score(middle) > target:
+                    left = middle
+                else:
+                    right = middle
+            roots.append((left + right) / 2)
+
+        lower, upper = ci_score_rr(*table, alpha, design=COHORT)
+        assert lower < upper
+        for actual, root in zip((lower, upper), roots):
+            assert abs(Decimal.from_float(actual) - root) <= 2 * Decimal.from_float(
+                math.ulp(actual)
+            )
+        if float(roots[0]) == float(roots[1]):
+            assert (
+                Decimal.from_float(lower)
+                <= roots[0]
+                < roots[1]
+                <= Decimal.from_float(upper)
+            )
+            assert math.nextafter(lower, math.inf) == upper
+
+
+def test_all_event_score_limits_remain_distinct_below_one_ulp() -> None:
+    assert ci_score_rr(10**12, 0, 10**12, 0, 0.999999999, design=COHORT) == (
+        math.nextafter(1.0, 0.0),
+        math.nextafter(1.0, math.inf),
+    )

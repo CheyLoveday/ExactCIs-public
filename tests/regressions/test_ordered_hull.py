@@ -9,11 +9,13 @@ here now run as ordinary blocking tests.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import pytest
 
-from exactcis import exact_ci_blaker, exact_ci_minlike
+from exactcis import _numerics, exact_ci_blaker, exact_ci_minlike
 from exactcis._numerics import ordered_p_value
+from exactcis.exceptions import NumericalError
 
 from ._evidence import CASE_CONTROL, membership_breakpoints, ordering_membership
 
@@ -152,3 +154,32 @@ def test_two_point_hull_brackets_continuous_and_rank_jump_limits(solver, alpha):
     assert math.isinf(reciprocal_upper)
     assert endpoint <= upper <= endpoint * (1.0 + 8e-12)
     assert (1.0 - 8e-12) / endpoint <= reciprocal_lower <= 1.0 / endpoint
+
+
+@pytest.mark.parametrize("solver", [exact_ci_minlike, exact_ci_blaker])
+@pytest.mark.parametrize("alpha", [0.05, 0.8])
+def test_two_point_hull_encloses_exact_limit_after_inward_probe_error(
+    solver, alpha, monkeypatch
+) -> None:
+    def biased_p_value(n1, n0, events, observed, log_odds, **kwargs):
+        shift = 1e-6 if observed == 0 else -1e-6
+        return ordered_p_value(n1, n0, events, observed, log_odds + shift, **kwargs)
+
+    monkeypatch.setattr(_numerics, "ordered_p_value", biased_p_value)
+    _, upper = solver(0, 3, 1, 4, alpha, design=CASE_CONTROL)
+    lower, _ = solver(1, 4, 0, 3, alpha, design=CASE_CONTROL)
+    # The unnormalised odds of the other point are 3 * theta / 5.
+    cutoff = max(Fraction.from_float(1.0 + 1e-10), 1 / Fraction(alpha) - 1)
+    assert Fraction(upper) >= cutoff * Fraction(5, 3)
+    assert Fraction(lower) <= Fraction(3, 5) / cutoff
+
+
+def test_ordered_hull_rejects_accepted_nonstructural_search_limit(monkeypatch):
+    def accepts_search_limit(n1, n0, events, observed, log_odds, **kwargs):
+        if abs(log_odds) == _numerics._LOG_LIMIT:
+            return 1.0
+        return ordered_p_value(n1, n0, events, observed, log_odds, **kwargs)
+
+    monkeypatch.setattr(_numerics, "ordered_p_value", accepts_search_limit)
+    with pytest.raises(NumericalError, match="finite ordered-hull search limit"):
+        exact_ci_minlike(3, 4, 4, 5, 0.05, design=CASE_CONTROL)

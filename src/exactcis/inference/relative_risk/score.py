@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from exactcis._numerics import _ROOT_TOL, normal_quantile
+from exactcis._numerics import normal_quantile
 from exactcis._validation import validate_alpha, validate_independent_groups
 from exactcis.estimands import Design, Estimand, get_method_spec
 from exactcis.exceptions import NumericalError
@@ -80,14 +80,31 @@ def _score_statistic(a: int, b: int, c: int, d: int, ratio: float) -> float:
     """Return the signed Koopman-Nam score statistic."""
     if not math.isfinite(ratio) or ratio <= 0.0:
         raise ValueError("the null ratio must be finite and positive")
-    n1 = float(a + b)
-    n0 = float(c + d)
+    if ratio > 1.0:
+        return -_score_statistic(c, d, a, b, 1.0 / ratio)
+
+    n1, n0 = a + b, c + d
     p0 = _constrained_control_risk(a, b, c, d, ratio)
-    p1 = min(1.0, max(0.0, ratio * p0))
-    contrast = a / n1 - ratio * (c / n0)
-    # Algebraically equivalent to ratio**2 * p0*(1-p0)/n0, but avoids
-    # overflow when ratio is close to the largest finite float.
-    variance = p1 * (1.0 - p1) / n1 + ratio * p1 * (1.0 - p0) / n0
+    p1 = ratio * p0
+    delta = 1.0 - ratio
+    # Solve the same likelihood equation in q0 = 1 - p0. Near a
+    # saturated fit, computing q0 by subtracting the rounded risk loses
+    # the failures that determine the variance.
+    linear = delta * (n1 + n0 + d) - (b + d)
+    constant = d * delta
+    quadratic = ratio * (n1 + n0)
+    radical = math.sqrt(linear * linear + 4.0 * quadratic * constant)
+    if linear < 0.0:
+        q0 = (radical - linear) / (2.0 * quadratic)
+    else:
+        q0 = 2.0 * constant / (radical + linear) if constant else 0.0
+    q1 = delta + ratio * q0
+
+    # Form the observed contrast using exact counts and the exact value of
+    # the binary64 trial ratio before rounding the small difference.
+    num, den = ratio.as_integer_ratio()
+    contrast = (a * n0 * den - c * n1 * num) / (n1 * n0 * den)
+    variance = p1 * q1 / n1 + ratio * p1 * q0 / n0
     if variance <= 0.0:
         if contrast == 0.0:
             return 0.0
@@ -104,38 +121,30 @@ def _invert_score(
     *,
     side: str,
 ) -> float:
-    if a > 0 and c > 0:
-        center = math.log((a / (a + b)) / (c / (c + d)))
-    else:
-        center = 0.0
+    center = math.log((a * (c + d)) / (c * (a + b))) if a and c else 0.0
+    direction = 0.0 if side == "lower" else math.inf
 
-    def target(log_ratio: float) -> float:
-        value = _score_statistic(a, b, c, d, math.exp(log_ratio)) - target_score
+    def target(ratio: float) -> float:
+        value = _score_statistic(a, b, c, d, ratio) - target_score
         if math.isnan(value):
             raise NumericalError(
                 "score inversion produced NaN", method="score_rr", side=side
             )
         return value
 
-    left = right = min(_MAX_LOG_RATIO, max(-_MAX_LOG_RATIO, center))
-    f_left = f_right = target(center)
-    if f_left == 0.0:
-        return math.exp(center)
     span = 1.0
-    while left > -_MAX_LOG_RATIO or right < _MAX_LOG_RATIO:
-        if left > -_MAX_LOG_RATIO:
-            left = max(-_MAX_LOG_RATIO, center - span)
-            f_left = target(left)
-        if right < _MAX_LOG_RATIO:
-            right = min(_MAX_LOG_RATIO, center + span)
-            f_right = target(right)
+    while True:
+        left_log = max(-_MAX_LOG_RATIO, center - span)
+        right_log = min(_MAX_LOG_RATIO, center + span)
+        left, right = math.exp(left_log), math.exp(right_log)
+        f_left, f_right = target(left), target(right)
         if f_left == 0.0:
-            return math.exp(left)
+            return math.nextafter(left, direction)
         if f_right == 0.0:
-            return math.exp(right)
-        if (f_left < 0.0 < f_right) or (f_right < 0.0 < f_left):
+            return math.nextafter(right, direction)
+        if f_left > 0.0 > f_right:
             break
-        if left == -_MAX_LOG_RATIO and right == _MAX_LOG_RATIO:
+        if left_log == -_MAX_LOG_RATIO and right_log == _MAX_LOG_RATIO:
             raise NumericalError(
                 "unable to bracket the requested score bound",
                 method="score_rr",
@@ -143,45 +152,28 @@ def _invert_score(
             )
         span *= 2.0
 
+    # Contract a sign-changing bracket on the ratio scale. A fixed tolerance
+    # in log odds is too coarse for very narrow intervals. At adjacent
+    # binary64 values, keep the outward side of the bracket.
     for _ in range(220):
-        middle = (left + right) / 2.0
-        f_middle = target(middle)
-        if f_middle == 0.0:
-            left = right = middle
-            break
-        if (f_left < 0.0 < f_middle) or (f_middle < 0.0 < f_left):
-            right, f_right = middle, f_middle
+        if math.nextafter(left, right) == right:
+            return left if side == "lower" else right
+        if left < right / 2.0:
+            middle = math.sqrt(left) * math.sqrt(right)
         else:
-            left, f_left = middle, f_middle
-        if right - left <= _ROOT_TOL * max(1.0, abs(middle)):
-            break
-    root = (left + right) / 2.0
-    # Certify the bracket, not the function value. A retained sign-changing
-    # bracket is a proof that a root lies inside it, so half its width bounds the
-    # error in the returned log ratio, which is the quantity the caller receives.
-    # A raw residual is not scale-invariant here: the local score derivative
-    # grows like sqrt(N), so an absolute residual gate refuses well-conditioned
-    # roots at large denominators. The previous scale,
-    # max(1, |f_left|, |f_right|, |residual|), collapsed to exactly 1.0 near
-    # convergence because all three are score values close to their own root, so
-    # it remained an absolute test in every case that mattered.
-    log_error_bound = 0.5 * (right - left)
-    residual = abs(target(root))
-    if not math.isfinite(root) or not math.isfinite(residual):
-        raise NumericalError(
-            "score inversion produced a non-finite root",
-            method="score_rr",
-            side=side,
-            diagnostics={"residual": residual, "log_error_bound": log_error_bound},
-        )
-    if log_error_bound > _ROOT_TOL * max(1.0, abs(root)):
-        raise NumericalError(
-            "score inversion failed its bracket-width criterion",
-            method="score_rr",
-            side=side,
-            diagnostics={"log_error_bound": log_error_bound, "residual": residual},
-        )
-    return math.exp(root)
+            middle = left + (right - left) / 2.0
+        value = target(middle)
+        if value > 0.0:
+            left = middle
+        elif value < 0.0:
+            right = middle
+        else:
+            return math.nextafter(middle, direction)
+    raise NumericalError(
+        "score inversion did not reach adjacent binary64 limits",
+        method="score_rr",
+        side=side,
+    )
 
 
 def ci_score_rr(
@@ -214,11 +206,15 @@ def ci_score_rr(
         # Solve directly to resolve intervals narrower than the log-root
         # tolerance. Subtract the lower decrement after computing it.
         squared = normal_quantile(alpha / 2.0) ** 2
-        return 1.0 - squared / (a + squared), 1.0 + squared / c
-    critical = normal_quantile(1.0 - alpha / 2.0)
+        lower = 1.0 - squared / (a + squared)
+        upper = 1.0 + squared / c
+        return min(lower, math.nextafter(1.0, 0.0)), max(
+            upper, math.nextafter(1.0, math.inf)
+        )
+    critical = -normal_quantile(alpha / 2.0)
     lower = 0.0 if a == 0 else _invert_score(a, b, c, d, critical, side="lower")
     upper = math.inf if c == 0 else _invert_score(a, b, c, d, -critical, side="upper")
-    if lower < 0.0 or lower > upper:
+    if lower < 0.0 or lower >= upper:
         raise NumericalError(
             "score inversion returned invalid bounds", method="score_rr"
         )
