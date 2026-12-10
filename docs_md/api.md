@@ -8,10 +8,11 @@ exposed +        a           b
 exposed -        c           d
 ```
 
-Counts are finite non-negative integers no larger than `10**12` per cell.
-`alpha` is the two-sided significance level and must satisfy the certified
-numerical contract `1e-12 < alpha < 1 - 1e-12`. Values outside this open
-interval raise `ValidationError` before quantile evaluation or inversion.
+Counts are finite, non-negative integers. The two-sided significance level
+`alpha` must lie in the open numerical domain. Out-of-range counts and
+alpha values raise `ValidationError` before numerical work.
+[Count limit and alpha domain](methods.md#fixed-margin-certification-limits)
+
 Extended endpoints are Python `0.0` and `math.inf`. Incoherent designs raise
 `DesignError`; unidentified point estimates raise `NonIdentifiableError`;
 unsupported method keys raise `UnsupportedMethodError`; and failed numerical

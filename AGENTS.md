@@ -33,7 +33,8 @@ exposed +        a           b
 exposed -        c           d
 ```
 
-- Counts are finite non-negative integers no larger than `10**12` per cell.
+- Counts are finite non-negative integers within the
+  [per-cell limit](docs_md/methods.md#fixed-margin-certification-limits).
 - Swapping rows reciprocates the OR and risk/prevalence ratio.
 - Swapping outcome columns reciprocates the OR; for RR/PR it compares the
   complementary outcome probabilities, generally not the reciprocal ratio.
@@ -64,8 +65,8 @@ with a stratified design.
 ## Alpha
 
 - `alpha` is the **two-sided** significance level (`0.05` → 95% CI).
-- Certified domain: **`1e-12 < alpha < 1 - 1e-12`**.
-- Outside that range → `ValidationError` **before** any numerical work.
+- Values outside the [open alpha domain](docs_md/methods.md#fixed-margin-certification-limits)
+  raise `ValidationError` before numerical work.
 
 ---
 
@@ -221,7 +222,7 @@ rank comparisons can leave a wider enclosure than the refinement target.
 
 1. Sampling design is known and mapped to the correct `Design` value.
 2. Cells match `a b / c d` above.
-3. `alpha` satisfies `1e-12 < alpha < 1 - 1e-12`.
+3. `alpha` is inside the open domain above.
 4. Estimand matches design (no RR from fixed-margin case-control; stratified
    common OR only via `compute_pooled_or`).
 5. Method key is stable for that design/estimand (`methods_for` / registry).

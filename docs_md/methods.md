@@ -158,7 +158,3 @@ for the design, prefer the design-appropriate asymptotic route (`wald` /
 `wald_haldane` for independent-binomial OR; `score_rr` for RR/PR). Do **not**
 swap methods silently after a timeout: ExactCIs fails closed; the caller must
 choose the construction.
-
-Counts above `10**12` per cell are rejected by validation so that float /
-log-space arithmetic stays inside the package’s numerical certification
-envelope.
