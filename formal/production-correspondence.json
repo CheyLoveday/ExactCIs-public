@@ -232,7 +232,8 @@
         "ExactCIs.Production.ScoreRoot.table_root",
         "ExactCIs.Production.ScoreRoot.all_event_lower",
         "ExactCIs.Production.ScoreRoot.all_event_upper",
-        "ExactCIs.Production.ScoreRoot.complement_quadratic"
+        "ExactCIs.Production.ScoreRoot.complement_quadratic",
+        "ExactCIs.Production.ScoreRoot.complement_linear"
       ],
       "tests": [
         "tests/test_rr_score.py:test_score_statistic_matches_defining_equation",
@@ -241,7 +242,8 @@
         "tests/test_rr_score.py:test_all_event_score_interval_resolves_narrow_limits",
         "tests/test_rr_score.py:test_all_event_score_reciprocity_and_nesting",
         "tests/test_rr_score.py:test_near_all_event_score_limits",
-        "tests/test_rr_score.py:test_all_event_score_limits_remain_distinct_below_one_ulp"
+        "tests/test_rr_score.py:test_all_event_score_limits_remain_distinct_below_one_ulp",
+        "tests/test_rr_score.py:test_score_limits_for_highly_imbalanced_groups"
       ]
     },
     {
@@ -275,7 +277,7 @@
     }
   ],
   "sha256": {
-    "formal/ExactCIs/Production/AxiomAudit.lean": "4d38f046bce0dc748b80a1a5d3e7c823b14091761525bc3350da4d2bf706d0da",
+    "formal/ExactCIs/Production/AxiomAudit.lean": "357341c7a451c60248b672ea75ff19cfbda8cfb8feadda710591c312854a674e",
     "formal/ExactCIs/Production/BernsteinRestriction.lean": "9439dc8cd1f94f46d9b8443ae576a6d2bcab98369127a31ebab13e88650331d1",
     "formal/ExactCIs/Production/DyadicReplay.lean": "c9b90db65adca4459d0c86786398fa9aee051d0a12592882d75f18bfd8901ef9",
     "formal/ExactCIs/Production/ExactObjective.lean": "7c2a8cf200b7732e210e261aa86e2b775b37d56866297238cd76a9d4b90002ae",
@@ -283,17 +285,17 @@
     "formal/ExactCIs/Production/OrderedEnvelope.lean": "c3e3a8dbc0d35a583d91ea5a0f7eaf6ab0df33d72470a51856eefc232adcfbc2",
     "formal/ExactCIs/Production/PublicAlgebra.lean": "05c84d3f6075edbf43694e9fefc03e6940ace530c2e5a0562e2f0d66b71251dd",
     "formal/ExactCIs/Production/RationalCell.lean": "bf08cd8fc20a94b4bfc41af81dab265a2c80ba5cf1b38a89d84f493e1843a3b3",
-    "formal/ExactCIs/Production/ScoreRoot.lean": "28a7f8efe0c18c76c8e82808f427815357b58163688831f9d4917c41c85c1e47",
+    "formal/ExactCIs/Production/ScoreRoot.lean": "a06cae4eeb6b6cbf6441629cfa1e3fd7e55bf5370431af7446205e1001f03b21",
     "src/exactcis/_numerics.py": "0beb018c29483c44b0f457f284b8de24b1e7d61064cffa2e23b8109aa041a8e6",
     "src/exactcis/_unconditional/fixed_null.py": "74a3d95c6e8f75c3a1e59c6948b379006285fa44e4904c47c86d155d47d31f70",
     "src/exactcis/_unconditional/global_hull.py": "afe6524e42fdf72b3f6062ab575a13b137e369fcdd50fe3d20c8441313e6d250",
     "src/exactcis/estimation/__init__.py": "17846e34f66b3fe2ef9535a4aed5b45334cce9ce27a132db85e549e00d3230f9",
     "src/exactcis/inference/odds_ratio/wald.py": "d1cf5894a1eee70535d1f733541b082c794d8927ffc37fee96d5ae1599eeeff9",
-    "src/exactcis/inference/relative_risk/score.py": "a3dfd72f667f7c2e0ebb75af62a0b26be41a8267aaea862e1dd5a22753933963",
+    "src/exactcis/inference/relative_risk/score.py": "2248674f2e6f22ca485c90cb2fbed43d51dba1a993caedfa136632a0e36487d8",
     "src/exactcis/inference/relative_risk/wald.py": "dc8f0c749011a470c37921427c0d9b672fb29263dd9bd3cc311a8fad0d13c2be",
     "tests/regressions/test_ordered_hull.py": "ba877ee8ba7e199683b12d90edce16400456a03c0abd412123f9031b58cb3477",
     "tests/test_pooled.py": "6d60d1467e3b86800a5b02260da005d7a12bba9b8c84f603248b57a31f5e27c6",
-    "tests/test_rr_score.py": "640c74fa3a13e4bd0074eeccc15f537aa406c9da250e2e60d62e8d7cfaeddb84",
+    "tests/test_rr_score.py": "b641a8ebc1af491ff1b5f8449430e9509d5bfab156043a28e02122d2e5e20408",
     "tests/test_wald.py": "5a008e094c9e39ab6121123e9078266fe026c2e54aa62af2a58da284a80da8f9",
     "tests/unconditional/test_correspondence_components.py": "942ebda376146a08b2b4786d82fd67a33918688ba5af4711d27d044ffb9104cd",
     "tests/unconditional/test_packaged_fixed_null.py": "b6edd6e2b1f6f4f85089fd3eecc7a86158e0180bd6a1a682bcbec3129da51d35",

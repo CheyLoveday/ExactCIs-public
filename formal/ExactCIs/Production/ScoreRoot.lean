@@ -120,6 +120,11 @@ theorem complement_quadratic (a b c d r q : ℝ) :
   unfold quadratic coefficientB
   ring
 
+/-- The form evaluated with exact binary64 ratio and integer counts. -/
+theorem complement_linear (a b c d r : ℝ) :
+    (1 - r) * (a + b + c + 2 * d) - (b + d) =
+      a + c + d - (a + b + c + 2 * d) * r := by ring
+
 /-- With every observation an event, the lower endpoint lies below one
 and solves the squared score using risks `(r, 1)`. -/
 theorem all_event_lower {n z₂ : ℝ} (hn : 0 < n) (hz : 0 < z₂) :
