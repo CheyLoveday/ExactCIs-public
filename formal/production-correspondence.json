@@ -125,7 +125,8 @@
       "tests": [
         "tests/unconditional/test_correspondence_components.py:test_exact_upper_objective_matches_compact_probability",
         "tests/unconditional/test_packaged_global_hull.py:test_packaged_hull_matches_all_independent_topology_fixtures",
-        "tests/unconditional/test_correspondence_components.py:test_runtime_rejection_trace_matches_independent_bernstein_controls"
+        "tests/unconditional/test_correspondence_components.py:test_runtime_rejection_trace_matches_independent_bernstein_controls",
+        "tests/unconditional/test_correspondence_components.py:test_rebuild_installed_production_traces"
       ]
     },
     {
@@ -284,7 +285,7 @@
     "tests/test_pooled.py": "6d60d1467e3b86800a5b02260da005d7a12bba9b8c84f603248b57a31f5e27c6",
     "tests/test_rr_score.py": "b3e06aca4ce5ef5c1b531baa805729814f68e47ad0f776bce8dd53cc4fd3ac2a",
     "tests/test_wald.py": "5a008e094c9e39ab6121123e9078266fe026c2e54aa62af2a58da284a80da8f9",
-    "tests/unconditional/test_correspondence_components.py": "807498dd9dcd44890b87663cbb629fb38209c7a05c48ee0f96b0d5a9c361d02e",
+    "tests/unconditional/test_correspondence_components.py": "942ebda376146a08b2b4786d82fd67a33918688ba5af4711d27d044ffb9104cd",
     "tests/unconditional/test_packaged_fixed_null.py": "b6edd6e2b1f6f4f85089fd3eecc7a86158e0180bd6a1a682bcbec3129da51d35",
     "tests/unconditional/test_packaged_global_hull.py": "57901f0266a85b268259526cede65e93809d5c284444ef82943cfb8866875548"
   }
