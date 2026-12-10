@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from fractions import Fraction
 from statistics import NormalDist
 
 from exactcis._capability import (
@@ -21,8 +22,7 @@ from exactcis._capability import (
 from exactcis.exceptions import NumericalError
 
 _LOG_LIMIT = 740.0
-# Retain this private re-export for the score solver while sourcing its value
-# from the canonical capability module.
+_ORDERED_TIE_FACTOR = 1.0 + 1e-10
 _ROOT_TOL = _CAPABILITY_ROOT_TOL
 
 
@@ -661,7 +661,7 @@ def ordered_p_value(
     else:
         raise ValueError(f"unknown conditional ordering {ordering!r}")
 
-    threshold = math.nextafter(order[index] * (1.0 + 1e-10), math.inf)
+    threshold = math.nextafter(order[index] * _ORDERED_TIE_FACTOR, math.inf)
     p_value = math.fsum(
         probability
         for probability, rank in zip(probabilities, order)
@@ -787,7 +787,7 @@ def _ordered_p_upper_bound(
     # Sound upper bound on the frozen tie threshold. The true threshold is
     # nextafter(rank(a) * (1 + 1e-10), inf), monotone in rank(a), and rank(a)
     # over the region is at most rank_hi_observed.
-    thr_high = math.nextafter(rank_hi_observed * (1.0 + 1e-10), math.inf)
+    thr_high = math.nextafter(rank_hi_observed * _ORDERED_TIE_FACTOR, math.inf)
 
     # A point is certainly not a member, for every parameter in the region, only
     # when even its lowest possible rank exceeds the highest possible threshold.
@@ -913,9 +913,17 @@ def _ordered_interval_with_mle(
                 inner = middle
             else:
                 outer = middle
+        # On two points the raw mass odds are base * theta. Enclose the
+        # exact boundary as well as the floating bisection frontier.
+        k = support_lower
+        base = Fraction((n1 - k) * (events - k), (k + 1) * (n0 - events + k + 1))
+        level = Fraction.from_float(alpha)
+        cutoff = max(Fraction.from_float(_ORDERED_TIE_FACTOR), 1 / level - 1)
         endpoint = exp_parameter(outer)
         if direction > 0:
+            endpoint = max(endpoint, float(cutoff / base))
             return 0.0, math.nextafter(endpoint, math.inf), point
+        endpoint = min(endpoint, float(1 / (cutoff * base)))
         return math.nextafter(endpoint, 0.0), math.inf, point
 
     def reduce_frontier(
@@ -935,10 +943,8 @@ def _ordered_interval_with_mle(
         A direct evaluation that finds an accepted midpoint raises
         ``_AcceptedPoint`` instead, extending the hull. An unresolved cell at
         the resolution floor returns its own outer edge, which leaves the
-        frontier at the top of the near-accepted zone: containment is
-        unaffected and the excess is bounded by the width of
-        ``{t : p(t) >= alpha - kappa}`` beyond the accepted set, where ``kappa``
-        is the certification floor set by ``_BOUND_INFLATION``.
+        frontier outside the unresolved region. An ambiguous rank comparison
+        can retain an entire support mass.
         """
         budget.spend(ordering)
         t_low, t_high = (inner, outer) if direction > 0 else (outer, inner)
@@ -965,11 +971,11 @@ def _ordered_interval_with_mle(
         current bound cannot resolve membership near it.
         """
         limit = _LOG_LIMIT if direction > 0 else -_LOG_LIMIT
-        # Structural extension per specification R4: if acceptance persists at
-        # the domain limit the endpoint is the exact extended value, never the
-        # finite sentinel.
+        # The caller handles structural support endpoints.
         if accepted(limit):
-            return math.inf if direction > 0 else -math.inf
+            raise NumericalError(
+                "unable to reject a finite ordered-hull search limit", method=ordering
+            )
 
         best = center
         frontier = limit

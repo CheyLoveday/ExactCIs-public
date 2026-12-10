@@ -56,13 +56,14 @@ library features exercised under that floor. Version 1.2.0 supports Python 3.11 
 
 ## Design-aware policy functions
 
+See [policy defaults by sampling design](methods.md#selection-rules).
+
 ### `compute_or_with_policy`
 
 Accepts one table, keyword-only `design`, optional registry `method`, and
 `alpha`. Fixed-margin case-control sampling estimates a conditional odds ratio;
-cohort and cross-sectional rows default to product-binomial Wald intervals and
-can explicitly select `method="boschloo`. It
-returns `InferenceResult(point, lower, upper, confidence_level, design,
+cohort and cross-sectional rows can explicitly select `method="boschloo"`.
+It returns `InferenceResult(point, lower, upper, confidence_level, design,
 estimand, method, construction, status)`. Singleton conditional support has a
 full confidence set but no unique point, so the policy refuses it.
 
@@ -96,8 +97,8 @@ for study, table in tables.items():
 ### `compute_rr_with_policy`
 
 Accepts one independent-group table under `COHORT_BINOMIAL` (risk ratio) or
-`CROSS_SECTIONAL` (prevalence ratio). It defaults to `score_rr` and returns
-`InferenceResult`. Fixed-margin retrospective case-control sampling is refused.
+`CROSS_SECTIONAL` (prevalence ratio) and returns `InferenceResult`.
+Fixed-margin retrospective case-control sampling is refused.
 Empty groups and two observed zero risks do not produce a policy point.
 
 ```python
@@ -155,6 +156,16 @@ These functions require `design=Design.CASE_CONTROL_FIXED_MARGIN`, return a
 observations produce `0` or `+∞`; singleton support produces `(0, +∞)`.
 Nonconvergence raises `NumericalError` without fallback.
 
+<!-- exactcis-fixed-margin:start -->
+The fixed-margin support width is `min(events, n1) - max(0, events - n0) + 1`.
+`conditional` and `midp` refuse widths above 10,000,000. `minlike` and `blaker`
+refuse widths above 1,000,000. Both width limits raise `NumericalError`
+before support preparation. The ordered-hull evaluation budget can also
+refuse a narrower call. On supports larger than two points, unresolved
+rank comparisons can leave a wider enclosure than the refinement target.
+<!-- exactcis-fixed-margin:end -->
+
+
 ```python
 from exactcis import (
     Design,
@@ -203,9 +214,11 @@ for method in (ci_wald, ci_wald_haldane):
 are invalid. Zero events in the numerator row give lower endpoint zero; zero
 events in the denominator row give upper endpoint infinity; both zero-event
 rows give the full set. When both groups contain only events, the score limits
-come directly from the saturated score equation. This preserves binary64
-precision for intervals close to one. Failed score bracketing raises
-`NumericalError`.
+come directly from the saturated score equation. The general score inversion
+computes small fitted failure risks directly and refines the ratio bracket
+down to adjacent binary64 values. Distinct enclosing values can represent
+an interval narrower than the available spacing. Failed score bracketing
+raises `NumericalError`.
 
 ```python
 from exactcis import Design, ci_score_rr, ci_wald_rr

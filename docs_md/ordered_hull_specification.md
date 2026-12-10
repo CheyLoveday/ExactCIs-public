@@ -38,8 +38,10 @@ R3. **Endpoint excess.** The target for a finite endpoint is a log-scale
     separation of at most `_ROOT_TOL * max(1.0, |log endpoint|)` between an
     accepted inner witness and an outer frontier. With two support points,
     MinLike and Blaker both rank the points by their probability masses.
-    The mass of the observed point decreases away from the structural
-    endpoint, so bisection can bracket both continuous and rank-jump limits.
+    Away from the structural endpoint, the mass odds against the observed
+    point increase monotonically. The endpoint calculation encloses both
+    the bisection frontier and the rational cutoff from the tie factor and
+    observed mass threshold.
 
     For larger supports the current floating envelope may stall and return a
     wider enclosure. An unresolved rank can contribute its entire probability
@@ -47,12 +49,13 @@ R3. **Endpoint excess.** The target for a finite endpoint is a log-scale
     endpoint excess bound. [Open endpoint work](https://github.com/CheyLoveday/ExactCIs-public/issues/17).
 
 R4. **No search sentinel.** A finite configured search-domain limit is never
-    reported as an inferential endpoint. If acceptance persists at the domain
-    limit, the returned endpoint is the exact structural `0.0` or `inf`.
+    reported as an inferential endpoint. Structural endpoints follow from the
+    observed count and support. Acceptance at a finite search limit on a
+    nonstructural side raises `NumericalError`.
 
-R5. **Fail closed.** If the enclosure cannot be certified within the
-    computation budget, the routine raises `NumericalError`. It never returns a
-    best-effort interval and never substitutes another method.
+R5. **Fail closed.** Exceeding the computation budget raises
+    `NumericalError`. An unresolved fringe can remain inside the outer
+    enclosure, as described in R3.
 
 R6. **Tie policy frozen.** Point evaluations of `p` use exactly the threshold
     above. No bound construction may narrow it.

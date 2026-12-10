@@ -14,6 +14,9 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DOC = Path("docs_md/methods.md")
 EVIDENCE = Path("tools/timing_evidence.json")
+GUIDANCE = (Path("README.md"), Path("AGENTS.md"), Path("docs_md/api.md"))
+GUIDANCE_START = "<!-- exactcis-fixed-margin:start -->"
+GUIDANCE_END = "<!-- exactcis-fixed-margin:end -->"
 LIMITS_START = "<!-- exactcis-capability-table:start -->"
 LIMITS_END = "<!-- exactcis-capability-table:end -->"
 TIMINGS_START = "<!-- exactcis-timing-table:start -->"
@@ -102,6 +105,22 @@ def render_limits(root: Path) -> str:
         "absolute outward bound, including binary64 rounding |"
     )
     return "\n".join(lines)
+
+
+def render_fixed_margin_guidance(root: Path) -> str:
+    capability = _capability(root)
+    prepare = _value(capability, "_PREPARE_MAX_WIDTH", int)
+    ordered = _value(capability, "_HULL_MAX_WIDTH", int)
+    return (
+        "The fixed-margin support width is "
+        "`min(events, n1) - max(0, events - n0) + 1`.\n"
+        f"`conditional` and `midp` refuse widths above {prepare:,}. "
+        f"`minlike` and `blaker`\n"
+        f"refuse widths above {ordered:,}. Both width limits raise `NumericalError`\n"
+        "before support preparation. The ordered-hull evaluation budget can also\n"
+        "refuse a narrower call. On supports larger than two points, unresolved\n"
+        "rank comparisons can leave a wider enclosure than the refinement target."
+    )
 
 
 def _read_evidence(root: Path) -> tuple[list[dict[str, Any]], str]:
@@ -221,22 +240,26 @@ def expected_document(root: Path) -> str:
 
 
 def main(root: Path, *, write: bool = False) -> int:
-    """Check or write generated capability and timing blocks beneath ``root``."""
+    """Check or write shared guidance, capability and timing blocks."""
     root = root.resolve()
     try:
-        current = (root / DOC).read_text(encoding="utf-8")
-        expected = expected_document(root)
+        guidance = render_fixed_margin_guidance(root)
+        expected = {DOC: expected_document(root)}
+        for path in GUIDANCE:
+            current = (root / path).read_text(encoding="utf-8")
+            expected[path] = _replace_block(
+                current, GUIDANCE_START, GUIDANCE_END, guidance
+            )
+        for path, rendered in expected.items():
+            if write:
+                (root / path).write_text(rendered, encoding="utf-8")
+            elif (root / path).read_text(encoding="utf-8") != rendered:
+                print(f"ERROR: {path} differs from generated capability evidence")
+                return 1
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"ERROR: {exc}")
         return 1
-    if write:
-        (root / DOC).write_text(expected, encoding="utf-8")
-        print(f"updated {DOC}")
-        return 0
-    if current != expected:
-        print("ERROR: docs_md/methods.md differs from generated capability evidence")
-        return 1
-    print("OK: capability and timing documentation matches canonical evidence")
+    print("OK: capability, timing and fixed-margin guidance match canonical evidence")
     return 0
 
 

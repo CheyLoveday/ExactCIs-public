@@ -34,6 +34,9 @@ def _copy_files(destination: Path, *relative_paths: str) -> None:
 def _copy_capability_gate_tree(destination: Path) -> None:
     _copy_files(
         destination,
+        "README.md",
+        "AGENTS.md",
+        "docs_md/api.md",
         "docs_md/methods.md",
         "src/exactcis/_capability.py",
         "tools/timing_evidence.json",
@@ -78,6 +81,21 @@ def test_altered_cap_value_is_rejected_by_the_capability_docs_gate(
     assert check_capability_docs(tmp_path) == 1
 
 
+@pytest.mark.parametrize("path", ["README.md", "AGENTS.md", "docs_md/api.md"])
+def test_wrong_ordered_limit_in_reader_guidance_fails_gate(tmp_path: Path, path: str):
+    _copy_capability_gate_tree(tmp_path)
+    assert check_capability_docs(tmp_path) == 0
+    file = tmp_path / path
+    original = file.read_text(encoding="utf-8")
+    needle = "refuse widths above 1,000,000"
+    assert needle in original
+    file.write_text(
+        original.replace(needle, "refuse widths above 10,000,000", 1),
+        encoding="utf-8",
+    )
+    assert check_capability_docs(tmp_path) == 1
+
+
 def test_altered_timing_version_is_rejected_by_the_capability_docs_gate(
     tmp_path: Path,
 ) -> None:
@@ -108,6 +126,38 @@ def test_altered_method_sentence_is_rejected_by_the_method_docs_gate(
     )
 
     assert check_method_docs(tmp_path) == 1
+
+
+def test_altered_policy_default_is_rejected_by_the_method_docs_gate(
+    tmp_path: Path,
+) -> None:
+    _copy_files(tmp_path, "docs_md/methods.md")
+    methods = tmp_path / "docs_md/methods.md"
+    original = methods.read_text(encoding="utf-8")
+    expected = "| odds ratio | `conditional` |"
+    assert expected in original
+    methods.write_text(
+        original.replace(expected, "| odds ratio | `minlike` |", 1),
+        encoding="utf-8",
+    )
+    assert check_method_docs(tmp_path) == 1
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("max(0, events - n0) + 1", "max(0, events - n0) + 2"),
+        ("before support preparation.", "after support preparation."),
+        ("evaluation budget can also", "default method can also"),
+    ],
+)
+def test_changed_operational_guidance_fails_gate(tmp_path, old, new):
+    _copy_capability_gate_tree(tmp_path)
+    target = tmp_path / "docs_md/api.md"
+    original = target.read_text(encoding="utf-8")
+    assert old in original
+    target.write_text(original.replace(old, new, 1), encoding="utf-8")
+    assert check_capability_docs(tmp_path) == 1
 
 
 def test_capability_formula_divergence_fails_the_r1_consistency_test(

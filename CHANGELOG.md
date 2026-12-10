@@ -6,11 +6,14 @@ This file records user-facing changes only.
 
 ### Fixed
 
-- Compute the Koopman–Nam score limits directly when both groups contain only
-  events. This resolves narrow risk-ratio intervals near one. [#82](https://github.com/CheyLoveday/ExactCIs-public/issues/82)
+- Compute saturated Koopman–Nam score limits directly and refine narrow
+  near-all-event limits down to binary64 spacing. [#82](https://github.com/CheyLoveday/ExactCIs-public/issues/82)
 - Allow two more nuisance subdivisions in Boschloo hull certification. The
   post-release audit grid recovered all 14 previous refusals at the same
   0.001 OR-unit tolerance and shared arithmetic limit. [#83](https://github.com/CheyLoveday/ExactCIs-public/issues/83)
+- Refine the MinLike and Blaker two-point hulls and enclose the rational
+  cutoff. Refuse a nonstructural endpoint when the finite search limit
+  remains accepted. [#17](https://github.com/CheyLoveday/ExactCIs-public/issues/17)
 
 ## [1.2.0] - 2026-12-02
 

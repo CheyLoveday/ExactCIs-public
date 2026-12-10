@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -50,3 +52,34 @@ def test_api_comparison_binds_the_selected_baseline_release() -> None:
         assert_byte_identical(
             {**candidate, "calls": []}, reference, reference_version="1.1.2"
         )
+
+
+def test_comparison_allows_only_small_explicit_score_endpoint_changes() -> None:
+    reference = snapshot()
+    candidate = deepcopy(reference)
+    score = next(
+        row
+        for row in candidate["calls"]
+        if row["name"] == "compute_rr_with_policy_score"
+    )["result"]
+    lower = float.fromhex(score["lower"]["float_hex"])
+    score["lower"]["float_hex"] = math.nextafter(lower, 0.0).hex()
+    with pytest.raises(AssertionError, match="differential corpus differs"):
+        assert_byte_identical(candidate, reference, reference_version=__version__)
+    assert_byte_identical(
+        candidate, reference, reference_version=__version__, allow_score_refinement=True
+    )
+    for field, mutated in (
+        ("lower", {"float_hex": (lower * 0.99).hex()}),
+        ("status", "changed"),
+    ):
+        original = score[field]
+        score[field] = mutated
+        with pytest.raises(AssertionError, match="differential corpus differs"):
+            assert_byte_identical(
+                candidate,
+                reference,
+                reference_version=__version__,
+                allow_score_refinement=True,
+            )
+        score[field] = original

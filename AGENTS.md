@@ -204,13 +204,16 @@ different method. Surface the failure.
 - Exact conditional family: no Wald-style continuity correction.
 - Empty comparison groups (independent-binomial) and all-zero structure fail
   validation where required.
-- Exact conditional probability evaluation traverses outward from the mode and
-  omits only binary64-underflow terms, while remaining bit-identical to the
-  full recurrence. `conditional` and `midp` reject support widths above
-  10,000,000 before preparation; `minlike` and `blaker` reject widths above
-  1,000,000 before ordered-hull preparation. The ordered-hull budget can refuse
-  below that width cap, so it is a certification ceiling rather than a runtime
-  promise. **Warn**, do not silently switch to Wald.
+
+<!-- exactcis-fixed-margin:start -->
+The fixed-margin support width is `min(events, n1) - max(0, events - n0) + 1`.
+`conditional` and `midp` refuse widths above 10,000,000. `minlike` and `blaker`
+refuse widths above 1,000,000. Both width limits raise `NumericalError`
+before support preparation. The ordered-hull evaluation budget can also
+refuse a narrower call. On supports larger than two points, unresolved
+rank comparisons can leave a wider enclosure than the refinement target.
+<!-- exactcis-fixed-margin:end -->
+
 
 ---
 

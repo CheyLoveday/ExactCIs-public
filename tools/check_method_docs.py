@@ -6,12 +6,21 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from exactcis.estimands import Design, Estimand, MethodSpec, method_registry
+from exactcis import compute_or_with_policy, compute_rr_with_policy
+from exactcis.estimands import (
+    Design,
+    Estimand,
+    MethodSpec,
+    get_method_spec,
+    method_registry,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = Path("docs_md/methods.md")
 START = "<!-- exactcis-method-table:start -->"
 END = "<!-- exactcis-method-table:end -->"
+SELECTION_START = "<!-- exactcis-selection:start -->"
+SELECTION_END = "<!-- exactcis-selection:end -->"
 DESIGN_ORDER = {design: index for index, design in enumerate(Design)}
 
 
@@ -65,14 +74,34 @@ def render_table() -> str:
     return "\n".join(lines)
 
 
-def replace_table(text: str, table: str) -> str:
-    before, separator, remainder = text.partition(START)
+def render_selection() -> str:
+    table = (12, 5, 8, 10)
+    rows = [
+        "| Sampling design | Effect measure | Default policy method |",
+        "|---|---|---|",
+    ]
+    for result in (
+        compute_or_with_policy(*table, design=Design.CASE_CONTROL_FIXED_MARGIN),
+        compute_or_with_policy(*table, design=Design.COHORT_BINOMIAL),
+        compute_or_with_policy(*table, design=Design.CROSS_SECTIONAL),
+        compute_rr_with_policy(*table, design=Design.COHORT_BINOMIAL),
+        compute_rr_with_policy(*table, design=Design.CROSS_SECTIONAL),
+    ):
+        spec = get_method_spec(result.design, result.estimand, result.method)
+        rows.append(
+            f"| {result.design.value} | {effect_measure(spec)} | `{result.method}` |"
+        )
+    return "\n".join(rows)
+
+
+def replace_block(text: str, start: str, end: str, rendered: str) -> str:
+    before, separator, remainder = text.partition(start)
     if not separator:
-        raise ValueError(f"missing marker {START}")
-    _, separator, after = remainder.partition(END)
+        raise ValueError(f"missing marker {start}")
+    _, separator, after = remainder.partition(end)
     if not separator:
-        raise ValueError(f"missing marker {END}")
-    return f"{before}{START}\n{table}\n{END}{after}"
+        raise ValueError(f"missing marker {end}")
+    return f"{before}{start}\n{rendered}\n{end}{after}"
 
 
 def main(root: Path, *, write: bool = False) -> int:
@@ -80,7 +109,10 @@ def main(root: Path, *, write: bool = False) -> int:
     root = root.resolve()
     document = root / DOC
     current = document.read_text(encoding="utf-8")
-    expected = replace_table(current, render_table())
+    expected = replace_block(current, START, END, render_table())
+    expected = replace_block(
+        expected, SELECTION_START, SELECTION_END, render_selection()
+    )
     if write:
         document.write_text(expected, encoding="utf-8")
         print(f"updated {DOC}")

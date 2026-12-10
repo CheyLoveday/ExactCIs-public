@@ -43,11 +43,18 @@ construction.
 
 ## Selection rules
 
-The high-level policy selects only stable methods. Fixed-margin OR defaults to
-`conditional`; cohort/cross-sectional OR defaults to `wald`; and
-risk/prevalence ratio defaults to `score_rr`. Stratified pooling requires an
-explicit `compute_pooled_or` call. Experimental, compatibility, planned, and
-unsupported methods do not participate in selection.
+The high-level policy selects stable methods. Stratified pooling requires a
+call to `compute_pooled_or`.
+
+<!-- exactcis-selection:start -->
+| Sampling design | Effect measure | Default policy method |
+|---|---|---|
+| case_control_fixed_margin | odds ratio | `conditional` |
+| cohort_binomial | odds ratio | `wald` |
+| cross_sectional | prevalence odds ratio | `wald` |
+| cohort_binomial | risk ratio | `score_rr` |
+| cross_sectional | prevalence ratio | `score_rr` |
+<!-- exactcis-selection:end -->
 
 ## Sparse cohort Wald coverage (illustration)
 
@@ -124,8 +131,8 @@ the endpoint.
 | Boschloo finite endpoint excess | `1/1000` OR units | absolute outward bound, including binary64 rounding |
 <!-- exactcis-capability-table:end -->
 
-The version-stamped timing block below is generated from a committed clean-wheel
-measurement record. It is illustrative evidence, not a competitive benchmark.
+The historical timings below come from a clean 1.1.0 wheel. Each measurement
+describes the version and environment in the record.
 
 <!-- exactcis-timing-table:start -->
 Measured on `exactcis==1.1.0` at `18673bb` with Python 3.12.3 on macOS-26.5.1-arm64-arm-64bit (2026-08-05). Each measured row is one public API call from a clean wheel-installed virtual environment; time.perf_counter starts after imports and no profiler is attached. The cap-width row records the existing unoptimised cap-scale evidence rather than rerunning it.
