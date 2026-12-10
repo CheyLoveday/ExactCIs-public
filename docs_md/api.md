@@ -131,9 +131,9 @@ assert result.lower <= result.point <= result.upper
 
 `exact_ci_boschloo(a, b, c, d, alpha, *, design)` returns an outward
 `(lower, upper)` hull for `COHORT_BINOMIAL` and `CROSS_SECTIONAL`. The
-alpha is the exact rational value of the validated Python float. Each
-finite endpoint has at most 0.001 absolute OR units of outward excess,
-including float rounding. See the [method limits](methods.md#fixed-margin-certification-limits).
+alpha is the exact rational value of the validated Python float. The
+finite-endpoint excess limit includes binary64 rounding.
+[Method limits](methods.md#fixed-margin-certification-limits)
 
 A table where both groups contain only the same outcome returns
 `(0.0, math.inf)` through the raw function. The policy route reports the

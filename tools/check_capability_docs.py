@@ -21,6 +21,15 @@ LIMITS_START = "<!-- exactcis-capability-table:start -->"
 LIMITS_END = "<!-- exactcis-capability-table:end -->"
 TIMINGS_START = "<!-- exactcis-timing-table:start -->"
 TIMINGS_END = "<!-- exactcis-timing-table:end -->"
+RUNTIME_START = "<!-- exactcis-conditional-runtime:start -->"
+RUNTIME_END = "<!-- exactcis-conditional-runtime:end -->"
+CONDITIONAL_RUNTIME = (
+    "Conditional and Mid-P point evaluations walk outward from the conditional\n"
+    "mode. After a binary64 underflow probe succeeds, they skip each remaining\n"
+    "tail once its relative mass rounds to zero. When the probe fails, they\n"
+    "use the full recurrence. Ordered-hull cell bounds use the full support\n"
+    "to enclose masses and ranks across each parameter cell."
+)
 
 
 def _capability(root: Path) -> dict[str, Any]:
@@ -45,6 +54,7 @@ def render_limits(root: Path) -> str:
     hull_width = _value(capability, "_HULL_MAX_WIDTH", int)
     budget = _value(capability, "_HULL_BOUND_BUDGET", int)
     depth = _value(capability, "_HULL_CERTIFY_DEPTH", int)
+    log_tolerance = _value(capability, "_ROOT_TOL", float)
     alpha = f"{alpha_margin:.0e}"
     lines = [
         "| documented capability | value | applicability / failure contract |",
@@ -72,6 +82,10 @@ def render_limits(root: Path) -> str:
         (
             f"| Ordered-hull recursion-depth cap | `{depth:,}` | one rejection "
             "certificate |"
+        ),
+        (
+            f"| Ordered-hull log-scale refinement target | `{log_tolerance:g}` "
+            "| scaled by `max(1, abs(log(OR)))`; rank ambiguity can stall refinement |"
         ),
     ]
     boschloo = (
@@ -233,10 +247,13 @@ def _replace_block(text: str, start: str, end: str, rendered: str) -> str:
 
 
 def expected_document(root: Path) -> str:
-    """Return the methods document with both generated blocks refreshed."""
+    """Return the methods document with refreshed operational guidance."""
     current = (root / DOC).read_text(encoding="utf-8")
     with_limits = _replace_block(current, LIMITS_START, LIMITS_END, render_limits(root))
-    return _replace_block(with_limits, TIMINGS_START, TIMINGS_END, render_timings(root))
+    with_timings = _replace_block(
+        with_limits, TIMINGS_START, TIMINGS_END, render_timings(root)
+    )
+    return _replace_block(with_timings, RUNTIME_START, RUNTIME_END, CONDITIONAL_RUNTIME)
 
 
 def main(root: Path, *, write: bool = False) -> int:

@@ -160,6 +160,27 @@ def test_changed_operational_guidance_fails_gate(tmp_path, old, new):
     assert check_capability_docs(tmp_path) == 1
 
 
+@pytest.mark.parametrize(
+    ("path", "old", "new"),
+    [
+        ("docs_md/methods.md", "use the full recurrence.", "refuse the call."),
+        (
+            "docs_md/methods.md",
+            "`blaker`; `NumericalError`",
+            "`midp`; `NumericalError`",
+        ),
+        ("src/exactcis/_capability.py", "50_000", "60_000"),
+    ],
+)
+def test_changed_runtime_contract_requires_regeneration(tmp_path, path, old, new):
+    _copy_capability_gate_tree(tmp_path)
+    target = tmp_path / path
+    original = target.read_text(encoding="utf-8")
+    assert old in original
+    target.write_text(original.replace(old, new, 1), encoding="utf-8")
+    assert check_capability_docs(tmp_path) == 1
+
+
 def test_capability_formula_divergence_fails_the_r1_consistency_test(
     tmp_path: Path,
 ) -> None:

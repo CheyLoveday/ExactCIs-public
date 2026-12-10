@@ -95,8 +95,9 @@ assert result.lower < result.point < result.upper
 ```
 <!-- exactcis-example:end -->
 
-Each finite endpoint has at most 0.001 OR units of outward excess. Calls
-that reach the documented capability limits raise `NumericalError`.
+Finite endpoints satisfy the documented outward excess bound. Calls that
+exhaust the capability limits raise `NumericalError`.
+[Method limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md#fixed-margin-certification-limits)
 
 ## Table orientation
 
