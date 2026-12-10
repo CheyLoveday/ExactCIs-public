@@ -99,10 +99,13 @@ a free lunch: the procedure often refuses rather than undercovering.
 
 ## Conditional exact runtime (illustration)
 
-The fixed-margin evaluator traverses outward from the mode and stops only when
-a term's relative log mass underflows exactly to zero in binary64. Returned
-probabilities are bit-identical to the full recurrence, but need not evaluate
-every point in the conditional support.
+<!-- exactcis-conditional-runtime:start -->
+Conditional and Mid-P point evaluations walk outward from the conditional
+mode. After a binary64 underflow probe succeeds, they skip each remaining
+tail once its relative mass rounds to zero. When the probe fails, they
+use the full recurrence. Ordered-hull cell bounds use the full support
+to enclose masses and ranks across each parameter cell.
+<!-- exactcis-conditional-runtime:end -->
 
 ## Fixed-margin certification limits
 
@@ -120,6 +123,7 @@ the endpoint.
 | Ordered-hull support-width cap | `1,000,000` | `minlike`, `blaker`; `NumericalError` before ordered-hull preparation |
 | Ordered-hull evaluation budget | `50,000` | certification can refuse below the width cap |
 | Ordered-hull recursion-depth cap | `64` | one rejection certificate |
+| Ordered-hull log-scale refinement target | `2e-12` | scaled by `max(1, abs(log(OR)))`; rank ambiguity can stall refinement |
 | Boschloo sample states | `64` | size of the Cartesian outcome space |
 | Boschloo degree | `12` | maximum of twice the first group total and both totals |
 | Boschloo input bits | `128` | reduced rational numerator plus denominator bits |
@@ -154,7 +158,3 @@ for the design, prefer the design-appropriate asymptotic route (`wald` /
 `wald_haldane` for independent-binomial OR; `score_rr` for RR/PR). Do **not**
 swap methods silently after a timeout: ExactCIs fails closed; the caller must
 choose the construction.
-
-Counts above `10**12` per cell are rejected by validation so that float /
-log-space arithmetic stays inside the package’s numerical certification
-envelope.

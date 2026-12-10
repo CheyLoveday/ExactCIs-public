@@ -95,8 +95,9 @@ assert result.lower < result.point < result.upper
 ```
 <!-- exactcis-example:end -->
 
-Each finite endpoint has at most 0.001 OR units of outward excess. Calls
-that reach the documented capability limits raise `NumericalError`.
+Finite endpoints satisfy the documented outward excess bound. Calls that
+exhaust the capability limits raise `NumericalError`.
+[Method limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md#fixed-margin-certification-limits)
 
 ## Table orientation
 
@@ -112,7 +113,8 @@ exposed -        c           d
 - The cohort risk ratio is `[a / (a + b)] / [c / (c + d)]`, where identified.
 - Cross-sectional use of the same row-proportion ratio is a prevalence ratio.
 
-Counts must be finite, non-negative integers no larger than `10**12` per cell.
+Counts must be finite, non-negative integers within the
+[per-cell limit](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md#fixed-margin-certification-limits).
 Rows identify the two comparison groups; columns identify outcome status.
 Swapping rows reciprocates the OR and risk/prevalence ratio where defined.
 For interval constructions with the same symmetry, finite endpoints transform
@@ -149,9 +151,11 @@ mathematically but is usually a modelling mistake when “pooled” was intended
 ## Statistical conventions and assumptions
 
 `alpha` is the two-sided significance level, so `alpha=0.05` requests a 95%
-confidence set. The numerically certified domain is the open interval
-`1e-12 < alpha < 1 - 1e-12`; unsupported extremes raise `ValidationError`
-before quantile evaluation or inversion. Conditional methods use Fisher's
+confidence set. Values outside the documented open alpha domain raise
+`ValidationError` before quantile evaluation or inversion.
+[Alpha domain](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/methods.md#fixed-margin-certification-limits)
+
+Conditional methods use Fisher's
 noncentral-hypergeometric law and condition on both margins. `conditional`
 inverts inclusive equal tails;
 `midp` uses half the observed mass in each tail; `minlike` uses inclusive

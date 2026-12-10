@@ -8,10 +8,11 @@ exposed +        a           b
 exposed -        c           d
 ```
 
-Counts are finite non-negative integers no larger than `10**12` per cell.
-`alpha` is the two-sided significance level and must satisfy the certified
-numerical contract `1e-12 < alpha < 1 - 1e-12`. Values outside this open
-interval raise `ValidationError` before quantile evaluation or inversion.
+Counts are finite, non-negative integers. The two-sided significance level
+`alpha` must lie in the open numerical domain. Out-of-range counts and
+alpha values raise `ValidationError` before numerical work.
+[Count limit and alpha domain](methods.md#fixed-margin-certification-limits)
+
 Extended endpoints are Python `0.0` and `math.inf`. Incoherent designs raise
 `DesignError`; unidentified point estimates raise `NonIdentifiableError`;
 unsupported method keys raise `UnsupportedMethodError`; and failed numerical
@@ -131,9 +132,9 @@ assert result.lower <= result.point <= result.upper
 
 `exact_ci_boschloo(a, b, c, d, alpha, *, design)` returns an outward
 `(lower, upper)` hull for `COHORT_BINOMIAL` and `CROSS_SECTIONAL`. The
-alpha is the exact rational value of the validated Python float. Each
-finite endpoint has at most 0.001 absolute OR units of outward excess,
-including float rounding. See the [method limits](methods.md#fixed-margin-certification-limits).
+alpha is the exact rational value of the validated Python float. The
+finite-endpoint excess limit includes binary64 rounding.
+[Method limits](methods.md#fixed-margin-certification-limits)
 
 A table where both groups contain only the same outcome returns
 `(0.0, math.inf)` through the raw function. The policy route reports the

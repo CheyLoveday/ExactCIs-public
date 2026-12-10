@@ -7,7 +7,8 @@ This file records user-facing changes only.
 ### Fixed
 
 - Compute saturated Koopman–Nam score limits directly and refine narrow
-  near-all-event limits down to binary64 spacing. [#82](https://github.com/CheyLoveday/ExactCIs-public/issues/82)
+  near-all-event limits down to binary64 spacing. Preserve the small
+  score terms for highly unequal group sizes. [#82](https://github.com/CheyLoveday/ExactCIs-public/issues/82)
 - Allow two more nuisance subdivisions in Boschloo hull certification. The
   post-release audit grid recovered all 14 previous refusals at the same
   0.001 OR-unit tolerance and shared arithmetic limit. [#83](https://github.com/CheyLoveday/ExactCIs-public/issues/83)

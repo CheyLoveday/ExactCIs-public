@@ -33,7 +33,8 @@ exposed +        a           b
 exposed -        c           d
 ```
 
-- Counts are finite non-negative integers no larger than `10**12` per cell.
+- Counts are finite non-negative integers within the
+  [per-cell limit](docs_md/methods.md#fixed-margin-certification-limits).
 - Swapping rows reciprocates the OR and risk/prevalence ratio.
 - Swapping outcome columns reciprocates the OR; for RR/PR it compares the
   complementary outcome probabilities, generally not the reciprocal ratio.
@@ -64,8 +65,8 @@ with a stratified design.
 ## Alpha
 
 - `alpha` is the **two-sided** significance level (`0.05` → 95% CI).
-- Certified domain: **`1e-12 < alpha < 1 - 1e-12`**.
-- Outside that range → `ValidationError` **before** any numerical work.
+- Values outside the [open alpha domain](docs_md/methods.md#fixed-margin-certification-limits)
+  raise `ValidationError` before numerical work.
 
 ---
 
@@ -73,13 +74,14 @@ with a stratified design.
 
 Root exports include direct methods (`exact_ci_*`, `ci_wald*`, …), but agents
 should default to the design-aware policy functions.
+[Policy defaults by sampling design](docs_md/methods.md#selection-rules)
 
 ### Odds ratio
 
 ```python
 from exactcis import Design, compute_or_with_policy
 
-# Fixed-margin case-control (default method: "conditional")
+# Fixed-margin case-control
 result = compute_or_with_policy(
     12, 5, 8, 10,
     design=Design.CASE_CONTROL_FIXED_MARGIN,
@@ -87,7 +89,7 @@ result = compute_or_with_policy(
     alpha=0.05,
 )
 
-# Independent binomial (default method: "wald")
+# Independent binomial
 result = compute_or_with_policy(
     12, 5, 8, 10,
     design=Design.COHORT_BINOMIAL,  # or CROSS_SECTIONAL
@@ -102,7 +104,6 @@ result = compute_or_with_policy(
 from exactcis import Design, compute_rr_with_policy
 
 # COHORT_BINOMIAL → risk ratio; CROSS_SECTIONAL → prevalence ratio
-# Default method: "score_rr" (also "wald_rr")
 result = compute_rr_with_policy(
     12, 5, 8, 10,
     design=Design.COHORT_BINOMIAL,
@@ -221,7 +222,7 @@ rank comparisons can leave a wider enclosure than the refinement target.
 
 1. Sampling design is known and mapped to the correct `Design` value.
 2. Cells match `a b / c d` above.
-3. `alpha` satisfies `1e-12 < alpha < 1 - 1e-12`.
+3. `alpha` is inside the open domain above.
 4. Estimand matches design (no RR from fixed-margin case-control; stratified
    common OR only via `compute_pooled_or`).
 5. Method key is stable for that design/estimand (`methods_for` / registry).

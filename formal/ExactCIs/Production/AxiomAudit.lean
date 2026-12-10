@@ -65,6 +65,10 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ExactObjective.diagonal_tensor
 #print axioms ExactCIs.Production.ExactObjective.cell_rejection
 #print axioms ExactCIs.Production.ExactObjective.reject_from_upper_mask_tensor
+#print axioms ExactCIs.Production.ExactObjective.compact_numerator_total
+#print axioms ExactCIs.Production.ExactObjective.upper_mask_tensor_identity
+#print axioms ExactCIs.Production.ExactObjective.upper_mask_point_rejection
+#print axioms ExactCIs.Production.ExactObjective.upper_mask_cell_rejection
 #print axioms ExactCIs.Production.ExactObjective.pseudo_elimination_at_root
 #print axioms ExactCIs.Production.FixedNull.constant_mul_mod
 #print axioms ExactCIs.Production.FixedNull.cancellation_coefficient
@@ -132,5 +136,6 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ScoreRoot.additive_discriminant
 #print axioms ExactCIs.Production.ScoreRoot.table_root
 #print axioms ExactCIs.Production.ScoreRoot.complement_quadratic
+#print axioms ExactCIs.Production.ScoreRoot.complement_linear
 #print axioms ExactCIs.Production.ScoreRoot.all_event_lower
 #print axioms ExactCIs.Production.ScoreRoot.all_event_upper

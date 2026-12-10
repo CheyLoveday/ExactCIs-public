@@ -194,3 +194,23 @@ def test_all_event_score_limits_remain_distinct_below_one_ulp() -> None:
         math.nextafter(1.0, 0.0),
         math.nextafter(1.0, math.inf),
     )
+
+
+@pytest.mark.parametrize(
+    ("table", "limits"),
+    [
+        (
+            (933, 980, 13288, 77703881847),
+            ("0x1.20e60911acb4bp+21", "0x1.9a41dab1853b8p+21"),
+        ),
+        (
+            (13288, 77703881847, 933, 980),
+            ("0x1.3f7cc30e2a501p-22", "0x1.c5b20ff484509p-22"),
+        ),
+    ],
+)
+def test_score_limits_for_highly_imbalanced_groups(table, limits) -> None:
+    # 85-digit likelihood-quadratic inversion, with exact binary64 alpha.
+    observed = ci_score_rr(*table, 2e-12, design=COHORT)
+    for actual, expected in zip(observed, map(float.fromhex, limits)):
+        assert abs(actual - expected) <= 4 * math.ulp(expected)

@@ -87,10 +87,13 @@ def _score_statistic(a: int, b: int, c: int, d: int, ratio: float) -> float:
     p0 = _constrained_control_risk(a, b, c, d, ratio)
     p1 = ratio * p0
     delta = 1.0 - ratio
+    num, den = ratio.as_integer_ratio()
     # Solve the same likelihood equation in q0 = 1 - p0. Near a
     # saturated fit, computing q0 by subtracting the rounded risk loses
     # the failures that determine the variance.
-    linear = delta * (n1 + n0 + d) - (b + d)
+    # The linear coefficient is (n1 + n0 + d) * (1 - ratio) - (b + d).
+    # Cancel the common integer part before rounding on unbalanced tables.
+    linear = ((a + n0) * den - (n1 + n0 + d) * num) / den
     constant = d * delta
     quadratic = ratio * (n1 + n0)
     radical = math.sqrt(linear * linear + 4.0 * quadratic * constant)
@@ -102,7 +105,6 @@ def _score_statistic(a: int, b: int, c: int, d: int, ratio: float) -> float:
 
     # Form the observed contrast using exact counts and the exact value of
     # the binary64 trial ratio before rounding the small difference.
-    num, den = ratio.as_integer_ratio()
     contrast = (a * n0 * den - c * n1 * num) / (n1 * n0 * den)
     variance = p1 * q1 / n1 + ratio * p1 * q0 / n0
     if variance <= 0.0:

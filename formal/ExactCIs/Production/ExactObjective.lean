@@ -5,6 +5,7 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Nat.Choose.Sum
 
 /-! Identities at the exact arithmetic boundary of the Python objectives. -/
 
@@ -311,6 +312,140 @@ theorem reject_from_upper_mask_tensor {ι : Type*} (space : Finset ι)
     exact (not_lt_of_ge (identity.symm ▸ mul_nonneg hscale.le h)) negative
   apply (div_lt_iff₀ hz).mpr
   exact hupper.trans_lt (sub_neg.mp hdiff)
+
+/-- The raw compact-chart mass used in a row of the installed tensor. -/
+noncomputable def compactNumerator (m n : ℕ) (s q : ℝ) (xy : ℕ × ℕ) : ℝ :=
+  (m.choose xy.1 : ℝ) * (n.choose xy.2 : ℝ) *
+    s ^ xy.1 * (1 - s) ^ (m - xy.1) * q ^ (xy.1 + xy.2) *
+    (1 - q) ^ (m + n - (xy.1 + xy.2))
+
+private theorem binomial_sum (n : ℕ) (p : ℝ) :
+    ∑ x ∈ Finset.range (n + 1), binomial n x p = 1 := by
+  calc
+    _ = (p + (1 - p)) ^ n := by
+      rw [add_pow]
+      apply Finset.sum_congr rfl
+      intro x _
+      unfold binomial
+      ring
+    _ = 1 := by rw [show p + (1 - p) = 1 by ring, one_pow]
+
+theorem compact_numerator_total (m n : ℕ) {s q : ℝ}
+    (hs : 0 < s) (hs' : s < 1) (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    (∑ xy ∈ Finset.range (m + 1) ×ˢ Finset.range (n + 1),
+      compactNumerator m n s q xy) = compactDenominator s q ^ m := by
+  let z := compactDenominator s q
+  have hz : 0 < z := compact_denominator_pos hs hs' hq.1 hq.2
+  apply (div_eq_one_iff_eq (pow_ne_zero m hz.ne')).mp
+  rw [div_eq_mul_inv, Finset.sum_mul]
+  calc
+    _ = ∑ xy ∈ Finset.range (m + 1) ×ˢ Finset.range (n + 1),
+        binomial m xy.1 (s * q / z) * binomial n xy.2 q := by
+      apply Finset.sum_congr rfl
+      intro xy hxy
+      obtain ⟨hx, hy⟩ := Finset.mem_product.mp hxy
+      exact (compact_product_mass m n xy.1 xy.2
+        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hx))
+        (Nat.lt_succ_iff.mp (Finset.mem_range.mp hy)) hs hs' hq.1 hq.2).symm
+    _ = 1 := by
+      rw [Finset.sum_product]
+      change (∑ x ∈ Finset.range (m + 1), ∑ y ∈ Finset.range (n + 1),
+        binomial m x (s * q / z) * binomial n y q) = 1
+      rw [← Finset.sum_mul_sum, binomial_sum, binomial_sum, mul_one]
+
+/-- The signed upper-mask controls evaluate to the normalized event threshold
+times positive basis scales and the compact denominator. -/
+theorem upper_mask_tensor_identity (m n : ℕ) (excluded : ℕ × ℕ → Bool)
+    (a b k l : ℝ) {s q : ℝ} (hs : 0 < s) (hs' : s < 1)
+    (hq : q ∈ Set.Icc (0 : ℝ) 1) (hb : b ≠ 0) :
+    let w := fun x y => (if excluded (x, y) = false then b - a else -a) *
+      (m.choose x : ℝ) * (n.choose y : ℝ)
+    tensor m (m + n) (fun i j =>
+        (diagonal n w i j * (l / (m + n).choose j)) * (k / m.choose i)) s q =
+      k * l * b * ((∑ xy ∈
+        (Finset.range (m + 1) ×ˢ Finset.range (n + 1)).filter (fun i => excluded i = false),
+        compactNumerator m n s q xy) - (a / b) * compactDenominator s q ^ m) := by
+  dsimp only
+  rw [diagonal_tensor]
+  have h := cleared_threshold (Finset.range (m + 1) ×ˢ Finset.range (n + 1))
+    (compactNumerator m n s q) (fun xy => excluded xy = false) a b
+  rw [compact_numerator_total m n hs hs' hq] at h
+  have reindex :
+      (∑ i ∈ Finset.range (m + 1), ∑ y ∈ Finset.range (n + 1),
+        ((if excluded (i, y) = false then b - a else -a) *
+          (m.choose i : ℝ) * (n.choose y : ℝ)) *
+          q ^ (i + y) * (1 - q) ^ (m + n - (i + y)) * s ^ i * (1 - s) ^ (m - i))
+      = ∑ xy ∈ Finset.range (m + 1) ×ˢ Finset.range (n + 1),
+          (if excluded xy = false then b - a else -a) * compactNumerator m n s q xy := by
+    rw [Finset.sum_product]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro y _
+    unfold compactNumerator
+    ring
+  rw [reindex, h]
+  field_simp
+
+/-- Discharge the probability premise of cell rejection from the concrete
+tensor layout and strict positivity of each excluded comparison. -/
+theorem upper_mask_point_rejection (m n : ℕ) (excluded : ℕ × ℕ → Bool)
+    (difference : ℕ × ℕ → ℝ) (a b k l : ℝ)
+    (hb : 0 < b) (hk : 0 < k) (hl : 0 < l)
+    {s q : ℝ} (hs : 0 < s) (hs' : s < 1) (hq : q ∈ Set.Icc (0 : ℝ) 1)
+    (hout : ∀ xy ∈ Finset.range (m + 1) ×ˢ Finset.range (n + 1),
+      excluded xy = true → 0 < difference xy) :
+    let w := fun x y => (if excluded (x, y) = false then b - a else -a) *
+      (m.choose x : ℝ) * (n.choose y : ℝ)
+    tensor m (m + n) (fun i j =>
+        (diagonal n w i j * (l / (m + n).choose j)) * (k / m.choose i)) s q < 0 →
+      (∑ xy ∈ (Finset.range (m + 1) ×ˢ Finset.range (n + 1)).filter
+        (fun xy => difference xy ≤ 0), compactNumerator m n s q xy) /
+          compactDenominator s q ^ m < a / b := by
+  intro w negative
+  apply reject_from_upper_mask_tensor _ _ difference excluded _ hout hs hs' hq m
+    (mul_pos (mul_pos hk hl) hb) (upper_mask_tensor_identity m n excluded a b k l hs hs' hq hb.ne')
+    negative
+  intro xy _
+  unfold compactNumerator
+  have hs₀ := hs.le
+  have hs₁ := sub_nonneg.mpr hs'.le
+  have hq₀ := hq.1
+  have hq₁ := sub_nonneg.mpr hq.2
+  positivity
+
+/-- A replayed nuisance cover rejects the finite effect for the inclusive
+event when its integer controls are those of the upper mask. -/
+theorem upper_mask_cell_rejection (m n : ℕ) (c : ℕ → ℕ → ℤ)
+    (p : List Bool) (cover : List (List Bool))
+    (complete : DyadicReplay.cursorAccepts 0 1 (cover.map DyadicReplay.segment) = true)
+    {s : ℝ}
+    (effect : s ∈ Set.Icc ((DyadicReplay.segment p).1 : ℝ) ((DyadicReplay.segment p).2 : ℝ))
+    (finite : 0 < s ∧ s < 1)
+    (negative : ∀ r ∈ cover,
+      let d := fun i j =>
+        BernsteinRestriction.restrictInteger (m + n)
+          (fun t => BernsteinRestriction.restrictInteger m (fun u => c u t) p i) r j
+      (∀ i ≤ m, ∀ j ≤ m + n, d i j ≤ 0) ∧
+      (∃ i ≤ m, d i 0 < 0) ∧ (∃ i ≤ m, d i (m + n) < 0) ∧
+      (true ∈ p → d 0 0 < 0 ∧ d 0 (m + n) < 0) ∧
+      (false ∈ p → d m 0 < 0 ∧ d m (m + n) < 0))
+    (excluded : ℕ × ℕ → Bool) (difference : ℕ × ℕ → ℝ)
+    (a b k l : ℝ) (hb : 0 < b) (hk : 0 < k) (hl : 0 < l)
+    (hout : ∀ xy ∈ Finset.range (m + 1) ×ˢ Finset.range (n + 1),
+      excluded xy = true → 0 < difference xy)
+    (controls : ∀ i j,
+      let w := fun x y => (if excluded (x, y) = false then b - a else -a) *
+        (m.choose x : ℝ) * (n.choose y : ℝ)
+      (c i j : ℝ) = (diagonal n w i j * (l / (m + n).choose j)) * (k / m.choose i)) :
+    ∀ q ∈ Set.Icc (0 : ℝ) 1,
+      (∑ xy ∈ (Finset.range (m + 1) ×ˢ Finset.range (n + 1)).filter
+        (fun xy => difference xy ≤ 0), compactNumerator m n s q xy) /
+          compactDenominator s q ^ m < a / b := by
+  refine cell_rejection m (m + n) c p cover complete effect finite negative ?_
+  intro q hq hnegative
+  exact upper_mask_point_rejection m n excluded difference a b k l hb hk hl
+    finite.1 finite.2 hq hout (by simpa only [← controls] using hnegative)
 
 /-- A pseudo-remainder elimination step multiplies the old remainder
 by the positive absolute leading coefficient at a zero of the divisor.

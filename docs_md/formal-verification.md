@@ -300,13 +300,19 @@ or the platform math library.
 
 ### Unreleased maintenance checks
 
-Lean 4.35.0 built the production audit with the two exact-real all-event
-score equations in `ScoreRoot`. The 123 declarations used only `propext`,
-`Classical.choice` and `Quot.sound`. A new asymmetric Boschloo regression
-regenerates the rational Bernstein controls of a production replay trace
-and verifies the closed nuisance covers on its interior effect cells.
-An end-to-end Lean composition from the installed Python trace remains
-open. [#81](https://github.com/CheyLoveday/ExactCIs-public/issues/81)
+The score algebra in `ScoreRoot` includes the exact-real all-event equations
+and the complementary quadratic used for the fitted failure risk.
+`ExactObjective.upper_mask_cell_rejection` composes the closed nuisance cover
+with the signed tensor layout and exact compact-binomial normalisation.
+It assumes equality of the integer controls to that layout and strict
+positivity of every excluded comparison at the finite effect. The Python
+regression regenerates the signed controls and checks the nuisance covers for
+the asymmetric installed trace. The Lean link from the recorded controls,
+comparison signs and accepted anchors to the final hull remains open.
+[#81](https://github.com/CheyLoveday/ExactCIs-public/issues/81)
+
+[Boschloo degree-cap checks](evidence/boschloo-degree-cap.md) record
+availability and exact outside-endpoint probes on an installed wheel.
 
 Run the audit under the pinned Lean 4.35.0 Lake environment:
 
