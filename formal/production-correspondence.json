@@ -48,6 +48,10 @@
         "ExactCIs.Production.ExactObjective.diagonal_tensor",
         "ExactCIs.Production.ExactObjective.cell_rejection",
         "ExactCIs.Production.ExactObjective.reject_from_upper_mask_tensor",
+        "ExactCIs.Production.ExactObjective.compact_numerator_total",
+        "ExactCIs.Production.ExactObjective.upper_mask_tensor_identity",
+        "ExactCIs.Production.ExactObjective.upper_mask_point_rejection",
+        "ExactCIs.Production.ExactObjective.upper_mask_cell_rejection",
         "ExactCIs.Production.ExactObjective.pseudo_elimination_at_root"
       ],
       "tests": [
@@ -84,6 +88,7 @@
         "ExactCIs.Production.ExactObjective.margin_row_sum",
         "ExactCIs.Production.ExactObjective.diagonal_tensor",
         "ExactCIs.Production.ExactObjective.cell_rejection",
+        "ExactCIs.Production.ExactObjective.upper_mask_cell_rejection",
         "ExactCIs.Production.ExactObjective.pseudo_elimination_at_root",
         "ExactCIs.Production.RationalCell.basis_nonnegative",
         "ExactCIs.Production.RationalCell.basis_positive",
@@ -270,10 +275,10 @@
     }
   ],
   "sha256": {
-    "formal/ExactCIs/Production/AxiomAudit.lean": "e4d80b082c3bddc749bdc0a76ae212effc7308711e165c3b649d64a461cf07f9",
+    "formal/ExactCIs/Production/AxiomAudit.lean": "4d38f046bce0dc748b80a1a5d3e7c823b14091761525bc3350da4d2bf706d0da",
     "formal/ExactCIs/Production/BernsteinRestriction.lean": "9439dc8cd1f94f46d9b8443ae576a6d2bcab98369127a31ebab13e88650331d1",
     "formal/ExactCIs/Production/DyadicReplay.lean": "c9b90db65adca4459d0c86786398fa9aee051d0a12592882d75f18bfd8901ef9",
-    "formal/ExactCIs/Production/ExactObjective.lean": "a79beeda22678f6053e4405a36a0da6e8df9820ce75d0767a78d8c1898cbe0ff",
+    "formal/ExactCIs/Production/ExactObjective.lean": "7c2a8cf200b7732e210e261aa86e2b775b37d56866297238cd76a9d4b90002ae",
     "formal/ExactCIs/Production/FixedNull.lean": "9fb78a89e2f4e2a686218da4091df030e3bcda954c0e38a741981a1de00df589",
     "formal/ExactCIs/Production/OrderedEnvelope.lean": "c3e3a8dbc0d35a583d91ea5a0f7eaf6ab0df33d72470a51856eefc232adcfbc2",
     "formal/ExactCIs/Production/PublicAlgebra.lean": "05c84d3f6075edbf43694e9fefc03e6940ace530c2e5a0562e2f0d66b71251dd",
