@@ -202,7 +202,8 @@ jobs:
             --no-deps exactcis==1.1.0
           "$wheel_python" compare_public_api_identity.py \
             --candidate-python "$wheel_python" \
-            --reference-python "$reference_python"
+            --reference-python "$reference_python" \
+            --allow-score-refinement
 
   sdist-install:
     name: ${{ matrix.python-version == '3.11' && 'Install and smoke-test sdist' || format('Install and smoke-test sdist / Python {0}', matrix.python-version) }}

@@ -5,11 +5,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 _CORPUS_SCRIPT = Path(__file__).with_name("public_api_identity.py")
+_SCORE_INTERVAL = "ci_score_rr_large_anchor"
+_SCORE_POLICY = "compute_rr_with_policy_score"
+# The absolute/relative log-space root tolerance in the legacy comparison.
+_LEGACY_SCORE_LOG_TOL = 2e-12
 
 
 def _capture(interpreter: Path, output: Path) -> dict[str, object]:
@@ -36,21 +41,74 @@ def assert_byte_identical(
     reference: dict[str, object],
     *,
     reference_version: str = "1.1.0",
+    allow_score_refinement: bool = False,
 ) -> None:
-    """Require exact public-result equality against the installed reference."""
+    """Require exact results, with an explicit option for refined score limits."""
     if reference.get("package_version") != reference_version:
         raise AssertionError(
             f"reference interpreter did not report exactcis {reference_version}: "
             f"{reference.get('package_version')!r}"
         )
-    if candidate.get("calls") != reference.get("calls"):
-        candidate_calls = json.dumps(candidate.get("calls"), indent=2, sort_keys=True)
-        reference_calls = json.dumps(reference.get("calls"), indent=2, sort_keys=True)
-        raise AssertionError(
-            "public API differential corpus differs from installed "
-            f"exactcis=={reference_version}\n"
-            f"candidate:\n{candidate_calls}\nreference:\n{reference_calls}"
+    candidate_calls = candidate.get("calls")
+    reference_calls = reference.get("calls")
+    if candidate_calls == reference_calls:
+        return
+    if (
+        allow_score_refinement
+        and isinstance(candidate_calls, list)
+        and isinstance(reference_calls, list)
+        and len(candidate_calls) == len(reference_calls)
+        and all(
+            actual == expected or _score_matches(actual, expected)
+            for actual, expected in zip(candidate_calls, reference_calls)
         )
+    ):
+        return
+    raise AssertionError(
+        "public API differential corpus differs from installed "
+        f"exactcis=={reference_version}\n"
+        f"candidate:\n{json.dumps(candidate_calls, indent=2, sort_keys=True)}\n"
+        f"reference:\n{json.dumps(reference_calls, indent=2, sort_keys=True)}"
+    )
+
+
+def _score_matches(actual: object, expected: object) -> bool:
+    if not isinstance(actual, dict) or not isinstance(expected, dict):
+        return False
+    if actual.keys() != expected.keys():
+        return False
+    name = expected.get("name")
+    if name not in (_SCORE_INTERVAL, _SCORE_POLICY) or actual.get("name") != name:
+        return False
+    if {**actual, "result": None} != {**expected, "result": None}:
+        return False
+    a, b = actual.get("result"), expected.get("result")
+    if name == _SCORE_POLICY:
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            return False
+        if {**a, "lower": None, "upper": None} != {**b, "lower": None, "upper": None}:
+            return False
+        a, b = [a.get("lower"), a.get("upper")], [b.get("lower"), b.get("upper")]
+    if not isinstance(a, list) or not isinstance(b, list) or len(a) != 2 or len(b) != 2:
+        return False
+    if any(
+        not isinstance(item, dict) or item.keys() != {"float_hex"} for item in a + b
+    ):
+        return False
+    try:
+        left, right = (float.fromhex(item["float_hex"]) for item in a)
+        ref_left, ref_right = (float.fromhex(item["float_hex"]) for item in b)
+    except (TypeError, KeyError, ValueError, OverflowError):
+        return False
+    return (
+        0.0 < left < right < math.inf
+        and 0.0 < ref_left < ref_right < math.inf
+        and all(
+            abs(math.log(x) - math.log(y))
+            <= _LEGACY_SCORE_LOG_TOL * max(1.0, abs(math.log(y)))
+            for x, y in ((left, ref_left), (right, ref_right))
+        )
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate-python", type=Path, required=True)
     parser.add_argument("--reference-python", type=Path, required=True)
     parser.add_argument("--reference-version", default="1.1.0")
+    parser.add_argument("--allow-score-refinement", action="store_true")
     args = parser.parse_args(argv)
 
     with TemporaryDirectory(prefix="exactcis-public-api-identity-") as temporary:
@@ -66,11 +125,18 @@ def main(argv: list[str] | None = None) -> int:
         candidate = _capture(args.candidate_python, root / "candidate.json")
         reference = _capture(args.reference_python, root / "reference.json")
     assert_byte_identical(
-        candidate, reference, reference_version=args.reference_version
+        candidate,
+        reference,
+        reference_version=args.reference_version,
+        allow_score_refinement=args.allow_score_refinement,
+    )
+    criterion = (
+        "matches within the legacy score tolerance; other fields are byte-identical"
+        if args.allow_score_refinement
+        else "is byte-identical"
     )
     print(
-        "OK: public API corpus is byte-identical to installed "
-        f"exactcis=={args.reference_version}"
+        f"OK: public API corpus {criterion} against exactcis=={args.reference_version}"
     )
     return 0
 
