@@ -1,11 +1,7 @@
 # Ordered confidence-set hull: specification
 
-Specification for the interval returned by `exact_ci_minlike` and
-`exact_ci_blaker` (programme issue #15). The implementation (issue #16) is
-written against this document; the formal package states and proves the
-real-valued obligations; the Python test suite discharges the floating-point
-obligations. Nothing in this file describes the current implementation. It
-describes what any implementation must satisfy.
+This page describes the contract and current accuracy limits of
+`exact_ci_minlike` and `exact_ci_blaker`.
 
 ## 1. Objects
 
@@ -38,20 +34,17 @@ R2. **Structural endpoints are exact.** If the observed count sits at the lower
     `U == inf` exactly. If the conditional support is a single point, the
     returned interval is `(0.0, inf)` exactly.
 
-R3. **Bounded excess.** Finite endpoints lie outside the ideal endpoints.
-    Define the near-accepted set `A_kappa = { eta : p(eta) >= alpha - kappa }`,
-    where `kappa` is the certification floor: the smallest p-difference the
-    conservative bounds can resolve, set by the documented inflation constant
-    and of order `1e-9 * p`. The log-scale excess of each finite endpoint
-    beyond the closure of `A_kappa` is bounded by
-    `TOL = _ROOT_TOL * max(1.0, |log endpoint|)`, the same parameter-error
-    contract used by the root solvers. Excess relative to the ideal endpoint of
-    `A` itself is additionally bounded by the width of the band on which
-    `|p - alpha| < kappa`, which is `kappa` divided by the local slope of `p`;
-    measured on an exhaustive small-table sweep this totals below `3e-8` on the
-    log scale. A tolerance stated against `A` alone would be unachievable by
-    any finite-precision implementation, which is precisely the ideal-versus-
-    floating distinction this specification exists to keep.
+R3. **Endpoint excess.** The target for a finite endpoint is a log-scale
+    separation of at most `_ROOT_TOL * max(1.0, |log endpoint|)` between an
+    accepted inner witness and an outer frontier. With two support points,
+    MinLike and Blaker both rank the points by their probability masses.
+    The mass of the observed point decreases away from the structural
+    endpoint, so bisection can bracket both continuous and rank-jump limits.
+
+    For larger supports the current floating envelope may stall and return a
+    wider enclosure. An unresolved rank can contribute its entire probability
+    to the upper bound. The inflation factor alone therefore supplies no
+    endpoint excess bound. [Open endpoint work](https://github.com/CheyLoveday/ExactCIs-public/issues/17).
 
 R4. **No search sentinel.** A finite configured search-domain limit is never
     reported as an inferential endpoint. If acceptance persists at the domain
@@ -109,24 +102,15 @@ E4. **Membership-agnostic bounds.** For Blaker ordering the membership set
     uncertain contributes its full upper mass bound to the region's `p` upper
     bound and nothing to any lower bound.
 
-E5. **Convergence without a stated rate.** The region bounds must converge to
-    `p` as the region shrinks. First-order convergence is expected and
-    sufficient; no faster rate may be claimed without a separate proof.
+E5. **Resolution of membership.** A shrinking region can still contain an
+    unresolved rank comparison. A certified accuracy claim requires a measured
+    gap to an accepted witness or separate evidence resolving that comparison.
 
-## 5. Division of assurance
+## 5. Assurance
 
-A formal-assurance layer, tracked separately in the post-1.0.0 programme and
-**not present in this repository**, is the intended home for the real-valued
-obligations: the accepted-set and hull definitions, soundness of the envelope
-bounds under exact arithmetic, that outward-certified rejection plus
-accepted-point extension yields an interval satisfying R1, and refinement
-convergence (E5). Until that layer exists, those obligations are stated here as
-specification, not as discharged proof. Python certifies today: binary64 evaluation, the `nextafter` tie
-policy, the inflation margin against dense sampling (E2), structural endpoint
-exactness (R2), sentinel behaviour (R4), budget behaviour (R5), and agreement
-with external references within the declared compatibility tolerance, which for
-finite `exact2x2` endpoints is approximately `1e-6` combined absolute and
-relative, reflecting the known tie-policy difference.
+The Lean production library contains real-valued envelope and hull component
+lemmas. The release evidence describes their correspondence to the Python
+implementation and the remaining numerical bounds. [Formal verification](formal-verification.md)
 
 ## 6. Registry wording
 

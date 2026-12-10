@@ -137,3 +137,18 @@ def test_singleton_support_returns_full_set() -> None:
     lower, upper = exact_ci_minlike(0, 0, 0, 1000, 0.05, design=CASE_CONTROL)
     assert lower == 0.0
     assert math.isinf(upper)
+
+
+@pytest.mark.parametrize("solver", [exact_ci_minlike, exact_ci_blaker])
+@pytest.mark.parametrize("alpha", [0.05, 0.8])
+def test_two_point_hull_brackets_continuous_and_rank_jump_limits(solver, alpha):
+    lower, upper = solver(0, 1, 1, 0, alpha, design=CASE_CONTROL)
+    reciprocal_lower, reciprocal_upper = solver(1, 0, 0, 1, alpha, design=CASE_CONTROL)
+
+    # The observed mass is 1 / (1 + theta). The other mass leaves the
+    # inclusive rank mask when their ratio exceeds 1 + 1e-10.
+    endpoint = max((1.0 - alpha) / alpha, 1.0 + 1e-10)
+    assert lower == 0.0
+    assert math.isinf(reciprocal_upper)
+    assert endpoint <= upper <= endpoint * (1.0 + 8e-12)
+    assert (1.0 - 8e-12) / endpoint <= reciprocal_lower <= 1.0 / endpoint

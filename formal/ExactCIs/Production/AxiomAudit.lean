@@ -64,6 +64,7 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ExactObjective.margin_row_sum
 #print axioms ExactCIs.Production.ExactObjective.diagonal_tensor
 #print axioms ExactCIs.Production.ExactObjective.cell_rejection
+#print axioms ExactCIs.Production.ExactObjective.reject_from_upper_mask_tensor
 #print axioms ExactCIs.Production.ExactObjective.pseudo_elimination_at_root
 #print axioms ExactCIs.Production.FixedNull.constant_mul_mod
 #print axioms ExactCIs.Production.FixedNull.cancellation_coefficient
