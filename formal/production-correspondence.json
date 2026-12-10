@@ -281,7 +281,7 @@
     "src/exactcis/inference/odds_ratio/wald.py": "d1cf5894a1eee70535d1f733541b082c794d8927ffc37fee96d5ae1599eeeff9",
     "src/exactcis/inference/relative_risk/score.py": "ae92c4a064cd9015566c50151011c66e5571432009f0828aade88ea4590a58e1",
     "src/exactcis/inference/relative_risk/wald.py": "dc8f0c749011a470c37921427c0d9b672fb29263dd9bd3cc311a8fad0d13c2be",
-    "tests/regressions/test_ordered_hull.py": "f771aa427aa9e442499dafdb797471f098f25456ed385cd9ffcee6c177646c0a",
+    "tests/regressions/test_ordered_hull.py": "146a76caf66f987f74b577d493e06a613fa0887c5d30f98d4ab7140cf3c5c685",
     "tests/test_pooled.py": "6d60d1467e3b86800a5b02260da005d7a12bba9b8c84f603248b57a31f5e27c6",
     "tests/test_rr_score.py": "b3e06aca4ce5ef5c1b531baa805729814f68e47ad0f776bce8dd53cc4fd3ac2a",
     "tests/test_wald.py": "5a008e094c9e39ab6121123e9078266fe026c2e54aa62af2a58da284a80da8f9",
