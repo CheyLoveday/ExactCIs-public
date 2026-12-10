@@ -287,6 +287,31 @@ theorem cell_rejection (m n : ℕ) (c : ℕ → ℕ → ℤ) (p : List Bool)
     obtain ⟨h₀, h₁⟩ := highEdge (corners.2 equal)
     exact ⟨by exact_mod_cast h₀, by exact_mod_cast h₁⟩
 
+/-- Connect a negative upper-mask tensor to rejection of the inclusive event.
+The tensor identity uses the same compact normalizer as the probability sum. -/
+theorem reject_from_upper_mask_tensor {ι : Type*} (space : Finset ι)
+    (mass difference : ι → ℝ) (excluded : ι → Bool)
+    (hm : ∀ i ∈ space, 0 ≤ mass i)
+    (hout : ∀ i ∈ space, excluded i = true → 0 < difference i)
+    {s q alpha scale value : ℝ} (hs : 0 < s) (hs' : s < 1)
+    (hq : q ∈ Set.Icc (0 : ℝ) 1) (m : ℕ) (hscale : 0 < scale)
+    (identity : value = scale *
+      ((∑ i ∈ space.filter (fun i => excluded i = false), mass i) -
+        alpha * compactDenominator s q ^ m))
+    (negative : value < 0) :
+    (∑ i ∈ space.filter (fun i => difference i ≤ 0), mass i) /
+      compactDenominator s q ^ m < alpha := by
+  have hz : 0 < compactDenominator s q ^ m :=
+    pow_pos (compact_denominator_pos hs hs' hq.1 hq.2) _
+  have hupper := upper_mask_dominates space mass difference excluded hm hout
+  have hdiff :
+      (∑ i ∈ space.filter (fun i => excluded i = false), mass i) -
+        alpha * compactDenominator s q ^ m < 0 := by
+    by_contra! h
+    exact (not_lt_of_ge (identity.symm ▸ mul_nonneg hscale.le h)) negative
+  apply (div_lt_iff₀ hz).mpr
+  exact hupper.trans_lt (sub_neg.mp hdiff)
+
 /-- A pseudo-remainder elimination step multiplies the old remainder
 by the positive absolute leading coefficient at a zero of the divisor.
 The sign flip is applied only at the end of the division. -/

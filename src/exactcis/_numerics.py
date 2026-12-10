@@ -816,10 +816,9 @@ def _ordered_interval_with_mle(
     ``docs_md/ordered_hull_specification.md``: a region is excluded only by a
     certified upper bound of ``p`` below ``alpha``; acceptance by direct
     evaluation only ever extends the interval outward; finite endpoint excess is
-    bounded by the shared ``_ROOT_TOL`` parameter-error contract beyond the
-    closure of the near-accepted set; structural endpoints are exact; and
-    failure to certify within budget raises rather than returning a best-effort
-    interval.
+    measured using the separation of the best accepted point and the outer
+    frontier. Rank ambiguity can stall the general envelope before that gap
+    reaches the target. Structural endpoints follow the conditional support.
     """
     n1, n0, events = a + b, c + d, a + c
     support_lower, support_upper = support_bounds(n1, n0, events)
@@ -848,15 +847,9 @@ def _ordered_interval_with_mle(
     margins = prepare_margins(n1, n0, events)
 
     point = conditional_mle(a, b, c, d, prepared=margins)
-    # For boundary observations the likelihood supremum sits at an extended
-    # endpoint, and the acceptance probe below must be taken beyond every
-    # ordering breakpoint, all of which lie within the range of the adjacent
-    # log ratios. A fixed proxy of +/-36 is not sufficient for extreme margins
-    # whose ratios exceed it, and previously produced a false "below alpha at
-    # its likelihood maximum" refusal on valid tables.
-    # Adjacent masses tie exactly at t = -r_k, so every mass-ordering change
-    # lies in [-r_first, -r_last] and a probe beyond that span sees the frozen
-    # limiting ordering.
+    # For boundary observations probe near the likelihood supremum, where the
+    # observed support point dominates. A fixed +/-36 can be too close to the
+    # mass ties for extreme margins. The probe is checked before it is used.
     ratios = margins._ratios
     below_all = min(-36.0, -(ratios[0] if ratios else 0.0) - 5.0)
     above_all = max(36.0, -(ratios[-1] if ratios else 0.0) + 5.0)
@@ -902,6 +895,29 @@ def _ordered_interval_with_mle(
             method=ordering,
         )
 
+    if width == 2:
+        # Both rankings equal the individual masses on two support points.
+        # Away from the structural endpoint the observed mass decreases
+        # monotonically. The other point can leave the inclusive mask once.
+        # The p-value thus decreases through a single crossing or rank jump.
+        direction = 1 if a == support_lower else -1
+        inner = center
+        outer = direction * _LOG_LIMIT
+        if accepted(outer):
+            raise NumericalError(
+                "unable to bracket the two-point hull", method=ordering
+            )
+        while abs(outer - inner) > _ROOT_TOL * max(1.0, abs(outer)):
+            middle = 0.5 * (inner + outer)
+            if accepted(middle):
+                inner = middle
+            else:
+                outer = middle
+        endpoint = exp_parameter(outer)
+        if direction > 0:
+            return 0.0, math.nextafter(endpoint, math.inf), point
+        return math.nextafter(endpoint, 0.0), math.inf, point
+
     def reduce_frontier(
         inner: float, outer: float, direction: int, budget: _HullBudget, depth: int
     ) -> float:
@@ -945,18 +961,8 @@ def _ordered_interval_with_mle(
 
         Invariant: every parameter strictly beyond ``frontier`` in this
         direction is certified rejected, and ``best`` is an accepted point (or
-        the conservative inner edge of an unresolvable zone, which only widens
-        the result). Terminates when the remaining gap meets the shared
-        parameter-error contract, or conservatively at the frontier when the
-        gap consists entirely of near-accepted parameters below the
-        certification floor.
-
-        Beyond the search limit no acceptance is possible once the limit itself
-        is rejected: all ordering breakpoints lie within the range of the
-        adjacent log ratios, whose magnitude is far below the limit for any
-        validated table, and beyond the last breakpoint the p-value reduces to
-        a fixed tail probability, monotone in the parameter by stochastic
-        ordering.
+        a direct p-value evaluation). The outer frontier is retained when the
+        current bound cannot resolve membership near it.
         """
         limit = _LOG_LIMIT if direction > 0 else -_LOG_LIMIT
         # Structural extension per specification R4: if acceptance persists at
@@ -990,11 +996,9 @@ def _ordered_interval_with_mle(
             if reduced != frontier:
                 frontier = reduced
                 continue
-            # No progress: the region abutting the frontier is a near-accepted
-            # zone below the certification floor. Probe once just inside; if
-            # even that is not accepted, return the frontier. Containment is
-            # preserved and the excess is bounded by the width of the
-            # near-accepted zone, per the specification.
+            # Probe for an accepted point near the retained frontier. If
+            # membership remains unresolved, the wider enclosure has no
+            # certificate of the endpoint gap.
             step = _ROOT_TOL * max(1.0, abs(frontier))
             inside = frontier - direction * step
             if accepted(inside):

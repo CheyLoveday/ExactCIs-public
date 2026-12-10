@@ -1,13 +1,15 @@
 """Executable checks of the source expressions at the exact proof boundaries."""
 
+import json
+from dataclasses import asdict
 from fractions import Fraction
 from math import comb, prod
 
 import pytest
 
-from exactcis import Design
+from exactcis import Design, exact_ci_boschloo
 from exactcis._unconditional import global_hull as hull
-from tests.unconditional import _cell_lanes, _oracle, _tensor_reference
+from tests.unconditional import _cell_lanes, _oracle, _replay, _tensor_reference
 
 
 def _curve(row, value):
@@ -111,3 +113,27 @@ def test_exact_upper_objective_matches_compact_probability(table, direction):
                     p = _oracle.mask_probability(n1, n0, upper_mask, psi, q)
                     z = (1 - s) * (1 - q) + s * q
                     assert actual == scale * z**n1 * level.denominator * (p - level)
+
+
+def test_rebuild_installed_production_traces() -> None:
+    packet = json.loads(
+        (_replay.FIXTURE_DIRECTORY / "production_trace_v1.json").read_text()
+    )
+    design = Design(packet["design"])
+    alpha = float.fromhex(packet["alpha_hex"])
+    exact_alpha = Fraction.from_float(alpha)
+    tolerance = Fraction(packet["endpoint_excess"])
+    assert exact_alpha == Fraction(packet["alpha_rational"])
+    for record in packet["records"]:
+        table = tuple(record["table"])
+        certificate = hull.construct(table, design, exact_alpha, tolerance)
+        bounds = hull.replay(table, design, exact_alpha, tolerance, certificate)
+        assert (
+            json.loads(json.dumps(asdict(certificate), default=str))
+            == record["certificate"]
+        )
+        assert (
+            json.loads(json.dumps(asdict(bounds), default=str)) == record["exact_hull"]
+        )
+        endpoints = exact_ci_boschloo(*table, alpha, design=design)
+        assert [value.hex() for value in endpoints] == record["binary64"]

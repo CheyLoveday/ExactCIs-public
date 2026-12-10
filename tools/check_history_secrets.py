@@ -87,7 +87,7 @@ ORACLE_PACKET_HISTORICAL_LINE_DIGESTS = {
 # bytes and every unreviewed path still take the ordinary detector path.
 REFERENCE_METADATA_DIGESTS = {
     "formal/production-correspondence.json": (
-        "8cf7c6e8-1f1041ce-430ae14b-32292c09-5ba8abb0-d20834a9-42fc4a51-ad521f03"
+        "73cd8401-df7dcf4c-fba24674-e9d269c2-831195b3-49a0c9e1-8461ba3e-09b77c1b"
     ),
     "formal/lake-manifest.json": (
         "a0848819-0adb50a7-b14e9293-24e86d9f-aa83cdac-3b282278-d778cbcc-50c21090"
@@ -101,6 +101,9 @@ REFERENCE_METADATA_DIGESTS = {
 }
 REFERENCE_METADATA_HISTORICAL_DIGESTS = {
     "formal/production-correspondence.json": (
+        "8ffddd34-54efcdc2-1abed1e8-d9512a69-0d3baf8d-6d4b9736-91259041-e8175042",
+        "1644f14c-94ee5106-306a7758-8d46106d-4a199913-9685449e-c705e3b0-7483e236",
+        "8cf7c6e8-1f1041ce-430ae14b-32292c09-5ba8abb0-d20834a9-42fc4a51-ad521f03",
         "306d29b0-74cbe495-a6790de9-fd9e364a-5218fd18-b3ea46b0-609c4a65-5692be5c",
     ),
     "formal/lake-manifest.json": (

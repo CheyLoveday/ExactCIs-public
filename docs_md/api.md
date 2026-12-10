@@ -74,6 +74,25 @@ assert result.lower <= result.point <= result.upper
 print(result.method, result.point, result.lower, result.upper)
 ```
 
+### Processing multiple tables
+
+Call the policy function once per table. Keep the input identifier alongside
+each result or failure so you can inspect or retry a refused row.
+
+```python
+from exactcis import Design, ExactCIsError, compute_or_with_policy
+
+tables = {"study-a": (12, 5, 8, 10), "study-b": (5, 11, 7, 14)}
+results, refusals = {}, {}
+for study, table in tables.items():
+    try:
+        results[study] = compute_or_with_policy(
+            *table, design=Design.CASE_CONTROL_FIXED_MARGIN
+        )
+    except ExactCIsError as exc:
+        refusals[study] = str(exc)
+```
+
 ### `compute_rr_with_policy`
 
 Accepts one independent-group table under `COHORT_BINOMIAL` (risk ratio) or
