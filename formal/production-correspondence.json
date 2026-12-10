@@ -123,7 +123,8 @@
       ],
       "tests": [
         "tests/unconditional/test_correspondence_components.py:test_exact_upper_objective_matches_compact_probability",
-        "tests/unconditional/test_packaged_global_hull.py:test_packaged_hull_matches_all_independent_topology_fixtures"
+        "tests/unconditional/test_packaged_global_hull.py:test_packaged_hull_matches_all_independent_topology_fixtures",
+        "tests/unconditional/test_correspondence_components.py:test_runtime_rejection_trace_matches_independent_bernstein_controls"
       ]
     },
     {
@@ -138,7 +139,8 @@
         "src/exactcis/_unconditional/global_hull.py:_within",
         "src/exactcis/_unconditional/global_hull.py:_replay",
         "src/exactcis/_unconditional/global_hull.py:outward_binary64",
-        "src/exactcis/_unconditional/global_hull.py:certified_hull"
+        "src/exactcis/_unconditional/global_hull.py:certified_hull",
+        "src/exactcis/_unconditional/global_hull.py:Limits.__post_init__"
       ],
       "lean": [
         "ExactCIs.Production.DyadicReplay.cursor_checked",
@@ -164,7 +166,8 @@
         "tests/unconditional/test_packaged_global_hull.py:test_neutral_observation_certifies_full_domain",
         "tests/unconditional/test_packaged_global_hull.py:test_replay_rejects_incomplete_partitions_and_changed_witnesses",
         "tests/unconditional/test_packaged_global_hull.py:test_construction_and_replay_share_one_arithmetic_budget",
-        "tests/unconditional/test_packaged_global_hull.py:test_binary64_rounding_is_outward_and_spends_the_same_excess_budget"
+        "tests/unconditional/test_packaged_global_hull.py:test_binary64_rounding_is_outward_and_spends_the_same_excess_budget",
+        "tests/unconditional/test_packaged_global_hull.py:test_nuisance_refinement_recovers_previously_refused_hulls"
       ]
     },
     {
@@ -216,12 +219,16 @@
         "ExactCIs.Production.ScoreRoot.scales_discriminant",
         "ExactCIs.Production.ScoreRoot.feasible_clamp",
         "ExactCIs.Production.ScoreRoot.additive_discriminant",
-        "ExactCIs.Production.ScoreRoot.table_root"
+        "ExactCIs.Production.ScoreRoot.table_root",
+        "ExactCIs.Production.ScoreRoot.all_event_lower",
+        "ExactCIs.Production.ScoreRoot.all_event_upper"
       ],
       "tests": [
         "tests/test_rr_score.py:test_score_statistic_matches_defining_equation",
         "tests/test_rr_score.py:test_score_interval_matches_r_propcis_oracle",
-        "tests/test_rr_score.py:test_score_boundary_cartesian_product"
+        "tests/test_rr_score.py:test_score_boundary_cartesian_product",
+        "tests/test_rr_score.py:test_all_event_score_interval_resolves_narrow_limits",
+        "tests/test_rr_score.py:test_all_event_score_reciprocity_and_nesting"
       ]
     },
     {
@@ -255,7 +262,7 @@
     }
   ],
   "sha256": {
-    "formal/ExactCIs/Production/AxiomAudit.lean": "98d6263e8e771e9fca3afd0dfa378cce5a046b69d3f12b5b03886d8c467cc66d",
+    "formal/ExactCIs/Production/AxiomAudit.lean": "468d25ac81b207fab413c7a9b943cbc7abec825ffe8c7d2abd99175adbfad4f7",
     "formal/ExactCIs/Production/BernsteinRestriction.lean": "9439dc8cd1f94f46d9b8443ae576a6d2bcab98369127a31ebab13e88650331d1",
     "formal/ExactCIs/Production/DyadicReplay.lean": "c9b90db65adca4459d0c86786398fa9aee051d0a12592882d75f18bfd8901ef9",
     "formal/ExactCIs/Production/ExactObjective.lean": "d9b05d01abd7272233792be399b567a9ea68408bb54888c3f876d18bc7a1f7da",
@@ -263,20 +270,20 @@
     "formal/ExactCIs/Production/OrderedEnvelope.lean": "c3e3a8dbc0d35a583d91ea5a0f7eaf6ab0df33d72470a51856eefc232adcfbc2",
     "formal/ExactCIs/Production/PublicAlgebra.lean": "05c84d3f6075edbf43694e9fefc03e6940ace530c2e5a0562e2f0d66b71251dd",
     "formal/ExactCIs/Production/RationalCell.lean": "bf08cd8fc20a94b4bfc41af81dab265a2c80ba5cf1b38a89d84f493e1843a3b3",
-    "formal/ExactCIs/Production/ScoreRoot.lean": "13164828b9a44e682c9bb54066a280095269cd033aeab823a968c7073a1bf0bc",
+    "formal/ExactCIs/Production/ScoreRoot.lean": "81744db49dcbf7949e682b97bf655c98c638189c9991ad4b4e4956d4e2e9a03d",
     "src/exactcis/_numerics.py": "22aa1d5aaaddd28974a812f03739cb459c18d0a082d6ec2768febdcba35081ab",
     "src/exactcis/_unconditional/fixed_null.py": "74a3d95c6e8f75c3a1e59c6948b379006285fa44e4904c47c86d155d47d31f70",
-    "src/exactcis/_unconditional/global_hull.py": "b713d8e6060817ef611186481365697e0de5b6e165a884e928f2cf7a0802a932",
+    "src/exactcis/_unconditional/global_hull.py": "afe6524e42fdf72b3f6062ab575a13b137e369fcdd50fe3d20c8441313e6d250",
     "src/exactcis/estimation/__init__.py": "17846e34f66b3fe2ef9535a4aed5b45334cce9ce27a132db85e549e00d3230f9",
     "src/exactcis/inference/odds_ratio/wald.py": "d1cf5894a1eee70535d1f733541b082c794d8927ffc37fee96d5ae1599eeeff9",
-    "src/exactcis/inference/relative_risk/score.py": "53a7df6e07e8e9c1dd627d4a62fa06411cdb0e973afa9a68851b0d5185086f73",
+    "src/exactcis/inference/relative_risk/score.py": "ae92c4a064cd9015566c50151011c66e5571432009f0828aade88ea4590a58e1",
     "src/exactcis/inference/relative_risk/wald.py": "dc8f0c749011a470c37921427c0d9b672fb29263dd9bd3cc311a8fad0d13c2be",
     "tests/regressions/test_ordered_hull.py": "f771aa427aa9e442499dafdb797471f098f25456ed385cd9ffcee6c177646c0a",
     "tests/test_pooled.py": "6d60d1467e3b86800a5b02260da005d7a12bba9b8c84f603248b57a31f5e27c6",
-    "tests/test_rr_score.py": "d85f3132c42c81f86f7f4b1dfe1c08db74b40cd2a28fe522a89c866d70f9a08d",
+    "tests/test_rr_score.py": "b3e06aca4ce5ef5c1b531baa805729814f68e47ad0f776bce8dd53cc4fd3ac2a",
     "tests/test_wald.py": "5a008e094c9e39ab6121123e9078266fe026c2e54aa62af2a58da284a80da8f9",
-    "tests/unconditional/test_correspondence_components.py": "06e5011da63f761b92dce9b9d508d119ffd3063169b4d8cc3402f35ef05fabf3",
+    "tests/unconditional/test_correspondence_components.py": "807498dd9dcd44890b87663cbb629fb38209c7a05c48ee0f96b0d5a9c361d02e",
     "tests/unconditional/test_packaged_fixed_null.py": "b6edd6e2b1f6f4f85089fd3eecc7a86158e0180bd6a1a682bcbec3129da51d35",
-    "tests/unconditional/test_packaged_global_hull.py": "e156e8ee6d1da9d6f0af2fbc742e52bd952c647580c68617949a54b894bfbea0"
+    "tests/unconditional/test_packaged_global_hull.py": "57901f0266a85b268259526cede65e93809d5c284444ef82943cfb8866875548"
   }
 }

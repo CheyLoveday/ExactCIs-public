@@ -74,7 +74,7 @@ _BOSCHLOO_COEFFICIENT_BITS: Final = 4096
 _BOSCHLOO_WORK: Final = 8_000_000
 _BOSCHLOO_EFFECT_CELLS: Final = 200
 _BOSCHLOO_EFFECT_DEPTH: Final = 40
-_BOSCHLOO_NUISANCE_DEPTH: Final = 10
+_BOSCHLOO_NUISANCE_DEPTH: Final = 12
 
 
 def support_width(n1: int, n0: int, events: int) -> int:

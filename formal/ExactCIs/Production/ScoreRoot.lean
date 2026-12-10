@@ -2,7 +2,7 @@ import ExactCIs.Production.PublicAlgebra
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Analysis.Real.Sqrt
 
-/-! Exact selection and feasibility of the Koopman–Nam smaller root. -/
+/-! Exact selection and feasibility of the Koopman–Nam roots. -/
 
 namespace ExactCIs.Production.ScoreRoot
 
@@ -110,5 +110,30 @@ theorem table_root (a b c d r : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c
   refine ⟨?_, smaller_root_feasible (mul_pos hr hn) (add_nonneg ha hc) hsn hs hp
     (feasible_cap_sign a b c d r hb hd hr), smaller_root (mul_pos hr hn) hs hp⟩
   exact PublicAlgebra.score_root_equation hs hp.ne'
+
+/-- With every observation an event, the lower endpoint lies below one
+and solves the squared score using risks `(r, 1)`. -/
+theorem all_event_lower {n z₂ : ℝ} (hn : 0 < n) (hz : 0 < z₂) :
+    let r := 1 - z₂ / (n + z₂)
+    r ∈ Set.Ioo (0 : ℝ) 1 ∧ n * (r⁻¹ - 1) = z₂ := by
+  dsimp only
+  have hsum := add_pos hn hz
+  have hratio : 1 - z₂ / (n + z₂) = n / (n + z₂) := by
+    rw [← div_self hsum.ne', ← sub_div, add_sub_cancel_right]
+  rw [hratio]
+  refine ⟨⟨div_pos hn hsum, (div_lt_one hsum).2 (lt_add_of_pos_right n hz)⟩, ?_⟩
+  rw [inv_div]
+  field_simp
+  ring
+
+/-- With every observation an event, the upper endpoint lies above one
+and solves the squared score using risks `(1, 1/r)`. -/
+theorem all_event_upper {n z₂ : ℝ} (hn : 0 < n) (hz : 0 < z₂) :
+    let r := 1 + z₂ / n
+    1 < r ∧ n * (r - 1) = z₂ := by
+  dsimp only
+  refine ⟨lt_add_of_pos_right 1 (div_pos hz hn), ?_⟩
+  field_simp
+  ring
 
 end ExactCIs.Production.ScoreRoot

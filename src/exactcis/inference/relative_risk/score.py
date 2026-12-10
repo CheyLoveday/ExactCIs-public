@@ -207,6 +207,14 @@ def ci_score_rr(
     alpha = validate_alpha(alpha)
     if a == 0 and c == 0:
         return 0.0, math.inf
+    if b == 0 and d == 0:
+        # With both rows all events, the constrained risks are (ratio, 1)
+        # below one and (1, 1/ratio) above one. The squared score is
+        # a * (1/ratio - 1) below one and c * (ratio - 1) above one.
+        # Solve directly to resolve intervals narrower than the log-root
+        # tolerance. Subtract the lower decrement after computing it.
+        squared = normal_quantile(alpha / 2.0) ** 2
+        return 1.0 - squared / (a + squared), 1.0 + squared / c
     critical = normal_quantile(1.0 - alpha / 2.0)
     lower = 0.0 if a == 0 else _invert_score(a, b, c, d, critical, side="lower")
     upper = math.inf if c == 0 else _invert_score(a, b, c, d, -critical, side="upper")

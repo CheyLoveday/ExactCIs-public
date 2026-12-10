@@ -10,10 +10,10 @@ from fractions import Fraction
 
 import pytest
 
-from exactcis import Design, NumericalError
+from exactcis import Design, NumericalError, exact_ci_boschloo
 from exactcis._capability import _BOSCHLOO_ENDPOINT_EXCESS
 from exactcis._unconditional import global_hull
-from tests.unconditional import _algebraic, _replay
+from tests.unconditional import _algebraic, _oracle, _replay
 
 _DESIGN = Design.COHORT_BINOMIAL
 _ALPHA = Fraction(1, 10)
@@ -114,6 +114,30 @@ def test_hull_has_two_finite_endpoints_for_balanced_table() -> None:
     lo, hi = global_hull.outward_binary64(hull, _TOLERANCE)
     assert 0 < lo < 1 < hi < math.inf
     assert lo <= 1 / hi
+
+
+@pytest.mark.parametrize(
+    ("table", "alpha", "odds", "q"),
+    [
+        ((0, 3, 2, 1), 0.05, Fraction("3.194"), Fraction(45, 128)),
+        ((2, 2, 1, 0), 0.10, Fraction("14.391"), Fraction(7, 64)),
+    ],
+)
+def test_nuisance_refinement_recovers_previously_refused_hulls(
+    table: tuple[int, int, int, int], alpha: float, odds: Fraction, q: Fraction
+) -> None:
+    a, b, c, d = table
+    n1, n0 = a + b, c + d
+    level = Fraction.from_float(alpha) / 2
+    # Independent product-binomial witnesses place this OR in the ideal set.
+    # The all-failure outcome gives the greater-side witness at q = 0.
+    greater = _oracle.rejection_mask(n1, n0, (a, c), odds, "greater")
+    less = _oracle.rejection_mask(n1, n0, (a, c), odds, "less")
+    assert _oracle.mask_probability(n1, n0, greater, odds, Fraction(0)) >= level
+    assert _oracle.mask_probability(n1, n0, less, odds, q) >= level
+    lower, upper = exact_ci_boschloo(*table, alpha, design=_DESIGN)
+    assert lower == 0.0
+    assert 0 <= Fraction.from_float(upper) - odds <= _TOLERANCE
 
 
 def test_replay_rejects_incomplete_partitions_and_changed_witnesses() -> None:

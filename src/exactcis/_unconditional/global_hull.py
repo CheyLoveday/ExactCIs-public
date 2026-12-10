@@ -55,7 +55,7 @@ class Limits:
             raise ValueError("global partition limits must be exact integers")
         if not 0 <= self.effect_depth <= 60 or not 1 <= self.cells <= 2048:
             raise ValueError("unsupported global effect budget")
-        if not 0 <= self.nuisance_depth <= 10:
+        if not 0 <= self.nuisance_depth <= _BOSCHLOO_NUISANCE_DEPTH:
             raise ValueError("unsupported nuisance subdivision budget")
 
 

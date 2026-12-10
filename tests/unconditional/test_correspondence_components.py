@@ -7,7 +7,7 @@ import pytest
 
 from exactcis import Design
 from exactcis._unconditional import global_hull as hull
-from tests.unconditional import _oracle
+from tests.unconditional import _cell_lanes, _oracle, _tensor_reference
 
 
 def _curve(row, value):
@@ -20,6 +20,58 @@ def _curve(row, value):
 
 def _basis_scale(degree):
     return prod(comb(degree, i) for i in range(degree + 1))
+
+
+def _dyadic_interval(path):
+    denominator = 2 ** len(path)
+    index = int(path or "0", 2)
+    return Fraction(index, denominator), Fraction(index + 1, denominator)
+
+
+def test_runtime_rejection_trace_matches_independent_bernstein_controls():
+    table = (1, 0, 0, 2)
+    design = Design.COHORT_BINOMIAL
+    alpha = Fraction.from_float(0.1)
+    tolerance = Fraction(1, 1000)
+    n1, n0 = 1, 2
+    degree = n1, n1 + n0
+    level = alpha / 2
+    certificate = hull.construct(table, design, alpha, tolerance)
+    model = hull._Model(table, design, alpha, hull.Limits())
+    scale = level.denominator * _basis_scale(n1) * _basis_scale(n1 + n0)
+    checked_split_cover = False
+
+    for cell in certificate.cells:
+        lo, hi = _dyadic_interval(cell.path)
+        rejection = cell.rejection
+        if rejection is None or lo == 0 or hi == 1:
+            continue
+        # Rebuild the closed-cell mask and restricted objective from power
+        # coefficients, independently of the runtime integer transforms.
+        direction = rejection.direction
+        family = _cell_lanes.comparisons(n1, n0, (1, 0), direction)
+        _, mask = _cell_lanes.bands(n1, n0, family, (lo, hi), direction)
+        objective = _tensor_reference.objective(n1, n0, mask, level)
+        rows = model.upper_objective(cell.path, direction)
+        cursor = Fraction(0)
+        for path in rejection.cover:
+            qlo, qhi = _dyadic_interval(path)
+            assert qlo == cursor
+            cursor = qhi
+            expected = _tensor_reference.controls(objective, degree, (lo, hi, qlo, qhi))
+            leaf_scale = scale * 2 ** (n1 * len(cell.path) + (n1 + n0) * len(path))
+            actual = tuple(hull._restrict(row, path, model.work) for row in rows)
+            assert actual == tuple(
+                tuple(value * leaf_scale for value in row) for row in expected
+            )
+            assert all(value <= 0 for row in expected for value in row)
+            assert all(expected[i][j] < 0 for i in (0, -1) for j in (0, -1))
+        assert cursor == 1
+        checked_split_cover |= len(rejection.cover) > 1
+
+    assert checked_split_cover
+    checked = hull.replay(table, design, alpha, tolerance, certificate)
+    assert checked.kind == "hull"
 
 
 @pytest.mark.parametrize("table", [(1, 0, 0, 1), (1, 1, 1, 2), (0, 4, 2, 2)])
