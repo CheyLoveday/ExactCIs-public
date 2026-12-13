@@ -21,6 +21,11 @@ def test_timing_evidence_wheel_checksum_allowlist_is_exact() -> None:
 
     assert history_gate._allowed_reference_revision(path, known)
     assert not history_gate._allowed_reference_revision(path, unknown)
+    tool = "tools/check_history_secrets.py"
+    line = f'"{history_gate.CANDIDATE_WHEEL}",'
+    assert history_gate._allowed_reference_revision(tool, line)
+    assert not history_gate._allowed_reference_revision(path, line)
+    assert not history_gate._allowed_reference_revision(tool, line.replace("d", "e"))
 
 
 @pytest.mark.parametrize(
@@ -41,6 +46,11 @@ def test_jss_release_provenance_allowlist_is_exact(path: str, line: str) -> None
 
     assert history_gate._allowed_reference_revision(path, line)
     assert not history_gate._allowed_reference_revision(path, unknown)
+    tool = "tools/check_history_secrets.py"
+    line = f'"{history_gate.CANDIDATE_WHEEL}",'
+    assert history_gate._allowed_reference_revision(tool, line)
+    assert not history_gate._allowed_reference_revision(path, line)
+    assert not history_gate._allowed_reference_revision(tool, line.replace("d", "e"))
     assert not history_gate._allowed_reference_revision("replication/other.py", line)
 
 

@@ -19,3 +19,4 @@
 /tests/test_pooled.py text eol=lf
 /tests/test_rr_score.py text eol=lf
 /tests/test_wald.py text eol=lf
+docs_md/evidence/ordered-width-1.2.1.json text eol=lf

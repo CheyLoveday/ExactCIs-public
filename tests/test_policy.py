@@ -126,3 +126,23 @@ def test_fixed_margin_policy_preserves_validation_and_dispatch_order() -> None:
             design=Design.CASE_CONTROL_FIXED_MARGIN,
             method="conditional",
         )
+
+
+@pytest.mark.parametrize("table", [(0, 3, 0, 4), (3, 0, 4, 0)])
+def test_empty_column_interval_and_point_estimate_contracts(table) -> None:
+    import exactcis as x
+
+    fixed = Design.CASE_CONTROL_FIXED_MARGIN
+    for key in ("conditional", "midp", "minlike", "blaker"):
+        direct = getattr(x, "exact_ci_" + key)
+        assert direct(*table, design=fixed) == (0, math.inf)
+        with pytest.raises(NonIdentifiableError):
+            compute_or_with_policy(*table, design=fixed, method=key)
+    for design in (Design.COHORT_BINOMIAL, Design.CROSS_SECTIONAL):
+        assert x.exact_ci_boschloo(*table, 0.05, design=design) == (0, math.inf)
+        for direct in (x.ci_wald, x.ci_wald_haldane):
+            with pytest.raises(NonIdentifiableError):
+                direct(*table, design=design)
+        for key in ("wald", "wald_haldane", "boschloo"):
+            with pytest.raises(NonIdentifiableError):
+                compute_or_with_policy(*table, design=design, method=key)

@@ -298,6 +298,31 @@ exercise Python control flow, floating-point library calls, budget refusal and
 packaging. The audit does not imply a universal refinement theorem for Python
 or the platform math library.
 
+### Corrective 1.2.1 acceptance contract
+
+The corrective edition retains the 1.2.0 statistical definitions, default
+methods, sampling designs and refusal semantics. Qualification requires
+independent reference replay and adversarial checks of the changed numerical
+paths, source correspondence, Lean 4.35 component checks, installed artifact
+tests and protected release qualification. Historical odProof receipts remain
+bound to the revisions they checked. A new checker result requires its own
+receipt. No new formal result follows from a matching numerical example.
+
+* MinLike and Blaker return numerical hulls. The general rank-transition,
+  containment and tightness argument remains [open](https://github.com/CheyLoveday/ExactCIs-public/issues/17).
+  Endpoint refinement alone cannot bound the contribution of an uncertain
+  rank by an arbitrarily small amount.
+* The Boschloo claim concerns the event of **returning and missing** under
+  the stated product-binomial design. Runtime certificates can refuse.
+  [The installed trace proof](https://github.com/CheyLoveday/ExactCIs-public/issues/81)
+  still needs concrete control layouts, strict comparisons and accepted
+  anchors. The component proofs do not certify arbitrary Python execution
+  or binary64 arithmetic.
+
+These two stronger proofs are research work. A reproducible counterexample
+to a retained statistical guarantee still blocks release. Approval of the
+candidate and registry publication are separate decisions.
+
 ### Unreleased maintenance checks
 
 The score algebra in `ScoreRoot` includes the exact-real all-event equations

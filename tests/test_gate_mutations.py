@@ -40,6 +40,7 @@ def _copy_capability_gate_tree(destination: Path) -> None:
         "docs_md/methods.md",
         "src/exactcis/_capability.py",
         "tools/timing_evidence.json",
+        "src/exactcis/__about__.py",
     )
 
 
@@ -102,7 +103,9 @@ def test_altered_timing_version_is_rejected_by_the_capability_docs_gate(
     _copy_capability_gate_tree(tmp_path)
     evidence = tmp_path / "tools/timing_evidence.json"
     original = evidence.read_text(encoding="utf-8")
-    expected = '"package_version": "1.1.0"'
+    from exactcis import __version__
+
+    expected = f'"package_version": "{__version__}"'
     assert original.count(expected) > 1
     evidence.write_text(
         original.replace(expected, '"package_version": "9.9.9"', 1),
@@ -110,6 +113,8 @@ def test_altered_timing_version_is_rejected_by_the_capability_docs_gate(
     )
 
     assert check_capability_docs(tmp_path) == 1
+    evidence.write_text(original.replace(expected, '"package_version": "9.9.9"'))
+    assert check_capability_docs(tmp_path, write=True) == 1
 
 
 def test_altered_method_sentence_is_rejected_by_the_method_docs_gate(
@@ -223,3 +228,13 @@ def test_capability_formula_divergence_fails_the_r1_consistency_test(
     assert (
         "test_support_width_matches_support_bounds_on_margin_grid" in completed.stdout
     )
+
+
+@pytest.mark.parametrize("needle", ["Request `boschloo`", "return `(0, inf)`"])
+def test_sparse_selection_drift_is_detected(tmp_path: Path, needle: str) -> None:
+    _copy_files(tmp_path, "docs_md/methods.md")
+    path = tmp_path / "docs_md/methods.md"
+    text = path.read_text(encoding="utf-8")
+    assert needle in text
+    path.write_text(text.replace(needle, "unavailable"), encoding="utf-8")
+    assert check_method_docs(tmp_path) == 1

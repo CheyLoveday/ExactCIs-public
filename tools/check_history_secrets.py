@@ -38,6 +38,11 @@ TIMING_EVIDENCE_WHEEL_SHA256 = "".join(
         "f77cae3c",
     )
 )
+CANDIDATE_WHEEL = (
+    "db84d2ca-d79fda28-ed4a8b39-9004a7fb-a6d7494f-c94cb27c-f159ad6f-ce8715e5".replace(
+        "-", ""
+    )
+)
 TIMING_EVIDENCE_WHEEL = re.compile(
     r'^\s*"wheel_sha256"\s*:\s*"(?P<digest>[0-9a-f]{64})"\s*,?\s*$'
 )
@@ -86,6 +91,9 @@ ORACLE_PACKET_HISTORICAL_LINE_DIGESTS = {
 # Reviewed dependency/source metadata uses exact complete-file pins. Changed
 # bytes and every unreviewed path still take the ordinary detector path.
 REFERENCE_METADATA_DIGESTS = {
+    "docs_md/evidence/ordered-width-1.2.1.json": (
+        "3943aa70-b65e20ec-0bb8cc72-9e3ea359-b5595761-1b9e6c5a-fcf5d67d-78878562"
+    ),
     "formal/production-correspondence.json": (
         "23d02363-73823aeb-a2121362-29ccc0ed-cfc5a242-1d517ff6-f984582b-5d6042ab"
     ),
@@ -175,9 +183,18 @@ def _allowed_reference_revision(path: str, line: str) -> bool:
     }
     if line.strip() in allowed_replication_lines.get(path, set()):
         return True
+    # Exact historical literal of the reviewed wheel checksum in this tool.
+    if (
+        path == "tools/check_history_secrets.py"
+        and line.strip() == f'"{CANDIDATE_WHEEL}",'
+    ):
+        return True
     wheel_match = TIMING_EVIDENCE_WHEEL.match(line)
     if path == "tools/timing_evidence.json" and wheel_match is not None:
-        return wheel_match.group("digest") == TIMING_EVIDENCE_WHEEL_SHA256
+        return wheel_match.group("digest") in {
+            TIMING_EVIDENCE_WHEEL_SHA256,
+            CANDIDATE_WHEEL,
+        }
     timing_match = TIMING_EVIDENCE_COMMIT.match(line)
     if path == "tools/timing_evidence.json" and timing_match is not None:
         commit = timing_match.group("commit")

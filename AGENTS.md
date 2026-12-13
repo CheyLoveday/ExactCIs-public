@@ -14,6 +14,7 @@ file over inventing APIs. When uncertain, open `docs_md/api.md` or query
 - **Fail-closed:** unsupported inputs and numerical failures raise; no method
   silently replaces another.
 - Source tree: Python **3.11–3.14**. Runtime: **standard library only**.
+- The 1.2.1 candidate retains the API and defaults of 1.2.0.
 - Release 1.2.0 supports Python 3.11–3.14 and adds Boschloo OR with a T1-min
   outward hull. The repository reference uses Lean 4.35 and the tested
   dependency pins. See [checker results](docs_md/formal-verification.md)
@@ -93,7 +94,7 @@ result = compute_or_with_policy(
 result = compute_or_with_policy(
     12, 5, 8, 10,
     design=Design.COHORT_BINOMIAL,  # or CROSS_SECTIONAL
-    # method="wald",  # or "wald_haldane"
+    # method="wald",  # or "wald_haldane", "boschloo" (bounded exact hull)
     alpha=0.05,
 )
 ```

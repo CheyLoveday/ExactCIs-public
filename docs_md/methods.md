@@ -60,8 +60,8 @@ call to `compute_pooled_or`.
 
 Log-Wald odds-ratio intervals are **first-order asymptotic**. On sparse cohort
 tables they often look “fine” (finite endpoints, `status='stable'`) while
-**empirical coverage drifts away from the nominal 95%**, and empty outcome
-columns make the OR non-identifiable (the interval is not produced).
+**empirical coverage drifts away from the nominal 95%**, and both Wald OR
+methods refuse tables with an empty outcome column.
 
 The table below is a Monte Carlo check of unconditional coverage for the true
 odds ratio under independent binomial sampling
@@ -82,20 +82,23 @@ or other validation/numerical refusals (not counted in the coverage rate).
 | 30 | 30 | 0.80 | 0.20 | 16 | 97.5% | 96.0% | 0 | 0 |
 | 100 | 100 | 0.05 | 0.05 | 1 | 97.6% | 98.2% | 0 | 0 |
 
-**How to read this.** Nominal 95% is approached on balanced moderate cells
-(e.g. n=20, p=0.5). Sparse or rare-event designs show **conservative** coverage
-when an interval is produced **and** a high rate of **non-identifiable**
-tables when a column is empty. Very high “coverage” with many failures is not
-a free lunch: the procedure often refuses rather than undercovering.
+**How to read this.** The coverage columns condition on a return. For
+example, in the row with 235 refusals, both methods covered the target in
+765 of the 1,000 attempts. Always report the refusal denominator too.
 
-**What to use instead when cells are sparse**
+<!-- exactcis-sparse:start -->
+### Choosing a method for sparse counts
 
-| Situation | Prefer |
+| Situation | Recommendation |
 |---|---|
-| Fixed-margin case-control OR | `conditional` / `midp` / `blaker` / `minlike` (not Wald) |
-| Independent-binomial OR with rare events | Treat Wald as exploratory; prefer larger samples or a design that identifies a conditional exact OR if appropriate |
-| Independent-binomial risk / prevalence ratio | Prefer `score_rr` over `wald_rr` for sparse counts |
-| Empty outcome column | No OR interval is identified; fix the sampling design or collect more data |
+| Fixed margins | Use `conditional` for central exact limits. Consider `minlike` or `blaker` for ordered hulls. Mid-P can undercover. |
+| Independent-binomial OR with rare events | Request `boschloo` explicitly for a bounded unconditional exact hull. The default `wald` is approximate. A refusal does not trigger a fallback. |
+| Independent-binomial risk or prevalence ratio | Prefer `score_rr` to `wald_rr` for sparse counts. Both use approximations. |
+| Empty outcome column with two positive group totals | Direct `exact_ci_boschloo` and the four direct fixed-margin OR intervals return `(0, inf)` under their respective designs. Both Wald OR calls and `compute_or_with_policy` raise `NonIdentifiableError`. |
+
+A full interval gives no information about the odds ratio. The policy API
+also requires a point estimate, which is undefined in this case.
+<!-- exactcis-sparse:end -->
 
 ## Conditional exact runtime (illustration)
 
@@ -135,22 +138,48 @@ the endpoint.
 | Boschloo finite endpoint excess | `1/1000` OR units | absolute outward bound, including binary64 rounding |
 <!-- exactcis-capability-table:end -->
 
-The historical timings below come from a clean 1.1.0 wheel. Each measurement
-describes the version and environment in the record.
+These timings describe the candidate on one machine. For the original
+comparison see the [historical timing record](https://github.com/CheyLoveday/ExactCIs-public/blob/2775c60/tools/timing_evidence.json).
+The refusal row measures preflight. It says nothing about the time to
+construct a hull at the largest permitted support.
 
 <!-- exactcis-timing-table:start -->
-Measured on `exactcis==1.1.0` at `18673bb` with Python 3.12.3 on macOS-26.5.1-arm64-arm-64bit (2026-08-05). Each measured row is one public API call from a clean wheel-installed virtual environment; time.perf_counter starts after imports and no profiler is attached. The cap-width row records the existing unoptimised cap-scale evidence rather than rerunning it.
+Measured on `exactcis==1.2.1` at `68fb125` with Python 3.11.11 on macOS-27.0.1-arm64-arm-64bit (2026-12-13). One direct call per row at alpha 0.05 in a clean wheel installation. Wall time starts after imports with no profiler. These observations are illustrative and machine specific.
 
 | Table / support width | method | seconds | outcome |
 |---|---|---:|---|
-| `(20, 10, 15, 25); W=31` | `conditional` | 0.00148958 | returns |
-| `(100, 50, 80, 120); W=151` | `conditional` | 0.00706092 | returns |
-| `(500, 250, 250, 1000); W=751` | `conditional` | 0.0494918 | returns |
-| `(1500, 1500, 1500, 1500); W=3,001` | `conditional` | 0.16038 | returns |
-| `(50000, 50000, 50000, 50000); W=100,001` | `minlike` | 36.8814 | returns |
-| `(500000, 500000, 500000, 500000); W=1,000,001` | `minlike` | 2.825e-05 | raises NumericalError before allocation |
-| `(499999, 500000, 500000, 500000); W=1,000,000` | `minlike` | not rerun | tens of minutes, unoptimised; see #27 |
+| `(20, 10, 15, 25); W=31` | `conditional` | 0.00271583 | returns |
+| `(100, 50, 80, 120); W=151` | `conditional` | 0.0127673 | returns |
+| `(500, 250, 250, 1000); W=751` | `conditional` | 0.112808 | returns |
+| `(1500, 1500, 1500, 1500); W=3,001` | `conditional` | 0.339369 | returns |
+| `(50000, 50000, 50000, 50000); W=100,001` | `minlike` | 34.0435 | returns |
+| `(500000, 500000, 500000, 500000); W=1,000,001` | `minlike` | 6.6666e-05 | raises NumericalError at preflight |
 <!-- exactcis-timing-table:end -->
+
+### Ordered hull checks at large support
+
+The [cap-scale record](evidence/ordered-width-1.2.1.json) gives the tested
+wheel, exact tables, elapsed times, peak memory and individual probes.
+At widths 100,000 and 1,000,000, the largest absolute log-mass errors
+over the full supports were 7.23e-10 and 2.38e-8. The second value exceeds
+the inflation factor in magnitude and occurs in a tail whose mass rounds
+to zero. Over the kernel's active ranges the maximum relative mass error
+was below 2.51e-12. Restricting to probabilities at least 1e-15 reduced
+that maximum below 6.48e-14. The largest absolute cumulative-tail error
+against compensated summation was below 5.34e-15.
+
+For each width W the two row totals and event count equal n = W − 1.
+At log odds zero a 60-digit calculation used squared binomial
+coefficients relative to the modal mass. The production MinLike and
+Blaker bounds dominated all 24 sampled p-values at the ends and centres
+of two regions per width and ordering. The regions have half-width 1/n
+and centres 0 and 2/√n. The probes check the numerical upper bound.
+They establish neither general containment nor endpoint tightness.
+
+To repeat the large check, install the wheel built from the recorded
+revision and mpmath 1.3.0 in a fresh environment. From that revision run
+`python -I tools/ordered_width_evidence.py --wheel PATH_TO_WHEEL`.
+The Linux validation job runs the smaller widths 101 and 10,001.
 
 **Soft guidance.** If conditional support is large enough that a single call is
 taking many seconds and an asymptotic comparison is scientifically acceptable

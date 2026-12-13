@@ -11,7 +11,7 @@ evidence is scoped to the numerical contracts documented below.
 
 | Route | Current status | Read next |
 |---|---|---|
-| Package | `version 1.2.0`; Python 3.11–3.14 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
+| Package | Unreleased 1.2.1 candidate, based on published 1.2.0, Python 3.11–3.14 | [API contract](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/api.md) and the quick start below |
 | Checked Boschloo reference | Repository tool requiring actual Lean byte-checker acceptance; bounded refusals remain possible | [Build and call the reference](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/BOSCHLOO_METHOD.md) |
 | Formal checking | Lean 4.35 production correspondence and odProof results | [Results and assurance limits](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/formal-verification.md) |
 | Release scope | Version 1.2.0 adds Boschloo OR with a T1-min outward hull | [Scope and later roadmap](https://github.com/CheyLoveday/ExactCIs-public/blob/main/docs_md/roadmap.md) |
@@ -32,11 +32,15 @@ dependencies.
 python -m pip install exactcis
 ```
 
-For a reproducible pin to the current release:
+The corrections in the [changelog](https://github.com/CheyLoveday/ExactCIs-public/blob/main/CHANGELOG.md)
+apply to the source candidate. To reproduce the published edition use this pin.
+
+<!-- exactcis-version-history:start -->
 
 ```bash
 python -m pip install exactcis==1.2.0
 ```
+<!-- exactcis-version-history:end -->
 
 For development and documentation checks (from a source checkout):
 

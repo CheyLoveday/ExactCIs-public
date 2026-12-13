@@ -21,6 +21,28 @@ START = "<!-- exactcis-method-table:start -->"
 END = "<!-- exactcis-method-table:end -->"
 SELECTION_START = "<!-- exactcis-selection:start -->"
 SELECTION_END = "<!-- exactcis-selection:end -->"
+SPARSE_START = "<!-- exactcis-sparse:start -->"
+SPARSE_END = "<!-- exactcis-sparse:end -->"
+SPARSE = (
+    "### Choosing a method for sparse counts\n"
+    "\n"
+    "| Situation | Recommendation |\n"
+    "|---|---|\n"
+    "| Fixed margins | Use `conditional` for central exact limits. Consider "
+    "`minlike` or `blaker` for ordered hulls. Mid-P can undercover. |\n"
+    "| Independent-binomial OR with rare events | Request `boschloo` explicitly "
+    "for a bounded unconditional exact hull. The default `wald` is approximate. "
+    "A refusal does not trigger a fallback. |\n"
+    "| Independent-binomial risk or prevalence ratio | Prefer `score_rr` to "
+    "`wald_rr` for sparse counts. Both use approximations. |\n"
+    "| Empty outcome column with two positive group totals | Direct "
+    "`exact_ci_boschloo` and the four direct fixed-margin OR intervals return "
+    "`(0, inf)` under their respective designs. Both Wald OR calls and "
+    "`compute_or_with_policy` raise `NonIdentifiableError`. |\n"
+    "\n"
+    "A full interval gives no information about the odds ratio. The policy API\n"
+    "also requires a point estimate, which is undefined in this case."
+)
 DESIGN_ORDER = {design: index for index, design in enumerate(Design)}
 
 
@@ -110,6 +132,7 @@ def main(root: Path, *, write: bool = False) -> int:
     document = root / DOC
     current = document.read_text(encoding="utf-8")
     expected = replace_block(current, START, END, render_table())
+    expected = replace_block(expected, SPARSE_START, SPARSE_END, SPARSE)
     expected = replace_block(
         expected, SELECTION_START, SELECTION_END, render_selection()
     )

@@ -215,6 +215,9 @@ def render_timings(root: Path) -> str:
     """Render the timing table from committed clean-wheel evidence."""
     rows, methodology = _read_evidence(root)
     first = rows[0]
+    version = runpy.run_path(str(root / "src/exactcis/__about__.py"))["__version__"]
+    if first["package_version"] != version:
+        raise ValueError("timing evidence must match this candidate version")
     header = (
         f"Measured on `exactcis=={first['package_version']}` at "
         f"`{first['git_commit'][:7]}` with Python {first['python_version']} on "
