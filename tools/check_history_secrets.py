@@ -86,6 +86,9 @@ ORACLE_PACKET_HISTORICAL_LINE_DIGESTS = {
 # Reviewed dependency/source metadata uses exact complete-file pins. Changed
 # bytes and every unreviewed path still take the ordinary detector path.
 REFERENCE_METADATA_DIGESTS = {
+    "docs_md/evidence/ordered-width-1.2.1.json": (
+        "3943aa70-b65e20ec-0bb8cc72-9e3ea359-b5595761-1b9e6c5a-fcf5d67d-78878562"
+    ),
     "formal/production-correspondence.json": (
         "23d02363-73823aeb-a2121362-29ccc0ed-cfc5a242-1d517ff6-f984582b-5d6042ab"
     ),

@@ -156,6 +156,31 @@ Measured on `exactcis==1.2.1` at `68fb125` with Python 3.11.11 on macOS-27.0.1-a
 | `(500000, 500000, 500000, 500000); W=1,000,001` | `minlike` | 6.6666e-05 | raises NumericalError at preflight |
 <!-- exactcis-timing-table:end -->
 
+### Ordered hull checks at large support
+
+The [cap-scale record](evidence/ordered-width-1.2.1.json) gives the tested
+wheel, exact tables, elapsed times, peak memory and individual probes.
+At widths 100,000 and 1,000,000, the largest absolute log-mass errors
+over the full supports were 7.23e-10 and 2.38e-8. The second value exceeds
+the inflation factor in magnitude and occurs in a tail whose mass rounds
+to zero. Over the kernel's active ranges the maximum relative mass error
+was below 2.51e-12. Restricting to probabilities at least 1e-15 reduced
+that maximum below 6.48e-14. The largest absolute cumulative-tail error
+against compensated summation was below 5.34e-15.
+
+For each width W the two row totals and event count equal n = W − 1.
+At log odds zero a 60-digit calculation used squared binomial
+coefficients relative to the modal mass. The production MinLike and
+Blaker bounds dominated all 24 sampled p-values at the ends and centres
+of two regions per width and ordering. The regions have half-width 1/n
+and centres 0 and 2/√n. The probes check the numerical upper bound.
+They establish neither general containment nor endpoint tightness.
+
+To repeat the large check, install the wheel built from the recorded
+revision and mpmath 1.3.0 in a fresh environment. From that revision run
+`python -I tools/ordered_width_evidence.py --wheel PATH_TO_WHEEL`.
+The Linux validation job runs the smaller widths 101 and 10,001.
+
 **Soft guidance.** If conditional support is large enough that a single call is
 taking many seconds and an asymptotic comparison is scientifically acceptable
 for the design, prefer the design-appropriate asymptotic route (`wald` /
