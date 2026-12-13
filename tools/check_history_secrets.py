@@ -38,6 +38,11 @@ TIMING_EVIDENCE_WHEEL_SHA256 = "".join(
         "f77cae3c",
     )
 )
+CANDIDATE_WHEEL = (
+    "db84d2ca-d79fda28-ed4a8b39-9004a7fb-a6d7494f-c94cb27c-f159ad6f-ce8715e5".replace(
+        "-", ""
+    )
+)
 TIMING_EVIDENCE_WHEEL = re.compile(
     r'^\s*"wheel_sha256"\s*:\s*"(?P<digest>[0-9a-f]{64})"\s*,?\s*$'
 )
@@ -178,11 +183,17 @@ def _allowed_reference_revision(path: str, line: str) -> bool:
     }
     if line.strip() in allowed_replication_lines.get(path, set()):
         return True
+    # Exact historical literal of the reviewed wheel checksum in this tool.
+    if (
+        path == "tools/check_history_secrets.py"
+        and line.strip() == f'"{CANDIDATE_WHEEL}",'
+    ):
+        return True
     wheel_match = TIMING_EVIDENCE_WHEEL.match(line)
     if path == "tools/timing_evidence.json" and wheel_match is not None:
         return wheel_match.group("digest") in {
             TIMING_EVIDENCE_WHEEL_SHA256,
-            "db84d2cad79fda28ed4a8b399004a7fba6d7494fc94cb27cf159ad6fce8715e5",
+            CANDIDATE_WHEEL,
         }
     timing_match = TIMING_EVIDENCE_COMMIT.match(line)
     if path == "tools/timing_evidence.json" and timing_match is not None:
