@@ -321,7 +321,7 @@ receipt. No new formal result follows from a matching numerical example.
 
 These two stronger proofs are research work. A reproducible counterexample
 to a retained statistical guarantee still blocks release. Approval of the
-candidate, registry publication and any manuscript are separate decisions.
+candidate and registry publication are separate decisions.
 
 ### Unreleased maintenance checks
 

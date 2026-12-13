@@ -138,21 +138,22 @@ the endpoint.
 | Boschloo finite endpoint excess | `1/1000` OR units | absolute outward bound, including binary64 rounding |
 <!-- exactcis-capability-table:end -->
 
-The historical timings below come from a clean 1.1.0 wheel. Each measurement
-describes the version and environment in the record.
+These timings describe the candidate on one machine. For the original
+comparison see the [historical timing record](https://github.com/CheyLoveday/ExactCIs-public/blob/2775c60/tools/timing_evidence.json).
+The refusal row measures preflight. It says nothing about the time to
+construct a hull at the largest permitted support.
 
 <!-- exactcis-timing-table:start -->
-Measured on `exactcis==1.1.0` at `18673bb` with Python 3.12.3 on macOS-26.5.1-arm64-arm-64bit (2026-08-05). Each measured row is one public API call from a clean wheel-installed virtual environment; time.perf_counter starts after imports and no profiler is attached. The cap-width row records the existing unoptimised cap-scale evidence rather than rerunning it.
+Measured on `exactcis==1.2.1` at `68fb125` with Python 3.11.11 on macOS-27.0.1-arm64-arm-64bit (2026-12-13). One direct call per row at alpha 0.05 in a clean wheel installation. Wall time starts after imports with no profiler. These observations are illustrative and machine specific.
 
 | Table / support width | method | seconds | outcome |
 |---|---|---:|---|
-| `(20, 10, 15, 25); W=31` | `conditional` | 0.00148958 | returns |
-| `(100, 50, 80, 120); W=151` | `conditional` | 0.00706092 | returns |
-| `(500, 250, 250, 1000); W=751` | `conditional` | 0.0494918 | returns |
-| `(1500, 1500, 1500, 1500); W=3,001` | `conditional` | 0.16038 | returns |
-| `(50000, 50000, 50000, 50000); W=100,001` | `minlike` | 36.8814 | returns |
-| `(500000, 500000, 500000, 500000); W=1,000,001` | `minlike` | 2.825e-05 | raises NumericalError before allocation |
-| `(499999, 500000, 500000, 500000); W=1,000,000` | `minlike` | not rerun | tens of minutes, unoptimised; see #27 |
+| `(20, 10, 15, 25); W=31` | `conditional` | 0.00271583 | returns |
+| `(100, 50, 80, 120); W=151` | `conditional` | 0.0127673 | returns |
+| `(500, 250, 250, 1000); W=751` | `conditional` | 0.112808 | returns |
+| `(1500, 1500, 1500, 1500); W=3,001` | `conditional` | 0.339369 | returns |
+| `(50000, 50000, 50000, 50000); W=100,001` | `minlike` | 34.0435 | returns |
+| `(500000, 500000, 500000, 500000); W=1,000,001` | `minlike` | 6.6666e-05 | raises NumericalError at preflight |
 <!-- exactcis-timing-table:end -->
 
 **Soft guidance.** If conditional support is large enough that a single call is

@@ -33,12 +33,10 @@ _ROOT_TOL: Final = 2e-12
 _UNDERFLOW_STOP: Final = -800.0
 
 # Explicit conservative roundoff inflation applied to every certified bound, per
-# the hull specification (docs_md/ordered_hull_specification.md, E2). The margin
-# dominates the measured kernel evaluation error (about 3e-14 at width 2e4) by
-# more than four orders of magnitude, covers running-sum rounding for support
-# widths up to about 1e6, and is validated against dense sampling in the test
-# suite. Pure Python has no directed rounding, so explicit inflation is the
-# reviewed zero-dependency enclosure mechanism.
+# the hull specification (docs_md/ordered_hull_specification.md, E2).
+# tools/ordered_width_evidence.py measures recurrence and cumulative-tail
+# error and probes both orderings. Finite checks cannot prove a universal
+# bound on binary64 arithmetic or resolve uncertain rank membership.
 _BOUND_INFLATION: Final = 1e-9
 # Certified-bound evaluations allowed per endpoint before failing closed. Sized
 # for graze bands: when p approaches alpha flatly from either side, certifying

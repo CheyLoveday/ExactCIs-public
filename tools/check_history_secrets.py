@@ -177,7 +177,10 @@ def _allowed_reference_revision(path: str, line: str) -> bool:
         return True
     wheel_match = TIMING_EVIDENCE_WHEEL.match(line)
     if path == "tools/timing_evidence.json" and wheel_match is not None:
-        return wheel_match.group("digest") == TIMING_EVIDENCE_WHEEL_SHA256
+        return wheel_match.group("digest") in {
+            TIMING_EVIDENCE_WHEEL_SHA256,
+            "db84d2cad79fda28ed4a8b399004a7fba6d7494fc94cb27cf159ad6fce8715e5",
+        }
     timing_match = TIMING_EVIDENCE_COMMIT.match(line)
     if path == "tools/timing_evidence.json" and timing_match is not None:
         commit = timing_match.group("commit")
