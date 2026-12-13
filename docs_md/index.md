@@ -18,7 +18,8 @@ Use [Supported methods](methods.md) to choose a construction and
 
 ## Release and development status
 
-ExactCIs 1.2.0 supports Python 3.11–3.14 and adds a bounded Boschloo odds-ratio
+The source tree contains the unreleased 1.2.1 corrections.
+Published ExactCIs 1.2.0 supports Python 3.11–3.14 and adds a bounded Boschloo odds-ratio
 hull. Conditional methods condition on both margins. Numerical failure raises
 explicitly and does not select another method.
 

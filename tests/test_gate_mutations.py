@@ -223,3 +223,13 @@ def test_capability_formula_divergence_fails_the_r1_consistency_test(
     assert (
         "test_support_width_matches_support_bounds_on_margin_grid" in completed.stdout
     )
+
+
+@pytest.mark.parametrize("needle", ["Request `boschloo`", "return `(0, inf)`"])
+def test_sparse_selection_drift_is_detected(tmp_path: Path, needle: str) -> None:
+    _copy_files(tmp_path, "docs_md/methods.md")
+    path = tmp_path / "docs_md/methods.md"
+    text = path.read_text(encoding="utf-8")
+    assert needle in text
+    path.write_text(text.replace(needle, "unavailable"), encoding="utf-8")
+    assert check_method_docs(tmp_path) == 1

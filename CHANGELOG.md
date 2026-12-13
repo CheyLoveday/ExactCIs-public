@@ -2,7 +2,11 @@
 
 This file records user-facing changes only.
 
-## [Unreleased]
+## [1.2.1] - Unreleased
+
+This corrective candidate preserves the public API, defaults, interval
+definitions and zero runtime dependencies. It is under evaluation and
+no package-index publication or release tag is implied.
 
 ### Fixed
 

@@ -6,13 +6,13 @@ package-version changes implied.
 
 ## Current package and Boschloo work
 
-The current package is version 1.2.0. Its stable methods cover fixed-margin
+The released package is 1.2.0. The 1.2.1 candidate corrects numerical behaviour. Its stable methods cover fixed-margin
 conditional OR inference, independent-binomial OR/RR inference and prespecified
 independent-strata common OR inference. See the [method registry](methods.md)
 and [API contract](api.md) for constructions, assumptions and failure behavior.
 Mid-P and asymptotic intervals retain their separate calibration claims.
 
-Version 1.2.0 implements Boschloo OR for the specified independent-binomial
+Release 1.2.0 implements Boschloo OR for the specified independent-binomial
 designs, using the T1-min outward hull contract. The
 [release manifest](unconditional_exact_specification.md#b1-release-boundary-and-manifest)
 is authoritative. Barnard, exact unconditional RR and complete topology remain

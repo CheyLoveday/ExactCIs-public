@@ -60,8 +60,8 @@ call to `compute_pooled_or`.
 
 Log-Wald odds-ratio intervals are **first-order asymptotic**. On sparse cohort
 tables they often look “fine” (finite endpoints, `status='stable'`) while
-**empirical coverage drifts away from the nominal 95%**, and empty outcome
-columns make the OR non-identifiable (the interval is not produced).
+**empirical coverage drifts away from the nominal 95%**, and both Wald OR
+methods refuse tables with an empty outcome column.
 
 The table below is a Monte Carlo check of unconditional coverage for the true
 odds ratio under independent binomial sampling
@@ -82,20 +82,23 @@ or other validation/numerical refusals (not counted in the coverage rate).
 | 30 | 30 | 0.80 | 0.20 | 16 | 97.5% | 96.0% | 0 | 0 |
 | 100 | 100 | 0.05 | 0.05 | 1 | 97.6% | 98.2% | 0 | 0 |
 
-**How to read this.** Nominal 95% is approached on balanced moderate cells
-(e.g. n=20, p=0.5). Sparse or rare-event designs show **conservative** coverage
-when an interval is produced **and** a high rate of **non-identifiable**
-tables when a column is empty. Very high “coverage” with many failures is not
-a free lunch: the procedure often refuses rather than undercovering.
+**How to read this.** The coverage columns condition on a return. For
+example, in the row with 235 refusals, both methods covered the target in
+765 of the 1,000 attempts. Always report the refusal denominator too.
 
-**What to use instead when cells are sparse**
+<!-- exactcis-sparse:start -->
+### Choosing a method for sparse counts
 
-| Situation | Prefer |
+| Situation | Recommendation |
 |---|---|
-| Fixed-margin case-control OR | `conditional` / `midp` / `blaker` / `minlike` (not Wald) |
-| Independent-binomial OR with rare events | Treat Wald as exploratory; prefer larger samples or a design that identifies a conditional exact OR if appropriate |
-| Independent-binomial risk / prevalence ratio | Prefer `score_rr` over `wald_rr` for sparse counts |
-| Empty outcome column | No OR interval is identified; fix the sampling design or collect more data |
+| Fixed margins | Use `conditional` for central exact limits. Consider `minlike` or `blaker` for ordered hulls. Mid-P can undercover. |
+| Independent-binomial OR with rare events | Request `boschloo` explicitly for a bounded unconditional exact hull. The default `wald` is approximate. A refusal does not trigger a fallback. |
+| Independent-binomial risk or prevalence ratio | Prefer `score_rr` to `wald_rr` for sparse counts. Both use approximations. |
+| Empty outcome column with two positive group totals | Direct `exact_ci_boschloo` and the four direct fixed-margin OR intervals return `(0, inf)` under their respective designs. Both Wald OR calls and `compute_or_with_policy` raise `NonIdentifiableError`. |
+
+A full interval gives no information about the odds ratio. The policy API
+also requires a point estimate, which is undefined in this case.
+<!-- exactcis-sparse:end -->
 
 ## Conditional exact runtime (illustration)
 
