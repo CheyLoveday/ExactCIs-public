@@ -134,3 +134,26 @@ def test_values_immediately_inside_certified_alpha_domain_are_accepted(
     alpha: float,
 ) -> None:
     assert validate_alpha(alpha) == alpha
+
+
+def test_wald_critical_values_at_both_switches_and_domain_limits() -> None:
+    from statistics import NormalDist
+
+    from exactcis._numerics import _wald_critical_value
+
+    for boundary in (1 / 128, 127 / 128):
+        low = math.nextafter(boundary, 0.0)
+        high = math.nextafter(boundary, 1.0)
+        assert (
+            _wald_critical_value(low)
+            >= _wald_critical_value(boundary)
+            >= _wald_critical_value(high)
+        )
+    for alpha in (0.01, 0.05, 0.10, 0.50, 0.99):
+        assert _wald_critical_value(alpha) == NormalDist().inv_cdf(1.0 - alpha / 2)
+    for alpha in (
+        math.nextafter(1e-12, 1.0),
+        math.nextafter(1.0 - 1e-12, 0.0),
+        0.999999999998,
+    ):
+        assert _wald_critical_value(alpha) == -NormalDist().inv_cdf(alpha / 2)

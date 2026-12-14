@@ -127,14 +127,15 @@ def _exact_score_comparison(
     r = Fraction.from_float(ratio)
     n1, n0 = a + b, c + d
     contrast = Fraction(a, n1) - r * Fraction(c, n0)
-    if contrast * target <= 0:
-        return (contrast > target) - (contrast < target)
+    level = Fraction.from_float(target)
+    if contrast * level <= 0:
+        return (contrast > level) - (contrast < level)
 
     quadratic = r * (n1 + n0)
     linear = a + n0 + r * (n1 + c)
     events = a + c
     discriminant = linear**2 - 4 * quadratic * events
-    scaled = Fraction.from_float(target) ** 2 * r / (n1 * n0)
+    scaled = level**2 * r / (n1 * n0)
     radical_coefficient = scaled * (a + r * c)
     # Substituting the smaller likelihood root reduces the squared score
     # comparison to P - Q * sqrt(discriminant), with Q >= 0.

@@ -142,3 +142,21 @@ def test_wald_extreme_alpha_matches_small_tail_reference(solver, upper) -> None:
     lower, observed = solver(1, 1, 1, 1, 1.00001e-12, design=COHORT)
     assert observed == pytest.approx(upper, rel=1e-12)
     assert lower == pytest.approx(1.0 / upper, rel=1e-12)
+
+
+@pytest.mark.parametrize("solver", (ci_wald, ci_wald_haldane, ci_wald_rr))
+def test_wald_narrow_interval_encloses_exact_centre(solver) -> None:
+    from fractions import Fraction
+
+    table = (10**12, 10**11, 10**11, 10**12)
+    alpha = 0.999999999998
+    a, b, c, d = table
+    if solver is ci_wald_rr:
+        centre = Fraction(a * (c + d), c * (a + b))
+    elif solver is ci_wald_haldane:
+        centre = Fraction((2 * a + 1) * (2 * d + 1), (2 * b + 1) * (2 * c + 1))
+    else:
+        centre = Fraction(a * d, b * c)
+    lower, upper = solver(*table, alpha, design=COHORT)
+    assert lower < centre < upper
+    assert (upper - lower) <= 4 * math.ulp(float(centre))

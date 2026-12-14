@@ -247,3 +247,25 @@ def test_score_brackets_below_one_ulp(table, expected, design) -> None:
     assert math.nextafter(lo, math.inf) == hi
     centre = Fraction(a * (c + d), c * (a + b))
     assert lo < centre < hi
+
+
+def test_exact_score_comparison_preserves_sign_and_equality() -> None:
+    # Under r=1, the common restricted risk is 1/2. With two groups
+    # of size two, complete separation has a signed score of exactly 2.
+    compare = score_module._exact_score_comparison
+    for target, expected in ((2.0, 0), (1.0, 1), (3.0, -1), (-2.0, 1)):
+        assert compare(2, 0, 0, 2, 1.0, target) == expected
+        assert compare(0, 2, 2, 0, 1.0, -target) == -expected
+    for r, sign in ((math.nextafter(1.0, 0), 1), (math.nextafter(1.0, 2), -1)):
+        assert compare(1, 1, 1, 1, r, 0.0) == sign
+
+
+def test_score_interval_checks_exact_centre_independently(monkeypatch) -> None:
+    # Return the two bad endpoints around a rounded estimate that appears valid.
+    monkeypatch.setattr(
+        score_module,
+        "_invert_score",
+        lambda *args, side: 1.999999999998 if side == "lower" else 1.9999999999980003,
+    )
+    with pytest.raises(NumericalError, match="exact sample ratio"):
+        ci_score_rr(10**12, 1, 10**12, 10**12, 0.999999999998, design=COHORT)

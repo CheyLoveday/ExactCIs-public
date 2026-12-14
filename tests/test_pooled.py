@@ -115,3 +115,24 @@ def test_pooled_extreme_alpha_matches_small_tail_reference() -> None:
     upper = 1561271.2382617237
     assert result.upper == pytest.approx(upper, rel=1e-12)
     assert result.lower == pytest.approx(1.0 / upper, rel=1e-12)
+
+
+def test_pooled_narrow_interval_preserves_strata_and_reciprocity() -> None:
+    from fractions import Fraction
+
+    strata = [
+        (10**12, 10**11, 10**11, 10**12),
+        (10**11, 10**12, 10**10, 10**12),
+        (10**12, 0, 0, 10**12),
+    ]
+    ad = sum(Fraction(a * d, sum((a, b, c, d))) for a, b, c, d in strata)
+    bc = sum(Fraction(b * c, sum((a, b, c, d))) for a, b, c, d in strata)
+    kwargs = dict(alpha=0.999999999998, design=Design.STRATIFIED_COHORT)
+    result = compute_pooled_or(strata, **kwargs)
+    assert result == compute_pooled_or(reversed(strata), **kwargs)
+    assert result.lower <= result.point <= result.upper
+    assert result.lower < ad / bc < result.upper
+    reversed_groups = compute_pooled_or(
+        [(c, d, a, b) for a, b, c, d in strata], **kwargs
+    )
+    assert reversed_groups.lower < bc / ad < reversed_groups.upper
