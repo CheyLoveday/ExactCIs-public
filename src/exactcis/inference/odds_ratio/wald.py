@@ -3,8 +3,13 @@
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
-from exactcis._numerics import _wald_critical_value
+from exactcis._numerics import (
+    _NARROW_LOG_HALF_WIDTH,
+    _narrow_log_interval,
+    _wald_critical_value,
+)
 from exactcis._validation import validate_alpha, validate_independent_groups
 from exactcis.estimands import Design, Estimand, get_method_spec
 from exactcis.exceptions import DesignError, NonIdentifiableError, NumericalError
@@ -29,11 +34,20 @@ def _wald_interval(
     a_f, b_f, c_f, d_f = (value + correction for value in table)
     log_point = math.log(a_f) + math.log(d_f) - math.log(b_f) - math.log(c_f)
     standard_error = math.sqrt(1.0 / a_f + 1.0 / b_f + 1.0 / c_f + 1.0 / d_f)
-    critical = _wald_critical_value(alpha)
-    lower = math.exp(log_point - critical * standard_error)
-    upper = math.exp(log_point + critical * standard_error)
-    if not (math.isfinite(lower) and math.isfinite(upper)):
-        raise NumericalError("Wald interval produced non-finite endpoints")
+    half_width = _wald_critical_value(alpha) * standard_error
+    point = (a_f * d_f) / (b_f * c_f)
+    if half_width <= _NARROW_LOG_HALF_WIDTH:
+        a_i, b_i, c_i, d_i = (2 * cell + int(bool(correction)) for cell in table)
+        exact = Fraction(a_i * d_i, b_i * c_i)
+        lower, upper = _narrow_log_interval(point, half_width, (exact, exact))
+    else:
+        lower = math.exp(log_point - half_width)
+        upper = math.exp(log_point + half_width)
+    if not 0.0 < lower <= point <= upper < math.inf or lower == upper:
+        raise NumericalError(
+            "Wald interval failed numerical containment",
+            method="wald_haldane" if always_correct else "wald",
+        )
     return lower, upper
 
 

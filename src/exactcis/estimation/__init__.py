@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable
+from fractions import Fraction
 
 from exactcis._numerics import (
+    _NARROW_LOG_HALF_WIDTH,
+    _narrow_log_interval,
     _ordered_interval_with_mle,
     _wald_critical_value,
     conditional_mle,
@@ -247,6 +250,20 @@ def compute_rr_with_policy(
     )
 
 
+def _pooled_centre_bounds(tables: tuple[Table, ...]) -> tuple[Fraction, Fraction]:
+    """Enclose the pooled cross-products without accumulating denominators."""
+    ad_low = ad_high = bc_low = bc_high = 0
+    for a, b, c, d in tables:
+        total = a + b + c + d
+        ad, ad_remainder = divmod((a * d) << 128, total)
+        bc, bc_remainder = divmod((b * c) << 128, total)
+        ad_low += ad
+        ad_high += ad + bool(ad_remainder)
+        bc_low += bc
+        bc_high += bc + bool(bc_remainder)
+    return Fraction(ad_low, bc_high), Fraction(ad_high, bc_low)
+
+
 def compute_pooled_or(
     strata: Iterable[Table],
     *,
@@ -305,13 +322,17 @@ def compute_pooled_or(
             "the stratified log-OR variance is not positive and finite",
             method="mantel_haenszel",
         )
-    critical = _wald_critical_value(alpha)
-    half_width = critical * math.sqrt(variance)
-    lower = math.exp(math.log(point) - half_width)
-    upper = math.exp(math.log(point) + half_width)
-    if not (math.isfinite(point) and math.isfinite(lower) and math.isfinite(upper)):
+    half_width = _wald_critical_value(alpha) * math.sqrt(variance)
+    if half_width <= _NARROW_LOG_HALF_WIDTH:
+        lower, upper = _narrow_log_interval(
+            point, half_width, _pooled_centre_bounds(tables)
+        )
+    else:
+        lower = math.exp(math.log(point) - half_width)
+        upper = math.exp(math.log(point) + half_width)
+    if not 0.0 < lower <= point <= upper < math.inf or lower == upper:
         raise NumericalError(
-            "the stratified odds-ratio result contained a non-finite value",
+            "the stratified odds-ratio interval failed numerical containment",
             method="mantel_haenszel",
         )
     return PooledORResult(
