@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 from exactcis._numerics import normal_quantile
 from exactcis._validation import validate_alpha, validate_independent_groups
@@ -114,6 +115,40 @@ def _score_statistic(a: int, b: int, c: int, d: int, ratio: float) -> float:
     return contrast / math.sqrt(variance)
 
 
+def _exact_score_comparison(
+    a: int, b: int, c: int, d: int, ratio: float, target: float
+) -> int:
+    """Compare the score with its target at the original trial ratio.
+
+    The caller uses this on nonsaturated tables with events in both groups,
+    where the restricted variance is positive. Both floats are decoded
+    exactly before any signs are tested.
+    """
+    r = Fraction.from_float(ratio)
+    n1, n0 = a + b, c + d
+    contrast = Fraction(a, n1) - r * Fraction(c, n0)
+    if contrast * target <= 0:
+        return (contrast > target) - (contrast < target)
+
+    quadratic = r * (n1 + n0)
+    linear = a + n0 + r * (n1 + c)
+    events = a + c
+    discriminant = linear**2 - 4 * quadratic * events
+    scaled = Fraction.from_float(target) ** 2 * r / (n1 * n0)
+    radical_coefficient = scaled * (a + r * c)
+    # Substituting the smaller likelihood root reduces the squared score
+    # comparison to P - Q * sqrt(discriminant), with Q >= 0.
+    rational_term = (
+        2 * quadratic * (contrast**2 - scaled * events) + radical_coefficient * linear
+    )
+    if rational_term < 0:
+        squared_sign = -1
+    else:
+        residual = rational_term**2 - radical_coefficient**2 * discriminant
+        squared_sign = (residual > 0) - (residual < 0)
+    return squared_sign if target > 0 else -squared_sign
+
+
 def _invert_score(
     a: int,
     b: int,
@@ -123,10 +158,14 @@ def _invert_score(
     *,
     side: str,
 ) -> float:
-    center = math.log((a * (c + d)) / (c * (a + b))) if a and c else 0.0
+    centre = (a * (c + d)) / (c * (a + b)) if a and c else 0.0
+    center_log = math.log(centre) if centre else 0.0
+    comparison_radius = 64 * math.ulp(centre)
     direction = 0.0 if side == "lower" else math.inf
 
     def target(ratio: float) -> float:
+        if centre and abs(ratio - centre) <= comparison_radius:
+            return _exact_score_comparison(a, b, c, d, ratio, target_score)
         value = _score_statistic(a, b, c, d, ratio) - target_score
         if math.isnan(value):
             raise NumericalError(
@@ -136,8 +175,8 @@ def _invert_score(
 
     span = 1.0
     while True:
-        left_log = max(-_MAX_LOG_RATIO, center - span)
-        right_log = min(_MAX_LOG_RATIO, center + span)
+        left_log = max(-_MAX_LOG_RATIO, center_log - span)
+        right_log = min(_MAX_LOG_RATIO, center_log + span)
         left, right = math.exp(left_log), math.exp(right_log)
         f_left, f_right = target(left), target(right)
         if f_left == 0.0:
@@ -219,6 +258,10 @@ def ci_score_rr(
     if lower < 0.0 or lower >= upper:
         raise NumericalError(
             "score inversion returned invalid bounds", method="score_rr"
+        )
+    if a and c and not lower <= Fraction(a * (c + d), c * (a + b)) <= upper:
+        raise NumericalError(
+            "score interval does not enclose the exact sample ratio", method="score_rr"
         )
     return lower, upper
 
