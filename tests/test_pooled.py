@@ -85,3 +85,33 @@ def test_generator_of_strata_is_materialized_once() -> None:
     strata = ((value, 5, 8, 10) for value in (12, 13))
     result = compute_pooled_or(strata, design=Design.STRATIFIED_CASE_CONTROL)
     assert result.strata == 2
+
+
+@pytest.mark.parametrize(
+    "design", (Design.STRATIFIED_CASE_CONTROL, Design.STRATIFIED_COHORT)
+)
+@pytest.mark.parametrize(
+    ("stratum", "expected"),
+    [
+        (
+            (10**12, 10**11, 10**11, 10**12),
+            (99.99999999999999, 100.0, 100.00000000000001),
+        ),
+        (
+            (10**11, 10**12, 10**12, 10**11),
+            (0.009999999999999998, 0.01, 0.010000000000000002),
+        ),
+    ],
+)
+def test_pooled_sub_ulp_width_encloses_point(stratum, expected, design) -> None:
+    result = compute_pooled_or([stratum], alpha=0.999999999998, design=design)
+    assert (result.lower, result.point, result.upper) == expected
+
+
+def test_pooled_extreme_alpha_matches_small_tail_reference() -> None:
+    result = compute_pooled_or(
+        [(1, 1, 1, 1)], alpha=1.00001e-12, design=Design.STRATIFIED_COHORT
+    )
+    upper = 1561271.2382617237
+    assert result.upper == pytest.approx(upper, rel=1e-12)
+    assert result.lower == pytest.approx(1.0 / upper, rel=1e-12)

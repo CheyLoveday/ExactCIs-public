@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import math
 from decimal import Decimal, localcontext
+from fractions import Fraction
 
 import pytest
 
@@ -214,3 +215,35 @@ def test_score_limits_for_highly_imbalanced_groups(table, limits) -> None:
     observed = ci_score_rr(*table, 2e-12, design=COHORT)
     for actual, expected in zip(observed, map(float.fromhex, limits)):
         assert abs(actual - expected) <= 4 * math.ulp(expected)
+
+
+@pytest.mark.parametrize("design", (COHORT, Design.CROSS_SECTIONAL))
+@pytest.mark.parametrize(
+    ("table", "expected"),
+    [
+        (
+            (10**12, 1, 10**12, 10**12),
+            (1.9999999999979998, 1.999999999998),
+        ),
+        (
+            (10**12, 10**4, 10**12, 10**12),
+            (1.9999999800000001, 1.9999999800000003),
+        ),
+        (
+            (10**12, 10**12, 10**12, 1),
+            (0.5000000000004999, 0.5000000000005),
+        ),
+        (
+            (10**12, 10**12, 10**12, 10**4),
+            (0.500000005, 0.5000000050000001),
+        ),
+    ],
+)
+def test_score_brackets_below_one_ulp(table, expected, design) -> None:
+    # Direct 100-digit inversion of the defining equation, rounded outwards.
+    a, b, c, d = table
+    lo, hi = ci_score_rr(*table, 0.999999999998, design=design)
+    assert (lo, hi) == expected
+    assert math.nextafter(lo, math.inf) == hi
+    centre = Fraction(a * (c + d), c * (a + b))
+    assert lo < centre < hi

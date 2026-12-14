@@ -126,3 +126,19 @@ def test_matches_independent_r_wald_reference(case, design):
             assert solver(*case["table"], design=design) == pytest.approx(
                 tuple(map(endpoint, expected)), rel=2e-13, abs=0.0
             )
+
+
+@pytest.mark.parametrize(
+    ("solver", "upper"),
+    [
+        (ci_wald, 1561271.2382617237),
+        (ci_wald_haldane, 114012.87688207495),
+        (ci_wald_rr, 1249.5083986359291),
+    ],
+)
+def test_wald_extreme_alpha_matches_small_tail_reference(solver, upper) -> None:
+    # Independent 90-digit normal quantile applied to the analytic variance
+    # at (1, 1, 1, 1). The reference uses the exact input float for alpha.
+    lower, observed = solver(1, 1, 1, 1, 1.00001e-12, design=COHORT)
+    assert observed == pytest.approx(upper, rel=1e-12)
+    assert lower == pytest.approx(1.0 / upper, rel=1e-12)
