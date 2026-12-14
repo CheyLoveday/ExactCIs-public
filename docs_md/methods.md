@@ -62,13 +62,16 @@ Wald and Mantel–Haenszel intervals evaluate the normal quantile in the
 lower tail when the significance level is close to either end of the
 supported range. For very narrow finite intervals, the implementation
 encloses the centre and rounds the bounds outwards on the ratio scale.
-It raises `NumericalError` if it cannot return valid bounds. These rules
-address numerical precision in the asymptotic constructions.
+Wider intervals also enclose the bounds at the switch between calculations.
+If a pooled upper limit overflows, the API raises `NumericalError` with
+`method="mantel_haenszel"` and `side="upper"`. These rules address numerical
+precision in the asymptotic constructions.
 
 For score RR, trial ratios within 64 binary64 spacings of the rounded
 sample ratio use an exact score comparison against the computed critical
 value. When both event counts are positive, the two returned bounds
-must enclose the exact sample ratio.
+must enclose the exact sample ratio. The bounds also include the displayed
+estimate when rounding the row proportions places it just outside the interval.
 
 ## Sparse cohort Wald coverage (illustration)
 

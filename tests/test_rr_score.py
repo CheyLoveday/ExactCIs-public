@@ -11,6 +11,7 @@ import pytest
 
 import exactcis.inference.relative_risk.score as score_module
 from exactcis.estimands import Design
+from exactcis.estimation import compute_rr_with_policy
 from exactcis.exceptions import DesignError, NumericalError, ValidationError
 from exactcis.inference.relative_risk import ci_score_rr
 from tests.conftest import endpoint, load_reference
@@ -269,3 +270,22 @@ def test_score_interval_checks_exact_centre_independently(monkeypatch) -> None:
     )
     with pytest.raises(NumericalError, match="exact sample ratio"):
         ci_score_rr(10**12, 1, 10**12, 10**12, 0.999999999998, design=COHORT)
+
+
+@pytest.mark.parametrize("design", (COHORT, Design.CROSS_SECTIONAL))
+@pytest.mark.parametrize("swap", (False, True))
+def test_score_policy_preserves_point_at_binary64_spacing(design, swap) -> None:
+    table = tuple(value * 10**10 for value in (6, 11, 5, 22))
+    a, b, c, d = table[2:] + table[:2] if swap else table
+    exact = Fraction(a * (c + d), c * (a + b))
+    point = (a / (a + b)) / (c / (c + d))
+    usual = compute_rr_with_policy(a, b, c, d, design=design)
+    alpha = 0.999999999998
+    narrow = compute_rr_with_policy(a, b, c, d, design=design, alpha=alpha)
+    assert usual.point == narrow.point == point
+    assert usual.lower <= narrow.lower <= exact <= narrow.upper <= usual.upper
+    assert (narrow.lower, narrow.upper) == ci_score_rr(a, b, c, d, alpha, design=design)
+    if not swap:
+        # The two high-precision roots fit between these adjacent floats.
+        assert narrow.lower == 1.9058823529411764
+        assert narrow.upper == math.nextafter(1.9058823529411766, math.inf)

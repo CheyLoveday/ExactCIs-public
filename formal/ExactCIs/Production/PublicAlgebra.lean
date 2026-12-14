@@ -73,6 +73,15 @@ theorem narrow_log_enclosure {lo x hi h : ℝ}
       _ = x / (1 - h) := by rw [mul_one_div]
       _ ≤ hi / (1 - h) := div_le_div_of_nonneg_right hxh (sub_pos.mpr hh).le
 
+/-- The larger-width branch encloses every narrow interval through the cutoff. -/
+theorem narrow_cutoff_containment {lo hi h cutoff oldLo oldHi : ℝ}
+    (hlo : 0 ≤ lo) (hhi : 0 ≤ hi) (hw : h ≤ cutoff) (hc : cutoff < 1) :
+    min oldLo (lo * (1 - cutoff)) ≤ lo * (1 - h) ∧
+      hi / (1 - h) ≤ max oldHi (hi / (1 - cutoff)) := by
+  have hden : 1 - cutoff ≤ 1 - h := sub_le_sub_left hw 1
+  exact ⟨(min_le_right _ _).trans (mul_le_mul_of_nonneg_left hden hlo),
+    (div_le_div_of_nonneg_left hhi (sub_pos.mpr hc) hden).trans (le_max_right _ _)⟩
+
 theorem pooled_ratio_bounds {al a ah bl b bh : ℝ} (hal : 0 ≤ al)
     (hla : al ≤ a) (hah : a ≤ ah) (hbl : 0 < bl) (hlb : bl ≤ b) (hbh : b ≤ bh) :
     al / bh ≤ a / b ∧ a / b ≤ ah / bl := by

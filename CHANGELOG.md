@@ -15,6 +15,9 @@ no package-index publication or release tag is implied.
   intervals on the ratio scale with outward rounding around the estimate.
 - Compare score RR trial values exactly near the sample ratio so the
   interval contains the unrounded estimate even at binary64 spacing.
+- Preserve confidence-level nesting at the switch between Wald and pooled
+  calculations. Keep narrow score RR bounds consistent with the displayed
+  point estimate and report pooled overflow as `NumericalError`.
 
 - Compute saturated Koopman–Nam score limits directly and refine narrow
   near-all-event limits down to binary64 spacing. Preserve the small

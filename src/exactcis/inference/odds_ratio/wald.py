@@ -5,14 +5,10 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from exactcis._numerics import (
-    _NARROW_LOG_HALF_WIDTH,
-    _narrow_log_interval,
-    _wald_critical_value,
-)
+from exactcis._numerics import _log_wald_interval, _wald_critical_value
 from exactcis._validation import validate_alpha, validate_independent_groups
 from exactcis.estimands import Design, Estimand, get_method_spec
-from exactcis.exceptions import DesignError, NonIdentifiableError, NumericalError
+from exactcis.exceptions import DesignError, NonIdentifiableError
 
 
 def _wald_interval(
@@ -36,19 +32,19 @@ def _wald_interval(
     standard_error = math.sqrt(1.0 / a_f + 1.0 / b_f + 1.0 / c_f + 1.0 / d_f)
     half_width = _wald_critical_value(alpha) * standard_error
     point = (a_f * d_f) / (b_f * c_f)
-    if half_width <= _NARROW_LOG_HALF_WIDTH:
+
+    def centre_bounds() -> tuple[Fraction, Fraction]:
         a_i, b_i, c_i, d_i = (2 * cell + int(bool(correction)) for cell in table)
         exact = Fraction(a_i * d_i, b_i * c_i)
-        lower, upper = _narrow_log_interval(point, half_width, (exact, exact))
-    else:
-        lower = math.exp(log_point - half_width)
-        upper = math.exp(log_point + half_width)
-    if not 0.0 < lower <= point <= upper < math.inf or lower == upper:
-        raise NumericalError(
-            "Wald interval failed numerical containment",
-            method="wald_haldane" if always_correct else "wald",
-        )
-    return lower, upper
+        return exact, exact
+
+    return _log_wald_interval(
+        point,
+        log_point,
+        half_width,
+        centre_bounds,
+        method="wald_haldane" if always_correct else "wald",
+    )
 
 
 def _require_product_binomial_or(design: Design, method: str) -> Design:

@@ -160,3 +160,29 @@ def test_wald_narrow_interval_encloses_exact_centre(solver) -> None:
     lower, upper = solver(*table, alpha, design=COHORT)
     assert lower < centre < upper
     assert (upper - lower) <= 4 * math.ulp(float(centre))
+
+
+@pytest.mark.parametrize(
+    ("solver", "table", "alphas"),
+    [
+        (
+            ci_wald,
+            (10**12, 10**11, 10**11, 10**12),
+            (0.9999998452862565, 0.9999998452862566),
+        ),
+        (
+            ci_wald_haldane,
+            (10**12, 10**11, 10**11, 10**12),
+            (0.9999998452862565, 0.9999998452862566),
+        ),
+        (ci_wald_rr, (10**12, 1, 10**12, 2), (0.5995157539273073, 0.5995157539273075)),
+    ],
+)
+@pytest.mark.parametrize("swap", (False, True))
+def test_wald_intervals_nest_at_narrow_width_switch(
+    solver, table, alphas, swap
+) -> None:
+    if swap:
+        table = table[2:] + table[:2]
+    wide, narrow = [solver(*table, alpha=alpha, design=COHORT) for alpha in alphas]
+    assert wide[0] <= narrow[0] < narrow[1] <= wide[1]

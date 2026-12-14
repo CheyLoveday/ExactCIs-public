@@ -95,7 +95,7 @@ REFERENCE_METADATA_DIGESTS = {
         "3943aa70-b65e20ec-0bb8cc72-9e3ea359-b5595761-1b9e6c5a-fcf5d67d-78878562"
     ),
     "formal/production-correspondence.json": (
-        "ea4067ad-2ac28749-d516e4f5-a048569a-0037a5b6-0ba58128-aa55124a-9705cf8f"
+        "45eaccb0-1f5cc2a8-f57eb895-ed08e56d-7a484ada-4841f2ad-4255ae95-4eb2a757"
     ),
     "formal/lake-manifest.json": (
         "a0848819-0adb50a7-b14e9293-24e86d9f-aa83cdac-3b282278-d778cbcc-50c21090"
@@ -109,6 +109,7 @@ REFERENCE_METADATA_DIGESTS = {
 }
 REFERENCE_METADATA_HISTORICAL_DIGESTS = {
     "formal/production-correspondence.json": (
+        "ea4067ad-2ac28749-d516e4f5-a048569a-0037a5b6-0ba58128-aa55124a-9705cf8f",
         "23d02363-73823aeb-a2121362-29ccc0ed-cfc5a242-1d517ff6-f984582b-5d6042ab",
         "72493fed-dc6d9488-b1927fd5-3fafc8ab-aa5dc28d-1d58c4b6-dc719c9e-c16e15d6",
         "5278e097-9f079d1e-29b51128-0fe8e5aa-abc63255-e46394fc-748624d0-79edc5eb",

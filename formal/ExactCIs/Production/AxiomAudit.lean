@@ -145,4 +145,5 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ScoreRoot.radical_comparison_squared
 #print axioms ExactCIs.Production.PublicAlgebra.narrow_exp_bounds
 #print axioms ExactCIs.Production.PublicAlgebra.narrow_log_enclosure
+#print axioms ExactCIs.Production.PublicAlgebra.narrow_cutoff_containment
 #print axioms ExactCIs.Production.PublicAlgebra.pooled_ratio_bounds

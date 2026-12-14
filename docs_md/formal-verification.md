@@ -325,14 +325,15 @@ candidate and registry publication are separate decisions.
 
 ### Unreleased maintenance checks
 
-The narrow-interval maintenance proves exponential multiplier inequalities
-and the pooled centre enclosure in `PublicAlgebra`. `ScoreRoot` proves
+The narrow-interval maintenance proves exponential multiplier inequalities,
+the pooled centre enclosure and containment across the change in width
+calculation in `PublicAlgebra`. `ScoreRoot` proves
 the restricted variance identity, substitution of the smaller likelihood
 root and the exact reduction of the radical sign comparison to a squared
 comparison. The production axiom transcript and correspondence manifest
 cover these declarations. The mapped Python tests exercise normal
-quantiles, directed rounding and restoration of the exact sample ratio
-inside very narrow intervals.
+quantiles, directed rounding, nesting across the cutoff, containment of
+both the exact sample ratio and displayed estimate, and typed pooled overflow.
 
 The score algebra in `ScoreRoot` includes the exact-real all-event equations
 and the complementary quadratic used for the fitted failure risk.

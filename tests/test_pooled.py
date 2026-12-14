@@ -3,12 +3,18 @@
 from __future__ import annotations
 
 import math
+from statistics import NormalDist
 
 import pytest
 
 from exactcis.estimands import Design
 from exactcis.estimation import compute_pooled_or
-from exactcis.exceptions import DesignError, NonIdentifiableError, ValidationError
+from exactcis.exceptions import (
+    DesignError,
+    NonIdentifiableError,
+    NumericalError,
+    ValidationError,
+)
 from exactcis.results import PooledORResult
 from tests.conftest import load_reference
 
@@ -136,3 +142,34 @@ def test_pooled_narrow_interval_preserves_strata_and_reciprocity() -> None:
         [(c, d, a, b) for a, b, c, d in strata], **kwargs
     )
     assert reversed_groups.lower < bc / ad < reversed_groups.upper
+
+
+@pytest.mark.parametrize("swap", (False, True))
+def test_pooled_intervals_nest_at_narrow_width_switch(swap) -> None:
+    table = (10**12, 10**11, 10**11, 10**12)
+    if swap:
+        table = table[2:] + table[:2]
+    wide, narrow = [
+        compute_pooled_or([table], design=Design.STRATIFIED_COHORT, alpha=alpha)
+        for alpha in (0.9999998452862565, 0.9999998452862566)
+    ]
+    assert wide.lower <= narrow.lower < narrow.upper <= wide.upper
+
+
+@pytest.mark.parametrize(
+    "design", (Design.STRATIFIED_CASE_CONTROL, Design.STRATIFIED_COHORT)
+)
+def test_pooled_overflow_raises_numerical_error(design) -> None:
+    def symmetric_strata(n):
+        return [(1, n, 0, 1), (0, 1, 1, n)]
+
+    ordinary = compute_pooled_or(symmetric_strata(100_000), design=design)
+    # For this pair, the exact point is 1 and the log-OR variance is n + 2.
+    expected = math.exp(NormalDist().inv_cdf(0.975) * math.sqrt(100_002))
+    assert ordinary.point == 1.0
+    assert ordinary.lower == pytest.approx(1 / expected, rel=2e-12, abs=0)
+    assert ordinary.upper == pytest.approx(expected, rel=2e-12)
+    with pytest.raises(NumericalError, match="finite") as err:
+        compute_pooled_or(symmetric_strata(1_000_000), design=design)
+    assert (err.value.method, err.value.side) == ("mantel_haenszel", "upper")
+    assert isinstance(err.value.__cause__, OverflowError)

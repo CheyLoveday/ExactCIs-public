@@ -7,9 +7,9 @@ from collections.abc import Iterable
 from fractions import Fraction
 
 from exactcis._numerics import (
-    _NARROW_LOG_HALF_WIDTH,
-    _narrow_log_interval,
+    _log_wald_interval,
     _ordered_interval_with_mle,
+    _sample_ratio,
     _wald_critical_value,
     conditional_mle,
     prepare_margins,
@@ -63,7 +63,7 @@ def _ratio_point(a: int, b: int, c: int, d: int) -> float:
         )
     if c == 0:
         return math.inf
-    return (a / (a + b)) / (c / (c + d))
+    return _sample_ratio(a, b, c, d)
 
 
 def _fixed_margin_interval_and_point(
@@ -323,18 +323,13 @@ def compute_pooled_or(
             method="mantel_haenszel",
         )
     half_width = _wald_critical_value(alpha) * math.sqrt(variance)
-    if half_width <= _NARROW_LOG_HALF_WIDTH:
-        lower, upper = _narrow_log_interval(
-            point, half_width, _pooled_centre_bounds(tables)
-        )
-    else:
-        lower = math.exp(math.log(point) - half_width)
-        upper = math.exp(math.log(point) + half_width)
-    if not 0.0 < lower <= point <= upper < math.inf or lower == upper:
-        raise NumericalError(
-            "the stratified odds-ratio interval failed numerical containment",
-            method="mantel_haenszel",
-        )
+    lower, upper = _log_wald_interval(
+        point,
+        math.log(point),
+        half_width,
+        lambda: _pooled_centre_bounds(tables),
+        method="mantel_haenszel",
+    )
     return PooledORResult(
         point=point,
         lower=lower,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from exactcis._numerics import normal_quantile
+from exactcis._numerics import _sample_ratio, normal_quantile
 from exactcis._validation import validate_alpha, validate_independent_groups
 from exactcis.estimands import Design, Estimand, get_method_spec
 from exactcis.exceptions import NumericalError
@@ -260,10 +260,17 @@ def ci_score_rr(
         raise NumericalError(
             "score inversion returned invalid bounds", method="score_rr"
         )
-    if a and c and not lower <= Fraction(a * (c + d), c * (a + b)) <= upper:
-        raise NumericalError(
-            "score interval does not enclose the exact sample ratio", method="score_rr"
-        )
+    if a and c:
+        exact = Fraction(a * (c + d), c * (a + b))
+        if not lower <= exact <= upper:
+            raise NumericalError(
+                "score interval does not enclose the exact sample ratio",
+                method="score_rr",
+            )
+        # The policy point is rounded at each division. Enclose it as well
+        # as the exact centre so that its rounding cannot overturn a bracket.
+        point = _sample_ratio(a, b, c, d)
+        lower, upper = min(lower, point), max(upper, point)
     return lower, upper
 
 
