@@ -48,6 +48,42 @@ theorem wald_exp_reciprocal (centre halfWidth : ℝ) :
     congr 1
     ring
 
+/-- Enclose the exponential multipliers used for a narrow log interval. -/
+theorem narrow_exp_bounds {h : ℝ} (hh : h < 1) :
+    1 - h ≤ Real.exp (-h) ∧ Real.exp h ≤ 1 / (1 - h) := by
+  have hlo : 1 - h ≤ Real.exp (-h) := by
+    simpa [sub_eq_add_neg, add_comm] using Real.add_one_le_exp (-h)
+  refine ⟨hlo, (le_div_iff₀ (sub_pos.mpr hh)).2 ?_⟩
+  calc
+    Real.exp h * (1 - h) ≤ Real.exp h * Real.exp (-h) :=
+      mul_le_mul_of_nonneg_left hlo (Real.exp_pos _).le
+    _ = 1 := by rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+
+theorem narrow_log_enclosure {lo x hi h : ℝ}
+    (hlo : 0 ≤ lo) (hlx : lo ≤ x) (hxh : x ≤ hi) (hh : h < 1) :
+    lo * (1 - h) ≤ x * Real.exp (-h) ∧
+      x * Real.exp h ≤ hi / (1 - h) := by
+  have hx : 0 ≤ x := hlo.trans hlx
+  have ⟨hl, hu⟩ := narrow_exp_bounds hh
+  constructor
+  · exact (mul_le_mul_of_nonneg_right hlx (sub_pos.mpr hh).le).trans
+      (mul_le_mul_of_nonneg_left hl hx)
+  · calc
+      x * Real.exp h ≤ x * (1 / (1 - h)) := mul_le_mul_of_nonneg_left hu hx
+      _ = x / (1 - h) := by rw [mul_one_div]
+      _ ≤ hi / (1 - h) := div_le_div_of_nonneg_right hxh (sub_pos.mpr hh).le
+
+theorem pooled_ratio_bounds {al a ah bl b bh : ℝ} (hal : 0 ≤ al)
+    (hla : al ≤ a) (hah : a ≤ ah) (hbl : 0 < bl) (hlb : bl ≤ b) (hbh : b ≤ bh) :
+    al / bh ≤ a / b ∧ a / b ≤ ah / bl := by
+  have hb : 0 < b := hbl.trans_le hlb
+  have ha : 0 ≤ a := hal.trans hla
+  constructor
+  · exact (div_le_div_of_nonneg_left hal hb hbh).trans
+      (div_le_div_of_nonneg_right hla hb.le)
+  · exact (div_le_div_of_nonneg_left ha hbl hlb).trans
+      (div_le_div_of_nonneg_right hah hbl.le)
+
 /-- Rationalised smaller root used in both score-RR branches. -/
 theorem score_root_equation {A B C s : ℝ}
     (hs : s ^ 2 = B ^ 2 - 4 * A * C) (hd : B + s ≠ 0) :

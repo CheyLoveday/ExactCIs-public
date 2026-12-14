@@ -125,6 +125,44 @@ theorem complement_linear (a b c d r : ℝ) :
     (1 - r) * (a + b + c + 2 * d) - (b + d) =
       a + c + d - (a + b + c + 2 * d) * r := by ring
 
+/-- The restricted likelihood equation makes the score variance affine in p. -/
+theorem score_variance_reduced {a c n m r p : ℝ}
+    (hn : n ≠ 0) (hm : m ≠ 0)
+    (hroot : r * (n + m) * p ^ 2 - (a + m + r * (n + c)) * p + a + c = 0) :
+    r * p * (1 - r * p) / n + r ^ 2 * p * (1 - p) / m =
+      r / (n * m) * (a + c - (a + r * c) * p) := by
+  field_simp
+  linear_combination -r * hroot
+
+/-- Substitution of the smaller root into the squared score comparison. -/
+theorem cleared_score_comparison {A B C S K T : ℝ} (hA : A ≠ 0) (s : ℝ) :
+    2 * A * (T ^ 2 - K * (C - S * ((B - s) / (2 * A)))) =
+      (2 * A * (T ^ 2 - K * C) + K * S * B) - K * S * s := by
+  field_simp
+  ring
+
+/-- A negative rational term loses the comparison against a nonnegative radical. -/
+theorem radical_comparison_negative {P Q D : ℝ} (hP : P < 0) (hQ : 0 ≤ Q) :
+    P - Q * √D < 0 := by
+  linarith [mul_nonneg hQ (Real.sqrt_nonneg D)]
+
+/-- Nonnegative terms give the same order and equality after squaring. -/
+theorem radical_comparison_squared {P Q D : ℝ}
+    (hP : 0 ≤ P) (hQ : 0 ≤ Q) (hD : 0 ≤ D) :
+    (P - Q * √D < 0 ↔ P ^ 2 - Q ^ 2 * D < 0) ∧
+      (P - Q * √D = 0 ↔ P ^ 2 - Q ^ 2 * D = 0) := by
+  have hs := mul_nonneg hQ (Real.sqrt_nonneg D)
+  have he : (Q * √D) ^ 2 = Q ^ 2 * D := by rw [mul_pow, Real.sq_sqrt hD]
+  constructor
+  · rw [← he, sub_neg, sub_neg]
+    exact sq_lt_sq₀ hP hs |>.symm
+  · rw [← he, sub_eq_zero, sub_eq_zero]
+    constructor
+    · intro h
+      rw [h]
+    · intro h
+      exact (le_antisymm ((sq_le_sq₀ hP hs).mp h.le) ((sq_le_sq₀ hs hP).mp h.ge))
+
 /-- With every observation an event, the lower endpoint lies below one
 and solves the squared score using risks `(r, 1)`. -/
 theorem all_event_lower {n z₂ : ℝ} (hn : 0 < n) (hz : 0 < z₂) :
