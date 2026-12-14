@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from exactcis._numerics import normal_quantile
+from exactcis._numerics import _wald_critical_value
 from exactcis._validation import validate_alpha, validate_independent_groups
 from exactcis.estimands import Design, Estimand, get_method_spec
 from exactcis.exceptions import DesignError
@@ -41,7 +41,7 @@ def ci_wald_rr(
     n1, n0 = a_f + b_f, c_f + d_f
     ratio = (a_f / n1) / (c_f / n0)
     standard_error = math.sqrt(b_f / (a_f * n1) + d_f / (c_f * n0))
-    critical = normal_quantile(1.0 - alpha / 2.0)
+    critical = _wald_critical_value(alpha)
     lower = math.exp(math.log(ratio) - critical * standard_error)
     upper = math.exp(math.log(ratio) + critical * standard_error)
     if a == 0:

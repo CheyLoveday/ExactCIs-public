@@ -49,6 +49,39 @@ def normal_quantile(probability: float) -> float:
     return NormalDist().inv_cdf(probability)
 
 
+# Retain the legacy exponential calculation for ordinary interval widths.
+_NARROW_LOG_HALF_WIDTH = 2.0**-40
+
+
+def _wald_critical_value(alpha: float) -> float:
+    """Evaluate the two-sided normal critical value for a validated alpha."""
+    tail = alpha / 2.0
+    if min(tail, 0.5 - tail) < 2.0**-8:
+        return -normal_quantile(tail)
+    return normal_quantile(1.0 - tail)
+
+
+def _outward_float(value: Fraction, *, lower: bool) -> float:
+    rounded = float(value)
+    represented = Fraction.from_float(rounded)
+    if (lower and represented > value) or (not lower and represented < value):
+        return math.nextafter(rounded, 0.0 if lower else math.inf)
+    return rounded
+
+
+def _narrow_log_interval(
+    point: float, half_width: float, centre: tuple[Fraction, Fraction]
+) -> tuple[float, float]:
+    """Enclose the interval for the computed half-width and centre bounds."""
+    centre_lo, centre_hi = centre
+    # 1 - h <= exp(-h) and exp(h) <= 1 / (1 - h) for 0 <= h < 1.
+    factor = 1 - Fraction.from_float(half_width)
+    displayed = Fraction.from_float(point)
+    lower = _outward_float(min(centre_lo, displayed) * factor, lower=True)
+    upper = _outward_float(max(centre_hi, displayed) / factor, lower=False)
+    return lower, upper
+
+
 def support_bounds(n1: int, n0: int, events: int) -> tuple[int, int]:
     """Return the support of the first-row event count at fixed margins."""
     return max(0, events - n0), min(events, n1)

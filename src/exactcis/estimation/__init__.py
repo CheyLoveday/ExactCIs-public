@@ -7,8 +7,8 @@ from collections.abc import Iterable
 
 from exactcis._numerics import (
     _ordered_interval_with_mle,
+    _wald_critical_value,
     conditional_mle,
-    normal_quantile,
     prepare_margins,
     support_bounds,
 )
@@ -305,7 +305,7 @@ def compute_pooled_or(
             "the stratified log-OR variance is not positive and finite",
             method="mantel_haenszel",
         )
-    critical = normal_quantile(1.0 - alpha / 2.0)
+    critical = _wald_critical_value(alpha)
     half_width = critical * math.sqrt(variance)
     lower = math.exp(math.log(point) - half_width)
     upper = math.exp(math.log(point) + half_width)
