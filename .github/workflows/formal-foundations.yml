@@ -9,6 +9,7 @@ on:
       - 'tools/check_formal_foundations.py'
       - 'tools/check_boschloo_reference.py'
       - 'tools/check_openmath_handoff.py'
+      - 'tools/openmath/**'
       - 'tests/references/unconditional/production_trace_v1.json'
       - '.github/workflows/formal-foundations.yml'
   push:
@@ -20,6 +21,7 @@ on:
       - 'tools/check_formal_foundations.py'
       - 'tools/check_boschloo_reference.py'
       - 'tools/check_openmath_handoff.py'
+      - 'tools/openmath/**'
       - 'tests/references/unconditional/production_trace_v1.json'
       - '.github/workflows/formal-foundations.yml'
   workflow_dispatch:
@@ -72,7 +74,7 @@ jobs:
           lake env lean ExactCIs/AxiomAudit.lean | tee "$RUNNER_TEMP/f0-axioms.txt"
           lake env lean ExactCIs/FNCH/ModeMomentsAudit.lean | tee "$RUNNER_TEMP/fnch-axioms.txt"
           lake env lean ExactCIs/Production/AxiomAudit.lean | tee "$RUNNER_TEMP/production-axioms.txt"
-          lake env lean handoff/FirstPass.lean | tee "$RUNNER_TEMP/handoff-axioms.txt"
+          lake env lean --root=.. ../tools/openmath/FirstPass.lean | tee "$RUNNER_TEMP/handoff-axioms.txt"
           cd ..
           python tools/check_formal_foundations.py --axioms "$RUNNER_TEMP/f0-axioms.txt" --fnch-axioms "$RUNNER_TEMP/fnch-axioms.txt" --production-axioms "$RUNNER_TEMP/production-axioms.txt"
           python -B -m tools.check_openmath_handoff --axioms "$RUNNER_TEMP/handoff-axioms.txt"

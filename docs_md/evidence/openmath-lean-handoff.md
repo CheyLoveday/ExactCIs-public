@@ -39,7 +39,7 @@ git diff --exit-code 266d136 -- src/exactcis formal/ExactCIs formal/CarfSpine \
 (cd formal && lake env lean --version)
 (cd formal && lake exe cache get --cache-from=master Mathlib)
 (cd formal && lake build +ExactCIs.AxiomAudit +ExactCIs.FNCH.ModeMomentsAudit +ExactCIs.Production.AxiomAudit)
-(cd formal && lake env lean handoff/FirstPass.lean)
+(cd formal && lake env lean --root=.. ../tools/openmath/FirstPass.lean)
 uv run python tools/check_formal_foundations.py
 uv run python -m tools.check_openmath_handoff
 uv run pytest -q tests/unconditional/test_correspondence_components.py \
@@ -106,7 +106,7 @@ Pinned Lean build + installed trace replay
 
 ### A. Bind the finite comparison and reject the marked cell
 
-Start with [FirstPass.lean](https://github.com/CheyLoveday/ExactCIs-public/blob/main/formal/handoff/FirstPass.lean). Its concrete
+Start with [FirstPass.lean](https://github.com/CheyLoveday/ExactCIs-public/blob/main/tools/openmath/FirstPass.lean). Its concrete
 statements check the full partition and the selected nuisance cover, including
 an omitted-leaf rejection. It derives strict negativity of the **probability
 computed from the six concrete comparisons** for that entire cell. This

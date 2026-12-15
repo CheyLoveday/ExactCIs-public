@@ -12,7 +12,7 @@ from tools.check_formal_foundations import AXIOM_COMMAND, check_axioms
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACE = ROOT / "tests/references/unconditional/production_trace_v1.json"
-FIRST_PASS = ROOT / "formal/handoff/FirstPass.lean"
+FIRST_PASS = ROOT / "tools/openmath/FirstPass.lean"
 CELL = "00110001100"
 
 
