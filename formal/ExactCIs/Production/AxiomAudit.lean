@@ -139,3 +139,11 @@ import ExactCIs.Production.ScoreRoot
 #print axioms ExactCIs.Production.ScoreRoot.complement_linear
 #print axioms ExactCIs.Production.ScoreRoot.all_event_lower
 #print axioms ExactCIs.Production.ScoreRoot.all_event_upper
+#print axioms ExactCIs.Production.ScoreRoot.score_variance_reduced
+#print axioms ExactCIs.Production.ScoreRoot.cleared_score_comparison
+#print axioms ExactCIs.Production.ScoreRoot.radical_comparison_negative
+#print axioms ExactCIs.Production.ScoreRoot.radical_comparison_squared
+#print axioms ExactCIs.Production.PublicAlgebra.narrow_exp_bounds
+#print axioms ExactCIs.Production.PublicAlgebra.narrow_log_enclosure
+#print axioms ExactCIs.Production.PublicAlgebra.narrow_cutoff_containment
+#print axioms ExactCIs.Production.PublicAlgebra.pooled_ratio_bounds

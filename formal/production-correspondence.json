@@ -217,7 +217,11 @@
         "src/exactcis/inference/relative_risk/score.py:_constrained_control_risk",
         "src/exactcis/inference/relative_risk/score.py:_score_statistic",
         "src/exactcis/inference/relative_risk/score.py:_invert_score",
-        "src/exactcis/inference/relative_risk/score.py:ci_score_rr"
+        "src/exactcis/inference/relative_risk/score.py:ci_score_rr",
+        "src/exactcis/inference/relative_risk/score.py:_exact_score_comparison",
+        "src/exactcis/_numerics.py:_sample_ratio",
+        "src/exactcis/estimation/__init__.py:_ratio_point",
+        "src/exactcis/estimation/__init__.py:compute_rr_with_policy"
       ],
       "lean": [
         "ExactCIs.Production.ScoreRoot.value_at_one",
@@ -233,7 +237,11 @@
         "ExactCIs.Production.ScoreRoot.all_event_lower",
         "ExactCIs.Production.ScoreRoot.all_event_upper",
         "ExactCIs.Production.ScoreRoot.complement_quadratic",
-        "ExactCIs.Production.ScoreRoot.complement_linear"
+        "ExactCIs.Production.ScoreRoot.complement_linear",
+        "ExactCIs.Production.ScoreRoot.score_variance_reduced",
+        "ExactCIs.Production.ScoreRoot.cleared_score_comparison",
+        "ExactCIs.Production.ScoreRoot.radical_comparison_negative",
+        "ExactCIs.Production.ScoreRoot.radical_comparison_squared"
       ],
       "tests": [
         "tests/test_rr_score.py:test_score_statistic_matches_defining_equation",
@@ -243,7 +251,11 @@
         "tests/test_rr_score.py:test_all_event_score_reciprocity_and_nesting",
         "tests/test_rr_score.py:test_near_all_event_score_limits",
         "tests/test_rr_score.py:test_all_event_score_limits_remain_distinct_below_one_ulp",
-        "tests/test_rr_score.py:test_score_limits_for_highly_imbalanced_groups"
+        "tests/test_rr_score.py:test_score_limits_for_highly_imbalanced_groups",
+        "tests/test_rr_score.py:test_score_brackets_below_one_ulp",
+        "tests/test_rr_score.py:test_exact_score_comparison_preserves_sign_and_equality",
+        "tests/test_rr_score.py:test_score_interval_checks_exact_centre_independently",
+        "tests/test_rr_score.py:test_score_policy_preserves_point_at_binary64_spacing"
       ]
     },
     {
@@ -253,7 +265,12 @@
         "src/exactcis/inference/odds_ratio/wald.py:ci_wald",
         "src/exactcis/inference/odds_ratio/wald.py:ci_wald_haldane",
         "src/exactcis/inference/relative_risk/wald.py:ci_wald_rr",
-        "src/exactcis/estimation/__init__.py:compute_pooled_or"
+        "src/exactcis/estimation/__init__.py:compute_pooled_or",
+        "src/exactcis/_numerics.py:_wald_critical_value",
+        "src/exactcis/_numerics.py:_narrow_log_interval",
+        "src/exactcis/_numerics.py:_outward_float",
+        "src/exactcis/estimation/__init__.py:_pooled_centre_bounds",
+        "src/exactcis/_numerics.py:_log_wald_interval"
       ],
       "lean": [
         "ExactCIs.Production.PublicAlgebra.or_swap",
@@ -267,36 +284,50 @@
         "ExactCIs.Production.PublicAlgebra.score_root_nonnegative",
         "ExactCIs.Production.PublicAlgebra.score_quadratic_group_swap",
         "ExactCIs.Production.PublicAlgebra.mh_swap",
-        "ExactCIs.Production.PublicAlgebra.rbg_swap"
+        "ExactCIs.Production.PublicAlgebra.rbg_swap",
+        "ExactCIs.Production.PublicAlgebra.narrow_exp_bounds",
+        "ExactCIs.Production.PublicAlgebra.narrow_log_enclosure",
+        "ExactCIs.Production.PublicAlgebra.pooled_ratio_bounds",
+        "ExactCIs.Production.PublicAlgebra.narrow_cutoff_containment"
       ],
       "tests": [
         "tests/test_wald.py:test_matches_independent_r_wald_reference",
         "tests/test_pooled.py:test_pooled_result_matches_statsmodels_reference",
-        "tests/test_pooled.py:test_pooled_row_or_column_swap_reciprocates_result"
+        "tests/test_pooled.py:test_pooled_row_or_column_swap_reciprocates_result",
+        "tests/test_alpha_contract.py:test_wald_critical_values_at_both_switches_and_domain_limits",
+        "tests/test_wald.py:test_wald_extreme_alpha_matches_small_tail_reference",
+        "tests/test_wald.py:test_wald_narrow_interval_encloses_exact_centre",
+        "tests/test_pooled.py:test_pooled_extreme_alpha_matches_small_tail_reference",
+        "tests/test_pooled.py:test_pooled_sub_ulp_width_encloses_point",
+        "tests/test_pooled.py:test_pooled_narrow_interval_preserves_strata_and_reciprocity",
+        "tests/test_wald.py:test_wald_intervals_nest_at_narrow_width_switch",
+        "tests/test_pooled.py:test_pooled_intervals_nest_at_narrow_width_switch",
+        "tests/test_pooled.py:test_pooled_overflow_raises_numerical_error"
       ]
     }
   ],
   "sha256": {
-    "formal/ExactCIs/Production/AxiomAudit.lean": "357341c7a451c60248b672ea75ff19cfbda8cfb8feadda710591c312854a674e",
+    "formal/ExactCIs/Production/AxiomAudit.lean": "14ee06b0a3fff401972dcffca151f56544f93d888defb4c809f99ff69e355746",
     "formal/ExactCIs/Production/BernsteinRestriction.lean": "9439dc8cd1f94f46d9b8443ae576a6d2bcab98369127a31ebab13e88650331d1",
     "formal/ExactCIs/Production/DyadicReplay.lean": "c9b90db65adca4459d0c86786398fa9aee051d0a12592882d75f18bfd8901ef9",
     "formal/ExactCIs/Production/ExactObjective.lean": "7c2a8cf200b7732e210e261aa86e2b775b37d56866297238cd76a9d4b90002ae",
     "formal/ExactCIs/Production/FixedNull.lean": "9fb78a89e2f4e2a686218da4091df030e3bcda954c0e38a741981a1de00df589",
     "formal/ExactCIs/Production/OrderedEnvelope.lean": "c3e3a8dbc0d35a583d91ea5a0f7eaf6ab0df33d72470a51856eefc232adcfbc2",
-    "formal/ExactCIs/Production/PublicAlgebra.lean": "05c84d3f6075edbf43694e9fefc03e6940ace530c2e5a0562e2f0d66b71251dd",
+    "formal/ExactCIs/Production/PublicAlgebra.lean": "13078a2fb3566ac47b8713fc355cc9b11e3e77caa9f93833015cdf41303c8c73",
     "formal/ExactCIs/Production/RationalCell.lean": "bf08cd8fc20a94b4bfc41af81dab265a2c80ba5cf1b38a89d84f493e1843a3b3",
-    "formal/ExactCIs/Production/ScoreRoot.lean": "a06cae4eeb6b6cbf6441629cfa1e3fd7e55bf5370431af7446205e1001f03b21",
-    "src/exactcis/_numerics.py": "0beb018c29483c44b0f457f284b8de24b1e7d61064cffa2e23b8109aa041a8e6",
+    "formal/ExactCIs/Production/ScoreRoot.lean": "5cc1e6bd6ac092d79988ad4291987fd2687894e5771d0b53004628070734f639",
+    "src/exactcis/_numerics.py": "089f98e9138bd609acd072cc7aeef147ff12b47215d37c7691deca61ea707e8b",
     "src/exactcis/_unconditional/fixed_null.py": "74a3d95c6e8f75c3a1e59c6948b379006285fa44e4904c47c86d155d47d31f70",
     "src/exactcis/_unconditional/global_hull.py": "afe6524e42fdf72b3f6062ab575a13b137e369fcdd50fe3d20c8441313e6d250",
-    "src/exactcis/estimation/__init__.py": "17846e34f66b3fe2ef9535a4aed5b45334cce9ce27a132db85e549e00d3230f9",
-    "src/exactcis/inference/odds_ratio/wald.py": "d1cf5894a1eee70535d1f733541b082c794d8927ffc37fee96d5ae1599eeeff9",
-    "src/exactcis/inference/relative_risk/score.py": "2248674f2e6f22ca485c90cb2fbed43d51dba1a993caedfa136632a0e36487d8",
-    "src/exactcis/inference/relative_risk/wald.py": "dc8f0c749011a470c37921427c0d9b672fb29263dd9bd3cc311a8fad0d13c2be",
+    "src/exactcis/estimation/__init__.py": "cb84f81357783722ca302188b4ef120f3e3c2c56f08c15f0b7289dac5c63b533",
+    "src/exactcis/inference/odds_ratio/wald.py": "e962009b0175ad106cbc6c111e3e8f06eb3838f5d318ee28d11c64d5d41b024c",
+    "src/exactcis/inference/relative_risk/score.py": "adff5b4b567d69d94a60bae8e61501f5dd602ff953884b6a8b9d64f7168425dd",
+    "src/exactcis/inference/relative_risk/wald.py": "0da8646c354d51d05a1c266822a8b5bc3e554d61597728031b9f315d1966d946",
     "tests/regressions/test_ordered_hull.py": "ba877ee8ba7e199683b12d90edce16400456a03c0abd412123f9031b58cb3477",
-    "tests/test_pooled.py": "6d60d1467e3b86800a5b02260da005d7a12bba9b8c84f603248b57a31f5e27c6",
-    "tests/test_rr_score.py": "b641a8ebc1af491ff1b5f8449430e9509d5bfab156043a28e02122d2e5e20408",
-    "tests/test_wald.py": "5a008e094c9e39ab6121123e9078266fe026c2e54aa62af2a58da284a80da8f9",
+    "tests/test_alpha_contract.py": "71e876f96504903f28f1b2055b65303d232fa6ce19a732b2c558380d7e948964",
+    "tests/test_pooled.py": "ea6e26ded9a68f419855651157d0be0e99ab01e6e3e1ef07b12fa9228117e9b2",
+    "tests/test_rr_score.py": "1cdbcb327c8f42763adbe33dbbd0fdfe87533d9a5b14e613f3d500f9f4eba255",
+    "tests/test_wald.py": "3d9f5eb77af956616e04df33dd0249adc8a6e8f6958e6845d08a3c4ecebbdea0",
     "tests/unconditional/test_correspondence_components.py": "942ebda376146a08b2b4786d82fd67a33918688ba5af4711d27d044ffb9104cd",
     "tests/unconditional/test_packaged_fixed_null.py": "b6edd6e2b1f6f4f85089fd3eecc7a86158e0180bd6a1a682bcbec3129da51d35",
     "tests/unconditional/test_packaged_global_hull.py": "57901f0266a85b268259526cede65e93809d5c284444ef82943cfb8866875548"

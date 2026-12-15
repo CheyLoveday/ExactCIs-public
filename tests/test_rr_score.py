@@ -5,11 +5,13 @@ from __future__ import annotations
 import itertools
 import math
 from decimal import Decimal, localcontext
+from fractions import Fraction
 
 import pytest
 
 import exactcis.inference.relative_risk.score as score_module
 from exactcis.estimands import Design
+from exactcis.estimation import compute_rr_with_policy
 from exactcis.exceptions import DesignError, NumericalError, ValidationError
 from exactcis.inference.relative_risk import ci_score_rr
 from tests.conftest import endpoint, load_reference
@@ -214,3 +216,76 @@ def test_score_limits_for_highly_imbalanced_groups(table, limits) -> None:
     observed = ci_score_rr(*table, 2e-12, design=COHORT)
     for actual, expected in zip(observed, map(float.fromhex, limits)):
         assert abs(actual - expected) <= 4 * math.ulp(expected)
+
+
+@pytest.mark.parametrize("design", (COHORT, Design.CROSS_SECTIONAL))
+@pytest.mark.parametrize(
+    ("table", "expected"),
+    [
+        (
+            (10**12, 1, 10**12, 10**12),
+            (1.9999999999979998, 1.999999999998),
+        ),
+        (
+            (10**12, 10**4, 10**12, 10**12),
+            (1.9999999800000001, 1.9999999800000003),
+        ),
+        (
+            (10**12, 10**12, 10**12, 1),
+            (0.5000000000004999, 0.5000000000005),
+        ),
+        (
+            (10**12, 10**12, 10**12, 10**4),
+            (0.500000005, 0.5000000050000001),
+        ),
+    ],
+)
+def test_score_brackets_below_one_ulp(table, expected, design) -> None:
+    # Direct 100-digit inversion of the defining equation, rounded outwards.
+    a, b, c, d = table
+    lo, hi = ci_score_rr(*table, 0.999999999998, design=design)
+    assert (lo, hi) == expected
+    assert math.nextafter(lo, math.inf) == hi
+    centre = Fraction(a * (c + d), c * (a + b))
+    assert lo < centre < hi
+
+
+def test_exact_score_comparison_preserves_sign_and_equality() -> None:
+    # Under r=1, the common restricted risk is 1/2. With two groups
+    # of size two, complete separation has a signed score of exactly 2.
+    compare = score_module._exact_score_comparison
+    for target, expected in ((2.0, 0), (1.0, 1), (3.0, -1), (-2.0, 1)):
+        assert compare(2, 0, 0, 2, 1.0, target) == expected
+        assert compare(0, 2, 2, 0, 1.0, -target) == -expected
+    for r, sign in ((math.nextafter(1.0, 0), 1), (math.nextafter(1.0, 2), -1)):
+        assert compare(1, 1, 1, 1, r, 0.0) == sign
+
+
+def test_score_interval_checks_exact_centre_independently(monkeypatch) -> None:
+    # Return the two bad endpoints around a rounded estimate that appears valid.
+    monkeypatch.setattr(
+        score_module,
+        "_invert_score",
+        lambda *args, side: 1.999999999998 if side == "lower" else 1.9999999999980003,
+    )
+    with pytest.raises(NumericalError, match="exact sample ratio"):
+        ci_score_rr(10**12, 1, 10**12, 10**12, 0.999999999998, design=COHORT)
+
+
+@pytest.mark.parametrize("design", (COHORT, Design.CROSS_SECTIONAL))
+@pytest.mark.parametrize("swap", (False, True))
+def test_score_policy_preserves_point_at_binary64_spacing(design, swap) -> None:
+    table = tuple(value * 10**10 for value in (6, 11, 5, 22))
+    a, b, c, d = table[2:] + table[:2] if swap else table
+    exact = Fraction(a * (c + d), c * (a + b))
+    point = (a / (a + b)) / (c / (c + d))
+    usual = compute_rr_with_policy(a, b, c, d, design=design)
+    alpha = 0.999999999998
+    narrow = compute_rr_with_policy(a, b, c, d, design=design, alpha=alpha)
+    assert usual.point == narrow.point == point
+    assert usual.lower <= narrow.lower <= exact <= narrow.upper <= usual.upper
+    assert (narrow.lower, narrow.upper) == ci_score_rr(a, b, c, d, alpha, design=design)
+    if not swap:
+        # The two high-precision roots fit between these adjacent floats.
+        assert narrow.lower == 1.9058823529411764
+        assert narrow.upper == math.nextafter(1.9058823529411766, math.inf)

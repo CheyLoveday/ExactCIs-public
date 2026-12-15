@@ -16,6 +16,7 @@
 # Production correspondence binds these library and assurance-test bytes.
 /src/exactcis/**/*.py text eol=lf
 /tests/regressions/test_ordered_hull.py text eol=lf
+/tests/test_alpha_contract.py text eol=lf
 /tests/test_pooled.py text eol=lf
 /tests/test_rr_score.py text eol=lf
 /tests/test_wald.py text eol=lf
