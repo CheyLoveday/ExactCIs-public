@@ -108,9 +108,10 @@ Pinned Lean build + installed trace replay
 
 Start with [FirstPass.lean](https://github.com/CheyLoveday/ExactCIs-public/blob/main/tools/openmath/FirstPass.lean). Its concrete
 statements check the full partition and the selected nuisance cover, including
-an omitted-leaf rejection. It derives strict negativity of the **probability
-computed from the six concrete comparisons** for that entire cell. This
-is the starting point for the remaining link to the actual Fisher tails.
+an omitted-leaf rejection. It shows that the event mass computed from the
+six concrete comparisons is strictly below the directional level throughout
+the selected cell, uniformly over the closed nuisance interval. The next
+step is to identify those comparisons with the actual Fisher tails.
 
 Use
 [`BoschlooOrdering`](https://github.com/CheyLoveday/ExactCIs-public/blob/266d136/formal/ExactCIs/Unconditional/BoschlooOrdering.lean),
