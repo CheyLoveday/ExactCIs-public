@@ -346,6 +346,10 @@ the asymmetric installed trace. The Lean link from the recorded controls,
 comparison signs and accepted anchors to the final hull remains open.
 [#81](https://github.com/CheyLoveday/ExactCIs-public/issues/81)
 
+The [Open Math OS handoff](evidence/openmath-lean-handoff.md) gives the pinned
+Lean project, a checked example from the asymmetric trace, and the next
+proof obligations for the installed hull.
+
 [Boschloo degree-cap checks](evidence/boschloo-degree-cap.md) record
 availability and exact outside-endpoint probes on an installed wheel.
 
