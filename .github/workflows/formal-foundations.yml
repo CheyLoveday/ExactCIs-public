@@ -8,6 +8,9 @@ on:
       - 'docs_md/unconditional_exact_specification.md'
       - 'tools/check_formal_foundations.py'
       - 'tools/check_boschloo_reference.py'
+      - 'tools/check_openmath_handoff.py'
+      - 'tools/openmath/**'
+      - 'tests/references/unconditional/production_trace_v1.json'
       - '.github/workflows/formal-foundations.yml'
   push:
     branches: [main]
@@ -17,6 +20,9 @@ on:
       - 'docs_md/unconditional_exact_specification.md'
       - 'tools/check_formal_foundations.py'
       - 'tools/check_boschloo_reference.py'
+      - 'tools/check_openmath_handoff.py'
+      - 'tools/openmath/**'
+      - 'tests/references/unconditional/production_trace_v1.json'
       - '.github/workflows/formal-foundations.yml'
   workflow_dispatch:
 
@@ -61,12 +67,14 @@ jobs:
           lake exe cache get --cache-from=master Mathlib
           lake build +ExactCIs.AxiomAudit +ExactCIs.FNCH.ModeMomentsAudit +ExactCIs.Production.AxiomAudit
           git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
-      - name: Audit the named F0 and FNCH declarations
+      - name: Audit the component proofs and handoff example
         shell: bash
         run: |
           cd formal
           lake env lean ExactCIs/AxiomAudit.lean | tee "$RUNNER_TEMP/f0-axioms.txt"
           lake env lean ExactCIs/FNCH/ModeMomentsAudit.lean | tee "$RUNNER_TEMP/fnch-axioms.txt"
           lake env lean ExactCIs/Production/AxiomAudit.lean | tee "$RUNNER_TEMP/production-axioms.txt"
+          lake env lean --root=.. ../tools/openmath/FirstPass.lean | tee "$RUNNER_TEMP/handoff-axioms.txt"
           cd ..
           python tools/check_formal_foundations.py --axioms "$RUNNER_TEMP/f0-axioms.txt" --fnch-axioms "$RUNNER_TEMP/fnch-axioms.txt" --production-axioms "$RUNNER_TEMP/production-axioms.txt"
+          python -B -m tools.check_openmath_handoff --axioms "$RUNNER_TEMP/handoff-axioms.txt"

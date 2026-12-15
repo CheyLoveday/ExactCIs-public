@@ -20,6 +20,7 @@ nav:
       - 1.2.0 post-release audit: evidence/v1.2.0-post-release-audit.md
       - Boschloo oracle qualification: evidence/u1-qualification.md
       - Boschloo adversaries and capability: evidence/u2-capability.md
+      - Open Math OS Lean handoff: evidence/openmath-lean-handoff.md
   - Contributing: contributing.md
 
 markdown_extensions:
